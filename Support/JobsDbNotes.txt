@@ -18,3 +18,4 @@ Migrations
 	dotnet ef database update
 Scripts
 	.\DevelopmentTools\jobsdb.exe import "Emails"
+	Det.exe export-eml %USERPROFILE%\Data\ProgramData\Outlook\Employment.pst Employment\Employment  %USERPROFILE%\Data\Emails
