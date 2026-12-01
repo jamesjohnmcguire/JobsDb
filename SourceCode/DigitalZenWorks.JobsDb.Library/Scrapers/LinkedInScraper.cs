@@ -381,29 +381,26 @@ public class LinkedInScraper : JobScraperBase
 		if (dateText.Contains("hour", StringComparison.InvariantCultureIgnoreCase))
 		{
 			int hours = int.TryParse(
-				System.Text.RegularExpressions.Regex.Match(
-					dateText, @"\d+").Value, out int h) ? h : 1;
+				Regex.Match(dateText, @"\d+").Value, out int h) ? h : 1;
+
 			return now.AddHours(-hours);
 		}
 		else if (dateText.Contains("day", StringComparison.InvariantCultureIgnoreCase))
 		{
 			int days = int.TryParse(
-				System.Text.RegularExpressions.Regex.Match(
-					dateText, @"\d+").Value, out int d) ? d : 1;
+				Regex.Match(dateText, @"\d+").Value, out int d) ? d : 1;
 			return now.AddDays(-days);
 		}
 		else if (dateText.Contains("week", StringComparison.InvariantCultureIgnoreCase))
 		{
 			int weeks = int.TryParse(
-				System.Text.RegularExpressions.Regex.Match(
-					dateText, @"\d+").Value, out int w) ? w : 1;
+				Regex.Match(dateText, @"\d+").Value, out int w) ? w : 1;
 			return now.AddDays(-weeks * 7);
 		}
 		else if (dateText.Contains("month", StringComparison.InvariantCultureIgnoreCase))
 		{
 			int months = int.TryParse(
-				System.Text.RegularExpressions.Regex.Match(
-					dateText, @"\d+").Value, out int m) ? m : 1;
+				Regex.Match(dateText, @"\d+").Value, out int m) ? m : 1;
 			return now.AddMonths(-months);
 		}
 
