@@ -9,10 +9,8 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Net.Http;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library.Models;
 using DigitalZenWorks.JobsDb.Library.Repositories;
@@ -168,37 +166,6 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 		return await Task.FromResult(true).ConfigureAwait(false);
 	}
 
-	private static void ParseSalary(string salaryText, Job job)
-	{
-		// Parse salary strings like "¥5,000,000 - ¥8,000,000" or "$50,000 - $80,000"
-		MatchCollection numbers = System.Text.RegularExpressions.Regex.Matches(salaryText, @"[\d,]+");
-
-		if (numbers.Count >= 2)
-		{
-			if (decimal.TryParse(numbers[0].Value.Replace(",", string.Empty, StringComparison.InvariantCultureIgnoreCase), out decimal min))
-			{
-				job.SalaryMin = min;
-			}
-
-			if (decimal.TryParse(numbers[1].Value.Replace(",", string.Empty, StringComparison.InvariantCultureIgnoreCase), out decimal max))
-			{
-				job.SalaryMax = max;
-			}
-		}
-
-		// Determine currency
-		if (salaryText.Contains("¥", StringComparison.InvariantCultureIgnoreCase) ||
-			salaryText.ToLower(CultureInfo.InvariantCulture).Contains("jpy", StringComparison.InvariantCultureIgnoreCase))
-		{
-			job.SalaryCurrency = "JPY";
-		}
-		else if (salaryText.Contains("$", StringComparison.InvariantCultureIgnoreCase) ||
-			salaryText.ToLower(CultureInfo.InvariantCulture).Contains("usd", StringComparison.InvariantCultureIgnoreCase))
-		{
-			job.SalaryCurrency = "USD";
-		}
-	}
-
 	private async Task<Job> ParseJobNodeAsync(HtmlNode node)
 	{
 		Job job = new Job();
@@ -299,7 +266,7 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 		if (salaryNode != null)
 		{
 			string salaryText = salaryNode.InnerText.Trim();
-			ParseSalary(salaryText, job);
+			TokyoDevSalaryParser.Apply(salaryText, job, defaultToUsd: false);
 		}
 
 		// Extract job type (Full-time, Part-time, etc.)

@@ -9,9 +9,7 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
@@ -272,27 +270,6 @@ public class TokyoDevScraperSelenium : JobScraperBase
 		return null;
 	}
 
-	private static void ParseSalary(string salaryText, Job job)
-	{
-		MatchCollection numbers = Regex.Matches(salaryText, @"[\d,]+");
-
-		if (numbers.Count >= 2)
-		{
-			if (decimal.TryParse(numbers[0].Value.Replace(",", string.Empty, StringComparison.InvariantCultureIgnoreCase), out decimal min))
-			{
-				job.SalaryMin = min;
-			}
-
-			if (decimal.TryParse(numbers[1].Value.Replace(",", string.Empty, StringComparison.InvariantCultureIgnoreCase), out decimal max))
-			{
-				job.SalaryMax = max;
-			}
-		}
-
-		job.SalaryCurrency = salaryText.Contains("¥", StringComparison.InvariantCultureIgnoreCase) ||
-			salaryText.ToLower(CultureInfo.InvariantCulture).Contains("jpy", StringComparison.InvariantCultureIgnoreCase) ? "JPY" : "USD";
-	}
-
 	private async Task FetchJobDetailsAsync(Job job)
 	{
 		driver.Navigate().GoToUrl(job.SourceUrl);
@@ -317,7 +294,8 @@ public class TokyoDevScraperSelenium : JobScraperBase
 			"//*[contains(@class, 'salary')]");
 		if (salaryNode != null)
 		{
-			ParseSalary(salaryNode.InnerText, job);
+			TokyoDevSalaryParser.Apply(
+				salaryNode.InnerText, job, defaultToUsd: true);
 		}
 
 		await Task.CompletedTask.ConfigureAwait(false);
