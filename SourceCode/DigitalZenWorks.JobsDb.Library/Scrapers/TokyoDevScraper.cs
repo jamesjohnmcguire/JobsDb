@@ -22,7 +22,6 @@ using HtmlAgilityPack;
 public class TokyoDevScraper : JobScraperBase, IDisposable
 {
 	private readonly HttpClient httpClient;
-	private const string BaseUrl = "https://www.tokyodev.com";
 	private const string JobsUrl = "https://www.tokyodev.com/jobs";
 
 	/// <summary>
@@ -48,6 +47,7 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
 		ScraperResult result = new ScraperResult();
+		int unidentifiedListings = 0;
 
 		try
 		{
@@ -92,9 +92,16 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 					{
 						try
 						{
-							Job job = await ParseJobNodeAsync(jobNode).ConfigureAwait(false);
+							Job? job = await ParseJobNodeAsync(jobNode)
+								.ConfigureAwait(false);
 
-							if (job != null && !string.IsNullOrEmpty(job.Title))
+							if (job == null)
+							{
+								unidentifiedListings++;
+								continue;
+							}
+
+							if (!string.IsNullOrEmpty(job.Title))
 							{
 								Job existing =
 									await JobRepository.GetBySourceIdAsync(
@@ -121,6 +128,13 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 						}
 					}
 				}
+			}
+
+			if (unidentifiedListings > 0)
+			{
+				result.Errors.Add(
+					$"Skipped {unidentifiedListings} nodes without " +
+					"a unique TokyoDev posting URL.");
 			}
 
 			result.JobsFound = result.Jobs.Count;
@@ -166,7 +180,7 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 		return await Task.FromResult(true).ConfigureAwait(false);
 	}
 
-	private async Task<Job> ParseJobNodeAsync(HtmlNode node)
+	private async Task<Job?> ParseJobNodeAsync(HtmlNode node)
 	{
 		Job job = new Job();
 
@@ -198,22 +212,14 @@ public class TokyoDevScraper : JobScraperBase, IDisposable
 			job.Location = HtmlEntity.DeEntitize(locationNode.InnerText.Trim());
 		}
 
-		// Extract job URL
-		HtmlNode linkNode = node.SelectSingleNode(".//a[@href]") ?? node;
-		string href = linkNode.GetAttributeValue("href", string.Empty);
-
-		if (!string.IsNullOrEmpty(href))
+		Uri? posting = TokyoDevPostingLinks.FindPosting(node);
+		if (posting == null)
 		{
-			job.SourceUrl = href.StartsWith("http", StringComparison.InvariantCultureIgnoreCase) ? href : $"{BaseUrl}{href}";
+			return null;
+		}
 
-			// Extract job ID from URL
-			string[] urlParts = href.Split('/');
-			job.SourceJobId = urlParts.LastOrDefault(p => !string.IsNullOrWhiteSpace(p)) ?? Guid.NewGuid().ToString();
-		}
-		else
-		{
-			job.SourceJobId = Guid.NewGuid().ToString();
-		}
+		job.SourceUrl = posting.AbsoluteUri;
+		job.SourceJobId = posting.AbsolutePath;
 
 		// If we have a URL, fetch the full job details
 		if (!string.IsNullOrEmpty(job.SourceUrl))

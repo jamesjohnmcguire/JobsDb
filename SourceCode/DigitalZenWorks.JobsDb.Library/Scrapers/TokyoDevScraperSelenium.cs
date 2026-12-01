@@ -29,7 +29,6 @@ public class TokyoDevScraperSelenium : JobScraperBase
 	private IWebDriver driver = null!;
 	private readonly CookieManager cookieManager;
 	private readonly ConfigurationManager configManager;
-	private const string BaseUrl = "https://www.tokyodev.com";
 	private const string JobsUrl = "https://www.tokyodev.com/jobs";
 
 	/// <summary>
@@ -62,6 +61,7 @@ public class TokyoDevScraperSelenium : JobScraperBase
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
 		ScraperResult result = new ScraperResult();
+		int unidentifiedListings = 0;
 
 		try
 		{
@@ -110,9 +110,15 @@ public class TokyoDevScraperSelenium : JobScraperBase
 			{
 				try
 				{
-					Job job = ParseJobNode(jobNode);
+					Job? job = ParseJobNode(jobNode);
 
-					if (job != null && !string.IsNullOrEmpty(job.Title))
+					if (job == null)
+					{
+						unidentifiedListings++;
+						continue;
+					}
+
+					if (!string.IsNullOrEmpty(job.Title))
 					{
 						Console.WriteLine($"  - {job.Title} at {job.Company}");
 
@@ -151,6 +157,13 @@ public class TokyoDevScraperSelenium : JobScraperBase
 				{
 					Console.WriteLine($"  Error parsing job: {ex.Message}");
 				}
+			}
+
+			if (unidentifiedListings > 0)
+			{
+				result.Errors.Add(
+					$"Skipped {unidentifiedListings} nodes without " +
+					"a unique TokyoDev posting URL.");
 			}
 
 			result.JobsFound = result.Jobs.Count;
@@ -301,7 +314,7 @@ public class TokyoDevScraperSelenium : JobScraperBase
 		await Task.CompletedTask.ConfigureAwait(false);
 	}
 
-	private Job ParseJobNode(HtmlNode node)
+	private Job? ParseJobNode(HtmlNode node)
 	{
 		Job job = new Job
 		{
@@ -340,23 +353,14 @@ public class TokyoDevScraperSelenium : JobScraperBase
 
 		job.Location = locationNode != null ? CleanText(locationNode.InnerText) : "Tokyo, Japan";
 
-		// Extract URL and ID
-		HtmlNode? linkNode = node.SelectSingleNode(".//a[@href]") ?? (node.Name == "a" ? node : null);
-
-		if (linkNode != null)
+		Uri? posting = TokyoDevPostingLinks.FindPosting(node);
+		if (posting == null)
 		{
-			string href = linkNode.GetAttributeValue("href", string.Empty);
-			job.SourceUrl = href.StartsWith("http", StringComparison.InvariantCultureIgnoreCase) ? href : $"{BaseUrl}{href}";
+			return null;
+		}
 
-			// Extract job ID from URL
-			string[] urlParts = href.Trim('/').Split('/');
-			job.SourceJobId = urlParts.LastOrDefault(p => !string.IsNullOrWhiteSpace(p) && p != "jobs")
-				?? Guid.NewGuid().ToString();
-		}
-		else
-		{
-			job.SourceJobId = Guid.NewGuid().ToString();
-		}
+		job.SourceUrl = posting.AbsoluteUri;
+		job.SourceJobId = posting.AbsolutePath;
 
 		return job;
 	}
