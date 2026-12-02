@@ -90,9 +90,9 @@ internal sealed class DashboardBindingTests
 			JobsDashboardViewModel viewModel =
 				new JobsDashboardViewModel(
 				manager.JobQueries,
-					opened.Add,
-					manager.JobPriorities,
-					manager.JobApplications);
+				opened.Add,
+				manager.JobPriorities,
+				manager.JobApplications);
 			viewModel.LoadJobsAsync().GetAwaiter().GetResult();
 			MainWindow window = new MainWindow(viewModel);
 			try
