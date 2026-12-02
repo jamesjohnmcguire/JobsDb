@@ -29,7 +29,7 @@ internal sealed class TokyoDevScraper : JobScraperBase
 	private static readonly Uri JobsPage =
 		new Uri("https://www.tokyodev.com/jobs");
 
-	private static readonly HttpClient httpClient = new HttpClient();
+	private static readonly HttpClient HttpClient = new HttpClient();
 	private readonly bool useBrowser;
 
 	/// <summary>
@@ -69,7 +69,7 @@ internal sealed class TokyoDevScraper : JobScraperBase
 			}
 			else
 			{
-				result = await ScrapePagesAsync(httpClient.GetStringAsync)
+				result = await ScrapePagesAsync(HttpClient.GetStringAsync)
 					.ConfigureAwait(false);
 			}
 		}
