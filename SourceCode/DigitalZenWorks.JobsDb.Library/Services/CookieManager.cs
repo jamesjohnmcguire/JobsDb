@@ -54,6 +54,9 @@ public class CookieManager
 	{
 		try
 		{
+			ArgumentNullException.ThrowIfNull(driver);
+			ArgumentNullException.ThrowIfNull(source);
+
 			ReadOnlyCollection<Cookie> cookies = driver.Manage().Cookies.AllCookies;
 			List<CookieData> cookieList = cookies.Select(c => new CookieData
 			{
@@ -95,6 +98,9 @@ public class CookieManager
 	{
 		try
 		{
+			ArgumentNullException.ThrowIfNull(driver);
+			ArgumentNullException.ThrowIfNull(source);
+
 			var cookiePath = GetCookiePath(source);
 
 			if (!File.Exists(cookiePath))
@@ -181,6 +187,8 @@ public class CookieManager
 	{
 		try
 		{
+			ArgumentNullException.ThrowIfNull(source);
+
 			var cookiePath = GetCookiePath(source);
 			if (File.Exists(cookiePath))
 			{
@@ -205,6 +213,8 @@ public class CookieManager
 	/// </returns>
 	public bool HasValidCookies(string source)
 	{
+		ArgumentNullException.ThrowIfNull(source);
+
 		var cookiePath = GetCookiePath(source);
 		if (!File.Exists(cookiePath))
 		{

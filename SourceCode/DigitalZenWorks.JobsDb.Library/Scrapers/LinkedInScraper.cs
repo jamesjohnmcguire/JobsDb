@@ -208,6 +208,8 @@ public class LinkedInScraper : JobScraperBase
 	{
 		try
 		{
+			ArgumentNullException.ThrowIfNull(credential);
+
 			driver.Navigate().GoToUrl(LinkedInLoginUrl);
 			Thread.Sleep(2000);
 

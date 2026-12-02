@@ -119,6 +119,8 @@ public abstract class JobScraperBase
 	/// <returns>The listing after the insert or update.</returns>
 	protected async Task<Job> AddOrUpdateJobAsync(Job job)
 	{
+		ArgumentNullException.ThrowIfNull(job);
+
 		Job existing = await JobRepositoryValue.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
 
 		if (existing != null)
