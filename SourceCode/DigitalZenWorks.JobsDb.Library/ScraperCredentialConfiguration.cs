@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library;
 
+using System;
 using DigitalZenWorks.JobsDb.Library.Models;
 using DigitalZenWorks.JobsDb.Library.Scrapers;
 using Microsoft.EntityFrameworkCore;
@@ -20,6 +21,8 @@ public class ScraperCredentialConfiguration : IEntityTypeConfiguration<ScraperCr
 	/// <inheritdoc/>
 	public void Configure(EntityTypeBuilder<ScraperCredential> builder)
 	{
+		ArgumentNullException.ThrowIfNull(builder);
+
 		builder.HasIndex(e => e.Source).IsUnique();
 
 		builder.Property(e => e.IsActive)

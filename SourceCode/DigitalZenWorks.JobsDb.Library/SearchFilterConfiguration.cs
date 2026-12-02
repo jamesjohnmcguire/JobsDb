@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library.Data;
 
+using System;
 using DigitalZenWorks.JobsDb.Library.Scrapers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,6 +20,8 @@ public class SearchFilterConfiguration : IEntityTypeConfiguration<SearchFilter>
 	/// <inheritdoc/>
 	public void Configure(EntityTypeBuilder<SearchFilter> builder)
 	{
+		ArgumentNullException.ThrowIfNull(builder);
+
 		builder.HasIndex(e => e.IsActive);
 		builder.HasIndex(e => e.Name);
 

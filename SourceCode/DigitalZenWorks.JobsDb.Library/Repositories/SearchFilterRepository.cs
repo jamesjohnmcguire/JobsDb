@@ -58,6 +58,8 @@ public class SearchFilterRepository : ISearchFilterRepository
 	/// <inheritdoc/>
 	public async Task<SearchFilter> AddAsync(SearchFilter filter)
 	{
+		ArgumentNullException.ThrowIfNull(filter);
+
 		filter.CreatedDate = DateTime.UtcNow;
 		context.SearchFilters.Add(filter);
 		await context.SaveChangesAsync().ConfigureAwait(false);

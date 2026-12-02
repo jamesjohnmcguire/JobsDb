@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library;
 
+using System;
 using DigitalZenWorks.JobsDb.Library.Scrapers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,6 +20,8 @@ public class ScraperLogConfiguration : IEntityTypeConfiguration<ScraperLog>
 	/// <inheritdoc/>
 	public void Configure(EntityTypeBuilder<ScraperLog> builder)
 	{
+		ArgumentNullException.ThrowIfNull(builder);
+
 		builder.HasIndex(e => e.Timestamp);
 		builder.HasIndex(e => e.Source);
 		builder.HasIndex(e => e.Success);

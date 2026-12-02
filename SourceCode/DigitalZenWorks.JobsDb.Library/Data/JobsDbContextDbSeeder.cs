@@ -25,6 +25,8 @@ public static class JobsDbContextDbSeeder
 	/// </param>
 	public static void Seed(JobsDbContext context)
 	{
+		ArgumentNullException.ThrowIfNull(context);
+
 		SeedDefaultSearchFilters(context);
 		context.SaveChanges();
 	}

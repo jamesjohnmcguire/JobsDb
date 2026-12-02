@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library;
 
+using System;
 using DigitalZenWorks.JobsDb.Library.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,6 +20,8 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
 	/// <inheritdoc/>
 	public void Configure(EntityTypeBuilder<Job> builder)
 	{
+		ArgumentNullException.ThrowIfNull(builder);
+
 		// Indexes for common query patterns
 		builder.HasIndex(e => e.SourceJobId);
 		builder.HasIndex(e => new { e.Source, e.SourceJobId }).IsUnique();

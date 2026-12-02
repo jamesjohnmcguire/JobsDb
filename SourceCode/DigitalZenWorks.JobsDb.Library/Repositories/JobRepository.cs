@@ -78,6 +78,8 @@ public class JobRepository : IJobRepository
 	/// <inheritdoc/>
 	public async Task<Job> AddAsync(Job job)
 	{
+		ArgumentNullException.ThrowIfNull(job);
+
 		job.DateScraped = DateTime.UtcNow;
 		context.Jobs.Add(job);
 		await context.SaveChangesAsync().ConfigureAwait(false);

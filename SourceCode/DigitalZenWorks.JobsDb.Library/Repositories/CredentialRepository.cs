@@ -6,6 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library.Repositories;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -42,6 +43,8 @@ public class CredentialRepository : ICredentialRepository
 	/// <inheritdoc/>
 	public async Task<ScraperCredential> AddOrUpdateAsync(ScraperCredential credential)
 	{
+		ArgumentNullException.ThrowIfNull(credential);
+
 		ScraperCredential? existing = await context.Credentials
 			.FirstOrDefaultAsync(c => c.Source == credential.Source).ConfigureAwait(false);
 
