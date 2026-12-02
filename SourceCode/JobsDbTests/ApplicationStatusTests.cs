@@ -23,13 +23,13 @@ internal sealed class ApplicationStatusTests
 	public void ApplicationStatus_AllValuesAreDefined()
 	{
 		// Assert
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.NotApplied));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Applied));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Interviewing));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Offered));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Rejected));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Withdrawn));
-		Assert.That(Enum.IsDefined(typeof(ApplicationStatus), ApplicationStatus.Accepted));
+		Assert.That(Enum.IsDefined(ApplicationStatus.NotApplied));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Applied));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Interviewing));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Offered));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Rejected));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Withdrawn));
+		Assert.That(Enum.IsDefined(ApplicationStatus.Accepted));
 	}
 
 	/// <summary>
