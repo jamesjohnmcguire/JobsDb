@@ -220,7 +220,8 @@ internal sealed class ScraperServiceTests
 		{
 		}
 
-		public override Task<ScraperResult> ScrapeJobsAsync(SearchFilter filter = null)
+		public override Task<ScraperResult> ScrapeJobsAsync(
+			SearchFilter? filter = null)
 		{
 			return Task.FromResult(new ScraperResult
 			{

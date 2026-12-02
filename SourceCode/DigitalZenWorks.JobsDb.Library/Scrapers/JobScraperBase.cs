@@ -82,7 +82,7 @@ public abstract class JobScraperBase
 	/// <param name="filter">Optional source-specific search criteria.</param>
 	/// <returns>The acquisition outcome reported by the scraper.</returns>
 	public virtual async Task<ScraperResult> ScrapeJobsAsync(
-		SearchFilter filter = null)
+		SearchFilter? filter = null)
 	{
 		ScraperResult result = new ScraperResult();
 

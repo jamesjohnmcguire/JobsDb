@@ -52,8 +52,8 @@ public class LinkedInScraper : JobScraperBase
 	public LinkedInScraper(
 		IJobRepository jobRepository,
 		ICredentialRepository credentialRepository,
-		CookieManager cookieManager = null,
-		ConfigurationManager configManager = null)
+		CookieManager? cookieManager = null,
+		ConfigurationManager? configManager = null)
 		: base(jobRepository, credentialRepository, "LinkedIn")
 	{
 		this.cookieManager = cookieManager ?? new CookieManager();
@@ -62,7 +62,7 @@ public class LinkedInScraper : JobScraperBase
 
 	/// <inheritdoc/>
 	public override async Task<ScraperResult> ScrapeJobsAsync(
-		SearchFilter filter = null)
+		SearchFilter? filter = null)
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
 		ScraperResult result = new ScraperResult();
@@ -279,7 +279,7 @@ public class LinkedInScraper : JobScraperBase
 		}
 	}
 
-	private static string BuildSearchUrl(SearchFilter filter)
+	private static string BuildSearchUrl(SearchFilter? filter)
 	{
 		string url = LinkedInJobsUrl + "?";
 		List<string> parameters = new List<string>();

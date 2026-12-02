@@ -64,7 +64,8 @@ internal sealed class ScraperService : IJobRefreshService
 	/// <returns>
 	/// The run result, including a failure for an unregistered source.
 	/// </returns>
-	public async Task<ScraperResult> RunScraperAsync(string source, SearchFilter filter = null)
+	public async Task<ScraperResult> RunScraperAsync(
+		string source, SearchFilter? filter = null)
 	{
 		if (!scrapers.ContainsKey(source))
 		{
