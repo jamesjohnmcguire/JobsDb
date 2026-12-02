@@ -36,14 +36,16 @@ public class ScraperTester : IDisposable
 	/// Fetches a page and saves it locally for inspection
 	/// Also prints out potential selectors to use.
 	/// </summary>
-	/// <param name="url">The page address to inspect.</param>
+	/// <param name="address">The page address to inspect.</param>
 	/// <param name="outputFile">The path where the page HTML is saved.</param>
 	/// <returns>A task that completes after the page is inspected.</returns>
-	public async Task AnalyzePageStructure(string url, string outputFile = "page_analysis.html")
+	public async Task AnalyzePageStructure(
+		Uri address, string outputFile = "page_analysis.html")
 	{
-		Console.WriteLine($"Fetching: {url}");
+		Console.WriteLine($"Fetching: {address}");
 
-		var html = await httpClient.GetStringAsync(url).ConfigureAwait(false);
+		var html = await httpClient.GetStringAsync(address)
+			.ConfigureAwait(false);
 
 		// Save HTML for manual inspection
 		await File.WriteAllTextAsync(outputFile, html).ConfigureAwait(false);
@@ -87,7 +89,7 @@ public class ScraperTester : IDisposable
 	/// <summary>
 	/// Test a specific XPath selector and show what it returns.
 	/// </summary>
-	/// <param name="url">The page address to inspect.</param>
+	/// <param name="address">The page address to inspect.</param>
 	/// <param name="xpath">
 	/// The XPath expression to evaluate against the page.
 	/// </param>
@@ -95,9 +97,11 @@ public class ScraperTester : IDisposable
 	/// <returns>
 	/// A task that completes after the matching nodes are reported.
 	/// </returns>
-	public async Task TestSelector(string url, string xpath, int maxResults = 5)
+	public async Task TestSelector(
+		Uri address, string xpath, int maxResults = 5)
 	{
-		var html = await httpClient.GetStringAsync(url).ConfigureAwait(false);
+		var html = await httpClient.GetStringAsync(address)
+			.ConfigureAwait(false);
 		HtmlDocument doc = new HtmlDocument();
 		doc.LoadHtml(html);
 
@@ -144,7 +148,9 @@ public class ScraperTester : IDisposable
 		Console.WriteLine("=== TOKYODEV STRUCTURE TEST ===");
 		Console.WriteLine();
 
-		await AnalyzePageStructure("https://www.tokyodev.com/jobs", "tokyodev_jobs.html").ConfigureAwait(false);
+		Uri address = new Uri("https://www.tokyodev.com/jobs");
+		await AnalyzePageStructure(address, "tokyodev_jobs.html")
+			.ConfigureAwait(false);
 
 		Console.WriteLine();
 		Console.WriteLine("=== NEXT STEPS ===");
