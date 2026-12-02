@@ -38,7 +38,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Design** - Move scrapers to opt-in plugins. Define the provider contract, discovery, version compatibility, and failure handling. Keep validation and persistence in JobsDb, and provide a small example for third-party providers.
 - [ ] **Bug** — Remove random source IDs from TokyoDev acquisition. Use a stable posting ID or canonical URL and report listings whose identity cannot be established.
 - [ ] **Bug** — Preserve known details during partial scraper refreshes. Report per-item failures and partial success accurately before exposing refresh in the dashboard.
-- [ ] **Refactor** — Consolidate TokyoDev parsing where the HTTP and Selenium paths can share tested logic. Preserve the existing console diagnostics.
+- [ ] **Refactor** — Verify the merged TokyoDev scraper against representative listing and detail pages. Prefer plain HTTP if TokyoDev makes those pages available to the client.
 - [ ] **Refactor · Deferred** — Switch LinkedIn to unauthenticated public listings. Verify coverage and stable identifiers against representative guest-page fixtures.
 - [ ] **Security · Deferred** — Replace the hard-coded LinkedIn encryption password if credentials remain necessary. Remove the dependency if guest access makes it unnecessary. Account for existing encrypted records and review plaintext configuration, encryption, and cookie storage if retained.
 - [ ] **Security** — Review the API key formerly documented in `Support/JobsDbNotes.txt` and revoke or rotate it if it is still usable.
@@ -50,7 +50,6 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Test** — Isolate cookie tests from the application profile and verify the database tests use fresh mutable fixtures.
 
 Replace Console.WriteLines with Logging
-Test and Merge TokyoDevScraperSelenium
 Review OnModelCreating
 Remove: Support/JobsDbNotes.txt (Support/JobsDbNotes.txt:11) contains a literal API key in an HTTP header example.
 Ignored 00000000A45886A902B9E044977F9E53108E433C04D82900: added 0, updated 0, unchanged 0  Unsupported LinkedIn sender.

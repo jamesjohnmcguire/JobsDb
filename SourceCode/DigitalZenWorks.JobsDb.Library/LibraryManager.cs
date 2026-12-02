@@ -191,11 +191,8 @@ public sealed class LibraryManager : IDisposable
 				configurationManager));
 		service.RegisterScraper(
 			"TokyoDev",
-			new TokyoDevScraperSelenium(
-				jobRepository,
-				credentialRepository,
-				cookieManager,
-				configurationManager));
+			new TokyoDevScraper(
+				jobRepository, credentialRepository, useBrowser: true));
 		return service;
 	}
 
