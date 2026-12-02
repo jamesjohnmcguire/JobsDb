@@ -103,7 +103,7 @@ public class ScraperTester : IDisposable
 
 		HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 
-		if (nodes == null || !nodes.Any())
+		if (nodes == null || nodes.Count == 0)
 		{
 			Console.WriteLine($"❌ No nodes found for: {xpath}");
 			return;
@@ -120,7 +120,7 @@ public class ScraperTester : IDisposable
 			Console.WriteLine($"Tag: {node.Name}");
 			Console.WriteLine($"Text: {node.InnerText.Trim().Substring(0, Math.Min(100, node.InnerText.Trim().Length))}");
 
-			if (node.Attributes.Any())
+			if (node.Attributes.Count > 0)
 			{
 				Console.WriteLine("Attributes:");
 				foreach (HtmlAttribute? attr in node.Attributes.Take(5))
@@ -185,7 +185,7 @@ public class ScraperTester : IDisposable
 		foreach ((string? xpath, string? description) in patterns)
 		{
 			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
-			if (nodes != null && nodes.Any())
+			if (nodes != null && nodes.Count > 0)
 			{
 				Console.WriteLine($"✓ Found {nodes.Count} nodes: {description}");
 				Console.WriteLine($"  XPath: {xpath}");
@@ -222,7 +222,7 @@ public class ScraperTester : IDisposable
 		foreach (var xpath in paginationPatterns)
 		{
 			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
-			if (nodes != null && nodes.Any())
+			if (nodes != null && nodes.Count > 0)
 			{
 				Console.WriteLine($"✓ Found pagination: {xpath}");
 				Console.WriteLine($"  Count: {nodes.Count}");

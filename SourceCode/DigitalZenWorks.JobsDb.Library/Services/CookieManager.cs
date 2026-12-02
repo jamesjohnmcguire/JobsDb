@@ -117,7 +117,7 @@ public class CookieManager
 			List<CookieData>? cookieList =
 				JsonSerializer.Deserialize<List<CookieData>>(json);
 
-			if (cookieList == null || !cookieList.Any())
+			if (cookieList == null || cookieList.Count == 0)
 			{
 				Console.WriteLine($"⚠ No cookies found in file for {source}");
 				return false;

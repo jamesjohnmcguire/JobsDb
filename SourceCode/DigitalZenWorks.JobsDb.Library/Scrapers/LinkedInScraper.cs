@@ -128,7 +128,7 @@ public class LinkedInScraper : JobScraperBase
 			// Parse job cards - LinkedIn frequently changes class names
 			List<HtmlNode> jobCards = FindJobCards(doc);
 
-			if (jobCards == null || !jobCards.Any())
+			if (jobCards == null || jobCards.Count == 0)
 			{
 				Console.WriteLine(
 					"❌ No job cards found. Check linkedin_scraped.html");
@@ -359,7 +359,7 @@ public class LinkedInScraper : JobScraperBase
 			{
 				List<HtmlNode> nodes = strategy();
 
-				if (nodes != null && nodes.Any())
+				if (nodes != null && nodes.Count > 0)
 				{
 					Console.WriteLine($"✓ Found job cards using selector strategy");
 					return nodes;
