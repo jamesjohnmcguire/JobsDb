@@ -15,6 +15,10 @@ using DigitalZenWorks.JobsDb.Library.Models;
 /// </summary>
 internal sealed class EmailJobParserRouter : IEmailJobParser
 {
+	private static readonly IReadOnlyList<string> UnsupportedSenderMessages =
+		Array.AsReadOnly<string>(
+			["No job parser is registered for this sender."]);
+
 	private readonly Dictionary<string, IEmailJobParser> parsersBySender;
 
 	/// <summary>
@@ -43,6 +47,6 @@ internal sealed class EmailJobParserRouter : IEmailJobParser
 			EmailParseStatus.Ignored,
 			false,
 			Array.Empty<EmailJobCandidate>(),
-			new[] { "No job parser is registered for this sender." });
+			UnsupportedSenderMessages);
 	}
 }

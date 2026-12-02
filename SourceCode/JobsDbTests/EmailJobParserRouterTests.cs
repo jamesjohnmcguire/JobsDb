@@ -19,6 +19,11 @@ using NUnit.Framework;
 [TestFixture]
 internal sealed class EmailJobParserRouterTests
 {
+	private static readonly string[] UnsupportedTemplateMessages =
+	{
+		"Unsupported template."
+	};
+
 	/// <summary>
 	/// Selects one provider by sender and preserves its parsing outcome.
 	/// </summary>
@@ -33,7 +38,7 @@ internal sealed class EmailJobParserRouterTests
 			EmailParseStatus.Ignored,
 			false,
 			Array.Empty<EmailJobCandidate>(),
-			new[] { "Unsupported template." });
+			UnsupportedTemplateMessages);
 		Mock<IEmailJobParser> first = new Mock<IEmailJobParser>();
 		Mock<IEmailJobParser> second = new Mock<IEmailJobParser>();
 		second.Setup(parser => parser.Parse(email)).Returns(expected);

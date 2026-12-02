@@ -22,6 +22,14 @@ internal sealed class IndeedEmailParser : IEmailJobParser
 	/// <summary>Sender address for Indeed job alerts.</summary>
 	internal const string JobAlertSender = "donotreply@jobalert.indeed.com";
 
+	private static readonly IReadOnlyList<string> UnsupportedBodyMessages =
+		Array.AsReadOnly<string>(
+			["No supported Indeed job-alert body was found."]);
+
+	private static readonly IReadOnlyList<string> MissingCardMessages =
+		Array.AsReadOnly<string>(
+			["No Indeed job alert cards were found."]);
+
 	/// <inheritdoc/>
 	public EmailParseResult Parse(Email email)
 	{
@@ -34,7 +42,7 @@ internal sealed class IndeedEmailParser : IEmailJobParser
 				EmailParseStatus.Ignored,
 				false,
 				Array.Empty<EmailJobCandidate>(),
-				new[] { "No supported Indeed job-alert body was found." });
+				UnsupportedBodyMessages);
 		}
 
 		return ParseCards(email.HtmlBody, email.SentOn);
@@ -156,7 +164,7 @@ internal sealed class IndeedEmailParser : IEmailJobParser
 				EmailParseStatus.Ignored,
 				false,
 				candidates,
-				new[] { "No Indeed job alert cards were found." });
+				MissingCardMessages);
 		}
 
 		return new EmailParseResult(

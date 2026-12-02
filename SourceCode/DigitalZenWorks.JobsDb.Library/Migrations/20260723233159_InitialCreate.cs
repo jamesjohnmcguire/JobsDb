@@ -14,6 +14,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 /// <inheritdoc />
 public partial class InitialCreate : Migration
 {
+	private static readonly string[] JobIdentityColumns =
+	{
+		"Source", "SourceJobId"
+	};
+
 	/// <inheritdoc />
 	protected override void Up(MigrationBuilder migrationBuilder)
 	{
@@ -135,7 +140,7 @@ public partial class InitialCreate : Migration
 		migrationBuilder.CreateIndex(
 			name: "IX_Jobs_Source_SourceJobId",
 			table: "Jobs",
-			columns: new[] { "Source", "SourceJobId" },
+			columns: JobIdentityColumns,
 			unique: true);
 
 		migrationBuilder.CreateIndex(
