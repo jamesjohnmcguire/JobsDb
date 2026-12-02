@@ -9,7 +9,6 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -400,12 +399,12 @@ public class LinkedInScraper : JobScraperBase
 		}
 
 		if (salaryText.Contains("¥", StringComparison.InvariantCultureIgnoreCase) ||
-			salaryText.ToLower(CultureInfo.InvariantCulture).Contains("jpy", StringComparison.InvariantCultureIgnoreCase))
+			salaryText.Contains("jpy", StringComparison.InvariantCultureIgnoreCase))
 		{
 			job.SalaryCurrency = "JPY";
 		}
 		else if (salaryText.Contains("$", StringComparison.InvariantCultureIgnoreCase) ||
-			salaryText.ToLower(CultureInfo.InvariantCulture).Contains("usd", StringComparison.InvariantCultureIgnoreCase))
+			salaryText.Contains("usd", StringComparison.InvariantCultureIgnoreCase))
 		{
 			job.SalaryCurrency = "USD";
 		}
@@ -465,7 +464,7 @@ public class LinkedInScraper : JobScraperBase
 			{
 				foreach (HtmlNode? node in criteriaNodes)
 				{
-					string text = node.InnerText.ToLower(CultureInfo.InvariantCulture);
+					string text = node.InnerText;
 
 					if (text.Contains("employment type", StringComparison.InvariantCultureIgnoreCase))
 					{

@@ -55,16 +55,16 @@ internal sealed class CommandRunner
 
 		if (args.Length > 0)
 		{
-			command = args[0].ToLowerInvariant();
+			command = args[0].ToUpperInvariant();
 		}
 
 		switch (command)
 		{
-			case "import" when args.Length == 2:
+			case "IMPORT" when args.Length == 2:
 				string importPath = args[1];
 				returnCode = await ImportAsync(importPath).ConfigureAwait(false);
 				break;
-			case "help" when args.Length == 1:
+			case "HELP" when args.Length == 1:
 				WriteHelp(output);
 				returnCode = 0;
 				break;

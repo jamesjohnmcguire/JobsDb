@@ -31,7 +31,7 @@ internal static partial class RelativeDateParser
 		string label = text.Trim();
 		if (label.Equals("yesterday", StringComparison.OrdinalIgnoreCase))
 		{
-			return Subtract(referenceTime, "day", 1);
+			return Subtract(referenceTime, "DAY", 1);
 		}
 
 		Match match = RelativeDatePattern().Match(label);
@@ -41,7 +41,7 @@ internal static partial class RelativeDateParser
 			return referenceTime;
 		}
 
-		string unit = match.Groups["unit"].Value.ToLowerInvariant();
+		string unit = match.Groups["unit"].Value.ToUpperInvariant();
 		return Subtract(referenceTime, unit, amount);
 	}
 
@@ -59,11 +59,11 @@ internal static partial class RelativeDateParser
 		{
 			return unit switch
 			{
-				"minute" => referenceTime.AddMinutes(-amount),
-				"hour" => referenceTime.AddHours(-amount),
-				"day" => referenceTime.AddDays(-amount),
-				"week" => referenceTime.AddDays(-7d * amount),
-				"month" => referenceTime.AddMonths(-amount),
+				"MINUTE" => referenceTime.AddMinutes(-amount),
+				"HOUR" => referenceTime.AddHours(-amount),
+				"DAY" => referenceTime.AddDays(-amount),
+				"WEEK" => referenceTime.AddDays(-7d * amount),
+				"MONTH" => referenceTime.AddMonths(-amount),
 				_ => referenceTime
 			};
 		}
