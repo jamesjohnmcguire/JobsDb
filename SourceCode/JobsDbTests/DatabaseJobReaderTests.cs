@@ -97,7 +97,8 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 	{
 		using (JobsDbContext preparation = new JobsDbContext(TestDbPath!))
 		{
-			preparation.Database.ExecuteSqlRaw("DROP TABLE Jobs");
+			await preparation.Database.ExecuteSqlRawAsync("DROP TABLE Jobs")
+				.ConfigureAwait(false);
 		}
 
 		using JobsDbContext context = new JobsDbContext(TestDbPath!);

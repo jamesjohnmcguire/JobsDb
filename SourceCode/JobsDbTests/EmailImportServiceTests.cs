@@ -88,9 +88,13 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		Assert.That(repeated.Unchanged, Is.EqualTo(1));
 		string processed = Path.Combine(ImportDirectory, "processed.txt");
 		string unprocessed = Path.Combine(ImportDirectory, "unprocessed.txt");
-		Assert.That(File.ReadAllLines(processed), Is.Empty);
+		string[] processedIds = await File.ReadAllLinesAsync(processed)
+			.ConfigureAwait(false);
+		Assert.That(processedIds, Is.Empty);
 		string[] expected = { "indeed" };
-		Assert.That(File.ReadAllLines(unprocessed), Is.EqualTo(expected));
+		string[] unprocessedIds = await File.ReadAllLinesAsync(unprocessed)
+			.ConfigureAwait(false);
+		Assert.That(unprocessedIds, Is.EqualTo(expected));
 		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
 		Job stored = reader.Jobs.Single();
 		Assert.That(stored.Source, Is.EqualTo("Indeed"));
@@ -152,7 +156,8 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 			"href='https://www.linkedin.com/jobs/view/7'>Incomplete card</a>";
 		WriteMessage("partial.eml", partial);
 		string processed = Path.Combine(ImportDirectory, "processed.txt");
-		File.WriteAllText(processed, "stale-id");
+		await File.WriteAllTextAsync(processed, "stale-id")
+			.ConfigureAwait(false);
 		await File.WriteAllTextAsync(
 			Path.Combine(ImportDirectory, "unknown.eml"), "Unknown")
 			.ConfigureAwait(false);
@@ -176,8 +181,12 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		{
 			"broken", "other", "partial", "review", "unknown"
 		};
-		Assert.That(File.ReadAllLines(processed), Is.EqualTo(accepted));
-		Assert.That(File.ReadAllLines(unprocessed), Is.EqualTo(rejected));
+		string[] processedIds = await File.ReadAllLinesAsync(processed)
+			.ConfigureAwait(false);
+		Assert.That(processedIds, Is.EqualTo(accepted));
+		string[] unprocessedIds = await File.ReadAllLinesAsync(unprocessed)
+			.ConfigureAwait(false);
+		Assert.That(unprocessedIds, Is.EqualTo(rejected));
 	}
 
 	/// <summary>

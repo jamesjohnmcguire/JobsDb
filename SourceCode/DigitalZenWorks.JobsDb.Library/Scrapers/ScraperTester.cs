@@ -46,7 +46,7 @@ public class ScraperTester : IDisposable
 		var html = await httpClient.GetStringAsync(url).ConfigureAwait(false);
 
 		// Save HTML for manual inspection
-		File.WriteAllText(outputFile, html);
+		await File.WriteAllTextAsync(outputFile, html).ConfigureAwait(false);
 		Console.WriteLine($"✓ HTML saved to: {outputFile}");
 		Console.WriteLine("  Open this file in a text editor to see the structure");
 		Console.WriteLine();
