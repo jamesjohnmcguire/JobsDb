@@ -20,10 +20,12 @@ public abstract class JobScraperBase
 	/// The repository used to look up source credentials.
 	/// </summary>
 	protected readonly ICredentialRepository CredentialRepositoryValue;
+
 	/// <summary>
 	/// The repository used to read and save listings.
 	/// </summary>
 	protected readonly IJobRepository JobRepositoryValue;
+
 	/// <summary>
 	/// The identifier associated with this source.
 	/// </summary>
