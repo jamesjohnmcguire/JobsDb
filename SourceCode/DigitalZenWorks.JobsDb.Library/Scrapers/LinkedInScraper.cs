@@ -161,8 +161,8 @@ public class LinkedInScraper : JobScraperBase
 								$"    Warning: Could not fetch details - {ex.Message}");
 						}
 
-						Job existing = await jobRepository.GetBySourceIdAsync(
-							sourceName, job.SourceJobId).ConfigureAwait(false);
+						Job existing = await JobRepositoryValue.GetBySourceIdAsync(
+							SourceNameValue, job.SourceJobId).ConfigureAwait(false);
 
 						if (existing == null)
 						{
@@ -264,7 +264,7 @@ public class LinkedInScraper : JobScraperBase
 			{
 				Console.WriteLine("✓ Successfully logged in");
 				credential.LastUsed = DateTime.UtcNow;
-				await credentialRepository.AddOrUpdateAsync(credential).ConfigureAwait(false);
+				await CredentialRepositoryValue.AddOrUpdateAsync(credential).ConfigureAwait(false);
 			}
 			else
 			{
@@ -531,7 +531,7 @@ public class LinkedInScraper : JobScraperBase
 	{
 		Job job = new Job
 		{
-			Source = sourceName,
+			Source = SourceNameValue,
 			DateScraped = DateTime.UtcNow,
 			JobType = "Full-time"
 		};

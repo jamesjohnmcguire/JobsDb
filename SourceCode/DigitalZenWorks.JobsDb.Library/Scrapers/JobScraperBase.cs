@@ -19,15 +19,15 @@ public abstract class JobScraperBase
 	/// <summary>
 	/// The repository used to look up source credentials.
 	/// </summary>
-	protected readonly ICredentialRepository credentialRepository;
+	protected readonly ICredentialRepository CredentialRepositoryValue;
 	/// <summary>
 	/// The repository used to read and save listings.
 	/// </summary>
-	protected readonly IJobRepository jobRepository;
+	protected readonly IJobRepository JobRepositoryValue;
 	/// <summary>
 	/// The identifier associated with this source.
 	/// </summary>
-	protected readonly string sourceName;
+	protected readonly string SourceNameValue;
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="JobScraperBase"/> class.
@@ -44,9 +44,9 @@ public abstract class JobScraperBase
 		ICredentialRepository credentialRepository,
 		string sourceName)
 	{
-		this.jobRepository = jobRepository;
-		this.credentialRepository = credentialRepository;
-		this.sourceName = sourceName;
+		this.JobRepositoryValue = jobRepository;
+		this.CredentialRepositoryValue = credentialRepository;
+		this.SourceNameValue = sourceName;
 	}
 
 	/// <summary>
@@ -63,7 +63,7 @@ public abstract class JobScraperBase
 	/// </summary>
 	public ICredentialRepository CredentialRepository
 	{
-		get { return credentialRepository; }
+		get { return CredentialRepositoryValue; }
 	}
 
 	/// <summary>
@@ -71,7 +71,7 @@ public abstract class JobScraperBase
 	/// </summary>
 	public IJobRepository JobRepository
 	{
-		get { return jobRepository; }
+		get { return JobRepositoryValue; }
 	}
 
 	/// <summary>
@@ -79,7 +79,7 @@ public abstract class JobScraperBase
 	/// </summary>
 	public string SourceName
 	{
-		get { return sourceName; }
+		get { return SourceNameValue; }
 	}
 
 	/// <summary>
@@ -91,7 +91,7 @@ public abstract class JobScraperBase
 	protected async Task<ScraperCredential> GetCredentialsAsync()
 	{
 		ScraperCredential credential =
-			await credentialRepository.GetBySourceAsync(sourceName).ConfigureAwait(false);
+			await CredentialRepositoryValue.GetBySourceAsync(SourceNameValue).ConfigureAwait(false);
 
 		return credential;
 	}
@@ -103,7 +103,7 @@ public abstract class JobScraperBase
 	/// <returns>The listing after the insert or update.</returns>
 	protected async Task<Job> AddOrUpdateJobAsync(Job job)
 	{
-		Job existing = await jobRepository.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
+		Job existing = await JobRepositoryValue.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
 
 		if (existing != null)
 		{
@@ -120,14 +120,14 @@ public abstract class JobScraperBase
 			existing.RemoteType = job.RemoteType;
 			existing.DateScraped = DateTime.UtcNow;
 
-			return await jobRepository.UpdateAsync(existing).ConfigureAwait(false);
+			return await JobRepositoryValue.UpdateAsync(existing).ConfigureAwait(false);
 		}
 		else
 		{
-			job.Source = sourceName;
+			job.Source = SourceNameValue;
 			job.DateScraped = DateTime.UtcNow;
 			job.Status = ApplicationStatus.NotApplied;
-			return await jobRepository.AddAsync(job).ConfigureAwait(false);
+			return await JobRepositoryValue.AddAsync(job).ConfigureAwait(false);
 		}
 	}
 
