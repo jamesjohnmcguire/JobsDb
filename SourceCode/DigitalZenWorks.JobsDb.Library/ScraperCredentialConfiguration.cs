@@ -12,28 +12,28 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 /// <summary>
-/// EF Core configuration for the ScraperCredential entity.
+/// EF Core configuration for the ScraperCredential builder.
 /// Auto-discovered and applied via ModelBuilder.ApplyConfigurationsFromAssembly.
 /// </summary>
 public class ScraperCredentialConfiguration : IEntityTypeConfiguration<ScraperCredential>
 {
 	/// <inheritdoc/>
-	public void Configure(EntityTypeBuilder<ScraperCredential> entity)
+	public void Configure(EntityTypeBuilder<ScraperCredential> builder)
 	{
-		entity.HasIndex(e => e.Source).IsUnique();
+		builder.HasIndex(e => e.Source).IsUnique();
 
-		entity.Property(e => e.IsActive)
+		builder.Property(e => e.IsActive)
 			.HasDefaultValue(true);
 
-		entity.Property(e => e.Source)
+		builder.Property(e => e.Source)
 			.IsRequired()
 			.HasMaxLength(50);
 
-		entity.Property(e => e.Username)
+		builder.Property(e => e.Username)
 			.IsRequired()
 			.HasMaxLength(200);
 
-		entity.Property(e => e.EncryptedPassword)
+		builder.Property(e => e.EncryptedPassword)
 			.IsRequired();
 	}
 }

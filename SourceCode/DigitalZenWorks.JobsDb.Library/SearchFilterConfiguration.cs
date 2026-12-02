@@ -11,34 +11,34 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 /// <summary>
-/// EF Core configuration for the SearchFilter entity.
+/// EF Core configuration for the SearchFilter builder.
 /// Auto-discovered and applied via ModelBuilder.ApplyConfigurationsFromAssembly.
 /// </summary>
 public class SearchFilterConfiguration : IEntityTypeConfiguration<SearchFilter>
 {
 	/// <inheritdoc/>
-	public void Configure(EntityTypeBuilder<SearchFilter> entity)
+	public void Configure(EntityTypeBuilder<SearchFilter> builder)
 	{
-		entity.HasIndex(e => e.IsActive);
-		entity.HasIndex(e => e.Name);
+		builder.HasIndex(e => e.IsActive);
+		builder.HasIndex(e => e.Name);
 
-		entity.Property(e => e.IsActive)
+		builder.Property(e => e.IsActive)
 			.HasDefaultValue(true);
 
-		entity.Property(e => e.CreatedDate)
+		builder.Property(e => e.CreatedDate)
 			.HasDefaultValueSql("datetime('now')");
 
-		entity.Property(e => e.Name)
+		builder.Property(e => e.Name)
 			.IsRequired()
 			.HasMaxLength(100);
 
-		entity.Property(e => e.Source)
+		builder.Property(e => e.Source)
 			.HasMaxLength(50);
 
-		entity.Property(e => e.Keywords)
+		builder.Property(e => e.Keywords)
 			.HasMaxLength(500);
 
-		entity.Property(e => e.Location)
+		builder.Property(e => e.Location)
 			.HasMaxLength(200);
 	}
 }

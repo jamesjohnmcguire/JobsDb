@@ -11,23 +11,23 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 /// <summary>
-/// EF Core configuration for the ScraperLog entity.
+/// EF Core configuration for the ScraperLog builder.
 /// Auto-discovered and applied via ModelBuilder.ApplyConfigurationsFromAssembly.
 /// </summary>
 public class ScraperLogConfiguration : IEntityTypeConfiguration<ScraperLog>
 {
 	/// <inheritdoc/>
-	public void Configure(EntityTypeBuilder<ScraperLog> entity)
+	public void Configure(EntityTypeBuilder<ScraperLog> builder)
 	{
-		entity.HasIndex(e => e.Timestamp);
-		entity.HasIndex(e => e.Source);
-		entity.HasIndex(e => e.Success);
+		builder.HasIndex(e => e.Timestamp);
+		builder.HasIndex(e => e.Source);
+		builder.HasIndex(e => e.Success);
 
-		entity.Property(e => e.Source)
+		builder.Property(e => e.Source)
 			.IsRequired()
 			.HasMaxLength(50);
 
-		entity.Property(e => e.Timestamp)
+		builder.Property(e => e.Timestamp)
 			.HasDefaultValueSql("datetime('now')");
 	}
 }
