@@ -25,7 +25,8 @@ using Microsoft.EntityFrameworkCore.Metadata;
 public class JobsDbContext : DbContext
 {
 	/// <summary>
-	/// Initializes a context using the default application database.
+	/// Initializes a new instance of the <see cref="JobsDbContext"/> class
+	/// using the default application database.
 	/// </summary>
 	public JobsDbContext()
 		: this(GetDefaultDatabasePath())
@@ -33,7 +34,8 @@ public class JobsDbContext : DbContext
 	}
 
 	/// <summary>
-	/// Initializes a context using the specified SQLite database path.
+	/// Initializes a new instance of the <see cref="JobsDbContext"/> class
+	/// using the specified SQLite database path.
 	/// </summary>
 	/// <param name="databasePath">A file path or :memory:.</param>
 	public JobsDbContext(string databasePath)
@@ -42,7 +44,8 @@ public class JobsDbContext : DbContext
 	}
 
 	/// <summary>
-	/// Initializes a context using the supplied database options.
+	/// Initializes a new instance of the <see cref="JobsDbContext"/> class
+	/// using the supplied database options.
 	/// </summary>
 	/// <param name="options">The configured database options.</param>
 	public JobsDbContext(DbContextOptions<JobsDbContext> options)
