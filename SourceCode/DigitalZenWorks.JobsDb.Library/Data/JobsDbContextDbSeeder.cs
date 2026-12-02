@@ -32,7 +32,9 @@ public static class JobsDbContextDbSeeder
 	private static void SeedDefaultSearchFilters(JobsDbContext context)
 	{
 		if (context.SearchFilters.Any(f => f.Name == "Tokyo Software Engineer"))
+		{
 			return; // already seeded
+		}
 
 		context.SearchFilters.Add(new SearchFilter
 		{
