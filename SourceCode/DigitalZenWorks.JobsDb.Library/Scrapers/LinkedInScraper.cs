@@ -373,40 +373,6 @@ public class LinkedInScraper : JobScraperBase
 		return null;
 	}
 
-	private static DateTime ParseLinkedInDate(string dateText)
-	{
-		DateTime now = DateTime.UtcNow;
-		dateText = dateText.ToLower(CultureInfo.InvariantCulture).Trim();
-
-		if (dateText.Contains("hour", StringComparison.InvariantCultureIgnoreCase))
-		{
-			int hours = int.TryParse(
-				Regex.Match(dateText, @"\d+").Value, out int h) ? h : 1;
-
-			return now.AddHours(-hours);
-		}
-		else if (dateText.Contains("day", StringComparison.InvariantCultureIgnoreCase))
-		{
-			int days = int.TryParse(
-				Regex.Match(dateText, @"\d+").Value, out int d) ? d : 1;
-			return now.AddDays(-days);
-		}
-		else if (dateText.Contains("week", StringComparison.InvariantCultureIgnoreCase))
-		{
-			int weeks = int.TryParse(
-				Regex.Match(dateText, @"\d+").Value, out int w) ? w : 1;
-			return now.AddDays(-weeks * 7);
-		}
-		else if (dateText.Contains("month", StringComparison.InvariantCultureIgnoreCase))
-		{
-			int months = int.TryParse(
-				Regex.Match(dateText, @"\d+").Value, out int m) ? m : 1;
-			return now.AddMonths(-months);
-		}
-
-		return now;
-	}
-
 	private static void ParseSalary(string salaryText, Job job)
 	{
 		MatchCollection numbers = System.Text.RegularExpressions.Regex.Matches(
@@ -576,15 +542,8 @@ public class LinkedInScraper : JobScraperBase
 		HtmlNode? dateNode = card.SelectSingleNode(".//time")
 			?? card.SelectSingleNode(".//*[contains(@class, 'time')]");
 
-		if (dateNode != null)
-		{
-			string dateText = dateNode.InnerText.Trim();
-			job.DatePosted = ParseLinkedInDate(dateText);
-		}
-		else
-		{
-			job.DatePosted = DateTime.UtcNow;
-		}
+		job.DatePosted = RelativeDateParser.Parse(
+			dateNode?.InnerText, DateTime.UtcNow);
 
 		return job;
 	}
