@@ -202,7 +202,7 @@ public class ScraperTester : IDisposable
 					var sample = nodes[0].OuterHtml;
 					if (sample.Length > 300)
 					{
-						sample = sample.Substring(0, 300) + "...";
+						sample = string.Concat(sample.AsSpan(0, 300), "...");
 					}
 
 					Console.WriteLine($"  Sample: {sample}");
