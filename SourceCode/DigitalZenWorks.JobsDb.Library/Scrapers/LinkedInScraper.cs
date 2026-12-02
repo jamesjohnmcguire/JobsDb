@@ -125,7 +125,7 @@ public class LinkedInScraper : JobScraperBase
 			doc.LoadHtml(pageSource);
 
 			// Parse job cards - LinkedIn frequently changes class names
-			List<HtmlNode> jobCards = FindJobCards(doc);
+			List<HtmlNode>? jobCards = FindJobCards(doc);
 
 			if (jobCards == null || jobCards.Count == 0)
 			{
@@ -342,10 +342,10 @@ public class LinkedInScraper : JobScraperBase
 		return new ChromeDriver(options);
 	}
 
-	private static List<HtmlNode> FindJobCards(HtmlDocument doc)
+	private static List<HtmlNode>? FindJobCards(HtmlDocument doc)
 	{
 		// Try multiple selector strategies (LinkedIn changes these frequently)
-		Func<List<HtmlNode>>[] strategies = new Func<List<HtmlNode>>[]
+		Func<List<HtmlNode>?>[] strategies = new Func<List<HtmlNode>?>[]
 		{
 			() => doc.DocumentNode.SelectNodes("//li[contains(@class, 'jobs-search-results__list-item')]")?.ToList(),
 			() => doc.DocumentNode.SelectNodes("//div[contains(@class, 'job-card-container')]")?.ToList(),
@@ -354,11 +354,11 @@ public class LinkedInScraper : JobScraperBase
 			() => doc.DocumentNode.SelectNodes("//div[@data-job-id]")?.ToList(),
 		};
 
-		foreach (Func<List<HtmlNode>> strategy in strategies)
+		foreach (Func<List<HtmlNode>?> strategy in strategies)
 		{
 			try
 			{
-				List<HtmlNode> nodes = strategy();
+				List<HtmlNode>? nodes = strategy();
 
 				if (nodes != null && nodes.Count > 0)
 				{
