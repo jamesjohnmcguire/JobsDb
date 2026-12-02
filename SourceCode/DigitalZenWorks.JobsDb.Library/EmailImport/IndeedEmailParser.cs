@@ -95,8 +95,8 @@ internal sealed class IndeedEmailParser : IEmailJobParser
 			title,
 			company,
 			location,
-			sentOn
-			, true);
+			sentOn,
+			true);
 	}
 
 	private static string? ReadPostingIdentifier(HtmlNode link)
