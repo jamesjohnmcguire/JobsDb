@@ -28,7 +28,8 @@ public static class ExportedEmailReader
 		string[] paths = Directory.GetFiles(directoryPath);
 		Array.Sort(paths, StringComparer.Ordinal);
 		return paths.Where(IsEml)
-			.GroupBy(path => Path.GetFileNameWithoutExtension(path),
+			.GroupBy(
+				path => Path.GetFileNameWithoutExtension(path),
 				StringComparer.OrdinalIgnoreCase)
 			.OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
 			.Select(ReadExport)
