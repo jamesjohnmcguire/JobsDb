@@ -33,7 +33,7 @@ internal static class LinkedInJobLinks
 	public static string? GetIdentifier(string address)
 	{
 		string decoded = WebUtility.HtmlDecode(address);
-		if (decoded.StartsWith('/') &&
+		if (decoded.StartsWith('/', StringComparison.Ordinal) &&
 			!decoded.StartsWith("//", StringComparison.Ordinal))
 		{
 			decoded = "https://www.linkedin.com" + decoded;
