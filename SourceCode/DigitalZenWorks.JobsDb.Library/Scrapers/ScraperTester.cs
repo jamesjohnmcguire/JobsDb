@@ -85,6 +85,77 @@ public class ScraperTester : IDisposable
 	}
 
 	/// <summary>
+	/// Test a specific XPath selector and show what it returns.
+	/// </summary>
+	/// <param name="url">The page address to inspect.</param>
+	/// <param name="xpath">
+	/// The XPath expression to evaluate against the page.
+	/// </param>
+	/// <param name="maxResults">The maximum number of matches to print.</param>
+	/// <returns>
+	/// A task that completes after the matching nodes are reported.
+	/// </returns>
+	public async Task TestSelector(string url, string xpath, int maxResults = 5)
+	{
+		var html = await httpClient.GetStringAsync(url).ConfigureAwait(false);
+		HtmlDocument doc = new HtmlDocument();
+		doc.LoadHtml(html);
+
+		HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
+
+		if (nodes == null || !nodes.Any())
+		{
+			Console.WriteLine($"❌ No nodes found for: {xpath}");
+			return;
+		}
+
+		Console.WriteLine($"✓ Found {nodes.Count} nodes for: {xpath}");
+		Console.WriteLine();
+
+		var count = 0;
+		foreach (HtmlNode? node in nodes.Take(maxResults))
+		{
+			count++;
+			Console.WriteLine($"--- Result {count} ---");
+			Console.WriteLine($"Tag: {node.Name}");
+			Console.WriteLine($"Text: {node.InnerText.Trim().Substring(0, Math.Min(100, node.InnerText.Trim().Length))}");
+
+			if (node.Attributes.Any())
+			{
+				Console.WriteLine("Attributes:");
+				foreach (HtmlAttribute? attr in node.Attributes.Take(5))
+				{
+					Console.WriteLine($"  {attr.Name} = {attr.Value}");
+				}
+			}
+
+			Console.WriteLine();
+		}
+	}
+
+	/// <summary>
+	/// Quick test specifically for TokyoDev.
+	/// </summary>
+	/// <returns>
+	/// A task that completes after the TokyoDev page is inspected.
+	/// </returns>
+	public async Task TestTokyoDev()
+	{
+		Console.WriteLine("=== TOKYODEV STRUCTURE TEST ===");
+		Console.WriteLine();
+
+		await AnalyzePageStructure("https://www.tokyodev.com/jobs", "tokyodev_jobs.html").ConfigureAwait(false);
+
+		Console.WriteLine();
+		Console.WriteLine("=== NEXT STEPS ===");
+		Console.WriteLine("1. Open tokyodev_jobs.html in your browser");
+		Console.WriteLine("2. Open DevTools (F12) and inspect job listings");
+		Console.WriteLine("3. Find the CSS class or structure that wraps each job");
+		Console.WriteLine("4. Update TokyoDevScraper.cs with the correct selectors");
+		Console.WriteLine("5. Run this test again to verify");
+	}
+
+	/// <summary>
 	/// Releases managed resources when called by Dispose.
 	/// </summary>
 	/// <param name="disposing">Whether to release managed resources.</param>
@@ -186,76 +257,5 @@ public class ScraperTester : IDisposable
 		}
 
 		Console.WriteLine();
-	}
-
-	/// <summary>
-	/// Test a specific XPath selector and show what it returns.
-	/// </summary>
-	/// <param name="url">The page address to inspect.</param>
-	/// <param name="xpath">
-	/// The XPath expression to evaluate against the page.
-	/// </param>
-	/// <param name="maxResults">The maximum number of matches to print.</param>
-	/// <returns>
-	/// A task that completes after the matching nodes are reported.
-	/// </returns>
-	public async Task TestSelector(string url, string xpath, int maxResults = 5)
-	{
-		var html = await httpClient.GetStringAsync(url).ConfigureAwait(false);
-		HtmlDocument doc = new HtmlDocument();
-		doc.LoadHtml(html);
-
-		HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
-
-		if (nodes == null || !nodes.Any())
-		{
-			Console.WriteLine($"❌ No nodes found for: {xpath}");
-			return;
-		}
-
-		Console.WriteLine($"✓ Found {nodes.Count} nodes for: {xpath}");
-		Console.WriteLine();
-
-		var count = 0;
-		foreach (HtmlNode? node in nodes.Take(maxResults))
-		{
-			count++;
-			Console.WriteLine($"--- Result {count} ---");
-			Console.WriteLine($"Tag: {node.Name}");
-			Console.WriteLine($"Text: {node.InnerText.Trim().Substring(0, Math.Min(100, node.InnerText.Trim().Length))}");
-
-			if (node.Attributes.Any())
-			{
-				Console.WriteLine("Attributes:");
-				foreach (HtmlAttribute? attr in node.Attributes.Take(5))
-				{
-					Console.WriteLine($"  {attr.Name} = {attr.Value}");
-				}
-			}
-
-			Console.WriteLine();
-		}
-	}
-
-	/// <summary>
-	/// Quick test specifically for TokyoDev.
-	/// </summary>
-	/// <returns>
-	/// A task that completes after the TokyoDev page is inspected.
-	/// </returns>
-	public async Task TestTokyoDev()
-	{
-		Console.WriteLine("=== TOKYODEV STRUCTURE TEST ===");
-		Console.WriteLine();
-
-		await AnalyzePageStructure("https://www.tokyodev.com/jobs", "tokyodev_jobs.html").ConfigureAwait(false);
-
-		Console.WriteLine();
-		Console.WriteLine("=== NEXT STEPS ===");
-		Console.WriteLine("1. Open tokyodev_jobs.html in your browser");
-		Console.WriteLine("2. Open DevTools (F12) and inspect job listings");
-		Console.WriteLine("3. Find the CSS class or structure that wraps each job");
-		Console.WriteLine("4. Update TokyoDevScraper.cs with the correct selectors");
-		Console.WriteLine("5. Run this test again to verify");
 	}
 }

@@ -52,15 +52,6 @@ public abstract class JobScraperBase
 	}
 
 	/// <summary>
-	/// Login to the source if required. Must be implemented by derived classes.
-	/// </summary>
-	/// <param name="credential">The account information for the source.</param>
-	/// <returns>
-	/// True when sign-in succeeds or is unnecessary, otherwise false.
-	/// </returns>
-	protected abstract Task<bool> LoginAsync(ScraperCredential credential);
-
-	/// <summary>
 	/// Gets the repository used to look up source credentials.
 	/// </summary>
 	public ICredentialRepository CredentialRepository
@@ -83,6 +74,29 @@ public abstract class JobScraperBase
 	{
 		get { return SourceNameValue; }
 	}
+
+	/// <summary>
+	/// Retrieves job listings for this source. The base implementation returns
+	/// an empty result.
+	/// </summary>
+	/// <param name="filter">Optional source-specific search criteria.</param>
+	/// <returns>The acquisition outcome reported by the scraper.</returns>
+	public virtual async Task<ScraperResult> ScrapeJobsAsync(
+		SearchFilter filter = null)
+	{
+		ScraperResult result = new ScraperResult();
+
+		return result;
+	}
+
+	/// <summary>
+	/// Login to the source if required. Must be implemented by derived classes.
+	/// </summary>
+	/// <param name="credential">The account information for the source.</param>
+	/// <returns>
+	/// True when sign-in succeeds or is unnecessary, otherwise false.
+	/// </returns>
+	protected abstract Task<bool> LoginAsync(ScraperCredential credential);
 
 	/// <summary>
 	/// Get credentials for this scraper's source from the database.
@@ -131,18 +145,5 @@ public abstract class JobScraperBase
 			job.Status = ApplicationStatus.NotApplied;
 			return await JobRepositoryValue.AddAsync(job).ConfigureAwait(false);
 		}
-	}
-
-	/// <summary>
-	/// Retrieves job listings for this source. The base implementation returns
-	/// an empty result.
-	/// </summary>
-	/// <param name="filter">Optional source-specific search criteria.</param>
-	/// <returns>The acquisition outcome reported by the scraper.</returns>
-	public virtual async Task<ScraperResult> ScrapeJobsAsync(SearchFilter filter = null)
-	{
-		ScraperResult result = new ScraperResult();
-
-		return result;
 	}
 }
