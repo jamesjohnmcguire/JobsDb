@@ -101,16 +101,21 @@ public class CookieManager
 			}
 
 			// Check if cookies are still valid (not expired)
-			TimeSpan fileAge = DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
-			if (fileAge.TotalDays > 7) // Cookies older than 7 days are considered stale
+			TimeSpan fileAge =
+				DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
+
+			// Cookies older than 7 days are considered stale
+			if (fileAge.TotalDays > 7)
 			{
-				Console.WriteLine($"ℹ Cookies for {source} are too old ({fileAge.TotalDays:F1} days), will re-login");
+				Console.WriteLine(
+					$"ℹ Cookies for {source} are too old ({fileAge.TotalDays:F1} days), will re-login");
 				File.Delete(cookiePath);
 				return false;
 			}
 
-			var json = File.ReadAllText(cookiePath);
-			List<CookieData>? cookieList = JsonSerializer.Deserialize<List<CookieData>>(json);
+			string json = File.ReadAllText(cookiePath);
+			List<CookieData>? cookieList =
+				JsonSerializer.Deserialize<List<CookieData>>(json);
 
 			if (cookieList == null || !cookieList.Any())
 			{
