@@ -16,6 +16,12 @@ using NUnit.Framework;
 [TestFixture]
 internal sealed class AppConfigurationTests
 {
+	private static readonly JsonSerializerOptions SerializationOptions =
+		new JsonSerializerOptions
+		{
+			WriteIndented = true
+		};
+
 	/// <summary>
 	/// Checks that settings can be assigned on a new configuration.
 	/// </summary>
@@ -72,7 +78,7 @@ internal sealed class AppConfigurationTests
 		};
 
 		// Act
-		var json = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
+		var json = JsonSerializer.Serialize(config, SerializationOptions);
 
 		// Assert
 		Assert.That(json, Is.Not.Null);

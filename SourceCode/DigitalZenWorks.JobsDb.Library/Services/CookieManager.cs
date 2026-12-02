@@ -20,6 +20,12 @@ using OpenQA.Selenium;
 /// </summary>
 public class CookieManager
 {
+	private static readonly JsonSerializerOptions SerializationOptions =
+		new JsonSerializerOptions
+		{
+			WriteIndented = true
+		};
+
 	private readonly string cookiesFolder;
 
 	/// <summary>
@@ -62,10 +68,7 @@ public class CookieManager
 			}).ToList();
 
 			var cookiePath = GetCookiePath(source);
-			var json = JsonSerializer.Serialize(cookieList, new JsonSerializerOptions
-			{
-				WriteIndented = true
-			});
+			var json = JsonSerializer.Serialize(cookieList, SerializationOptions);
 
 			File.WriteAllText(cookiePath, json);
 			Console.WriteLine($"✓ Saved {cookieList.Count} cookies for {source}");
