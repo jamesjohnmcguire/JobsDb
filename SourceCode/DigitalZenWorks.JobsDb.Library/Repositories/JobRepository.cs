@@ -106,7 +106,7 @@ public class JobRepository : IJobRepository
 	/// <inheritdoc/>
 	public async Task<bool> DeleteAsync(int id)
 	{
-		var job = await GetByIdAsync(id).ConfigureAwait(false);
+		Job job = await GetByIdAsync(id).ConfigureAwait(false);
 		if (job == null)
 		{
 			return false;
@@ -134,7 +134,7 @@ public class JobRepository : IJobRepository
 
 		var term = searchTerm.ToLower(CultureInfo.InvariantCulture);
 
-		var results = await context.Jobs
+		List<Job> results = await context.Jobs
 			.Where(j => !j.IsArchived &&
 				(EF.Functions.Like(j.Title, $"%{term}%") ||
 				 EF.Functions.Like(j.Company, $"%{term}%") ||

@@ -101,7 +101,7 @@ public class ScraperTester : IDisposable
 		Console.WriteLine("--- Job Listing Candidates ---");
 
 		// Check for common patterns
-		var patterns = new[]
+		(string, string)[] patterns = new[]
 		{
 			("//div[contains(@class, 'job')]", "Divs with 'job' in class"),
 			("//article", "Article elements"),
@@ -111,9 +111,9 @@ public class ScraperTester : IDisposable
 			("//div[@data-job-id]", "Divs with job-id data attribute")
 		};
 
-		foreach (var (xpath, description) in patterns)
+		foreach ((string? xpath, string? description) in patterns)
 		{
-			var nodes = doc.DocumentNode.SelectNodes(xpath);
+			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null && nodes.Any())
 			{
 				Console.WriteLine($"✓ Found {nodes.Count} nodes: {description}");
@@ -150,7 +150,7 @@ public class ScraperTester : IDisposable
 
 		foreach (var xpath in paginationPatterns)
 		{
-			var nodes = doc.DocumentNode.SelectNodes(xpath);
+			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null && nodes.Any())
 			{
 				Console.WriteLine($"✓ Found pagination: {xpath}");
@@ -165,7 +165,7 @@ public class ScraperTester : IDisposable
 	{
 		Console.WriteLine("--- Job Detail Elements ---");
 
-		var detailPatterns = new[]
+		(string, string)[] detailPatterns = new[]
 		{
 			("//h1", "Main headings (likely job titles)"),
 			("//h2", "Secondary headings"),
@@ -176,9 +176,9 @@ public class ScraperTester : IDisposable
 			("//div[contains(@class, 'company')]", "Company information")
 		};
 
-		foreach (var (xpath, description) in detailPatterns)
+		foreach ((string? xpath, string? description) in detailPatterns)
 		{
-			var nodes = doc.DocumentNode.SelectNodes(xpath);
+			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null)
 			{
 				Console.WriteLine($"  {nodes.Count} × {description}");
@@ -205,7 +205,7 @@ public class ScraperTester : IDisposable
 		HtmlDocument doc = new HtmlDocument();
 		doc.LoadHtml(html);
 
-		var nodes = doc.DocumentNode.SelectNodes(xpath);
+		HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 
 		if (nodes == null || !nodes.Any())
 		{
@@ -217,7 +217,7 @@ public class ScraperTester : IDisposable
 		Console.WriteLine();
 
 		var count = 0;
-		foreach (var node in nodes.Take(maxResults))
+		foreach (HtmlNode? node in nodes.Take(maxResults))
 		{
 			count++;
 			Console.WriteLine($"--- Result {count} ---");
@@ -227,7 +227,7 @@ public class ScraperTester : IDisposable
 			if (node.Attributes.Any())
 			{
 				Console.WriteLine("Attributes:");
-				foreach (var attr in node.Attributes.Take(5))
+				foreach (HtmlAttribute? attr in node.Attributes.Take(5))
 				{
 					Console.WriteLine($"  {attr.Name} = {attr.Value}");
 				}

@@ -45,7 +45,7 @@ internal sealed class ScraperCredentialTests
 	{
 		// Arrange
 		ScraperCredential credential = new ScraperCredential();
-		var lastUsed = DateTime.UtcNow;
+		DateTime lastUsed = DateTime.UtcNow;
 
 		// Act
 		credential.LastUsed = lastUsed;

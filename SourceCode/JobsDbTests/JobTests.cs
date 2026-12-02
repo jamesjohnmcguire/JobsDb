@@ -39,7 +39,7 @@ internal sealed class JobTests
 	{
 		// Arrange
 		Job job = new Job();
-		var testDate = DateTime.UtcNow;
+		DateTime testDate = DateTime.UtcNow;
 
 		// Act
 		job.Title = "Senior Software Engineer";
@@ -92,7 +92,7 @@ internal sealed class JobTests
 	{
 		// Arrange
 		Job job = new Job();
-		var appliedDate = DateTime.UtcNow;
+		DateTime appliedDate = DateTime.UtcNow;
 
 		// Act
 		job.Status = ApplicationStatus.Applied;

@@ -288,7 +288,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 		context.Jobs.Add(TestJob);
 		context.SaveChanges();
 
-		var saved = context.Jobs.First();
+		Job saved = context.Jobs.First();
 
 		// Assert
 		Assert.That(saved.DateScraped, Is.Not.EqualTo(default(DateTime)));
@@ -316,7 +316,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 		context.SearchFilters.Add(filter);
 		context.SaveChanges();
 
-		var saved = context.SearchFilters.First();
+		SearchFilter saved = context.SearchFilters.First();
 
 		// Assert
 		Assert.That(saved.CreatedDate, Is.Not.EqualTo(default(DateTime)));
@@ -344,7 +344,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 		context.Credentials.Add(cred);
 		context.SaveChanges();
 
-		var saved = context.Credentials.First();
+		ScraperCredential saved = context.Credentials.First();
 
 		// Assert
 		Assert.That(saved.IsActive, Is.True);

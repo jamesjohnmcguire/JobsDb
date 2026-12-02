@@ -40,7 +40,7 @@ public static class CredentialEncryption
 		aes.Key = key.GetBytes(32);
 		aes.IV = key.GetBytes(16);
 
-		using var encryptor = aes.CreateEncryptor();
+		using ICryptoTransform encryptor = aes.CreateEncryptor();
 		var plainBytes = Encoding.UTF8.GetBytes(plainText);
 		var encryptedBytes = encryptor.TransformFinalBlock(plainBytes, 0, plainBytes.Length);
 
@@ -72,7 +72,7 @@ public static class CredentialEncryption
 		aes.Key = key.GetBytes(32);
 		aes.IV = key.GetBytes(16);
 
-		using var decryptor = aes.CreateDecryptor();
+		using ICryptoTransform decryptor = aes.CreateDecryptor();
 		var encryptedBytes = Convert.FromBase64String(encryptedText);
 		var decryptedBytes = decryptor.TransformFinalBlock(encryptedBytes, 0, encryptedBytes.Length);
 

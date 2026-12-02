@@ -8,6 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library.Services;
 
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -47,7 +48,7 @@ public class CookieManager
 	{
 		try
 		{
-			var cookies = driver.Manage().Cookies.AllCookies;
+			ReadOnlyCollection<Cookie> cookies = driver.Manage().Cookies.AllCookies;
 			List<CookieData> cookieList = cookies.Select(c => new CookieData
 			{
 				Name = c.Name,
@@ -100,7 +101,7 @@ public class CookieManager
 			}
 
 			// Check if cookies are still valid (not expired)
-			var fileAge = DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
+			TimeSpan fileAge = DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
 			if (fileAge.TotalDays > 7) // Cookies older than 7 days are considered stale
 			{
 				Console.WriteLine($"ℹ Cookies for {source} are too old ({fileAge.TotalDays:F1} days), will re-login");
@@ -109,7 +110,7 @@ public class CookieManager
 			}
 
 			var json = File.ReadAllText(cookiePath);
-			var cookieList = JsonSerializer.Deserialize<List<CookieData>>(json);
+			List<CookieData>? cookieList = JsonSerializer.Deserialize<List<CookieData>>(json);
 
 			if (cookieList == null || !cookieList.Any())
 			{
@@ -118,12 +119,12 @@ public class CookieManager
 			}
 
 			// Navigate to the domain first (required for cookie setting)
-			var firstCookie = cookieList.First();
+			CookieData firstCookie = cookieList.First();
 			var baseUrl = $"https://{firstCookie.Domain.TrimStart('.')}";
 			driver.Navigate().GoToUrl(baseUrl);
 
 			int loadedCount = 0;
-			foreach (var cookieData in cookieList)
+			foreach (CookieData cookieData in cookieList)
 			{
 				try
 				{
@@ -202,7 +203,7 @@ public class CookieManager
 			return false;
 		}
 
-		var fileAge = DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
+		TimeSpan fileAge = DateTime.UtcNow - File.GetLastWriteTimeUtc(cookiePath);
 		return fileAge.TotalDays <= 7;
 	}
 

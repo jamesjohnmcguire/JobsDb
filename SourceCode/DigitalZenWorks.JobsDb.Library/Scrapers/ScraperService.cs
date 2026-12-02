@@ -75,9 +75,9 @@ internal sealed class ScraperService : IJobRefreshService
 			};
 		}
 
-		var startTime = DateTime.UtcNow;
-		var scraper = scrapers[source];
-		var result = await scraper.ScrapeJobsAsync(filter).ConfigureAwait(false);
+		DateTime startTime = DateTime.UtcNow;
+		JobScraperBase scraper = scrapers[source];
+		ScraperResult result = await scraper.ScrapeJobsAsync(filter).ConfigureAwait(false);
 
 		// Log the scraping activity
 		ScraperLog log = new ScraperLog
@@ -108,7 +108,7 @@ internal sealed class ScraperService : IJobRefreshService
 
 		foreach (var source in scrapers.Keys)
 		{
-			var result = await RunScraperAsync(source).ConfigureAwait(false);
+			ScraperResult result = await RunScraperAsync(source).ConfigureAwait(false);
 			results.Add(result);
 		}
 

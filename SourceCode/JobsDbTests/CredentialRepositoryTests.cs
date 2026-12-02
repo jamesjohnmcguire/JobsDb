@@ -7,6 +7,7 @@
 namespace JobsDbTests;
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
@@ -69,11 +70,11 @@ internal sealed class CredentialRepositoryTests
 		};
 
 		// Act
-		var result = await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
+		ScraperCredential result = await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result.Id, Is.GreaterThan(0));
-		var retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
+		ScraperCredential retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
 		Assert.That(retrieved, Is.Not.Null);
 	}
 
@@ -98,10 +99,10 @@ internal sealed class CredentialRepositoryTests
 		credential.Username = "new@example.com";
 
 		// Act
-		var result = await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
+		ScraperCredential result = await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
 
 		// Assert
-		var retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
+		ScraperCredential retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
 		Assert.That(retrieved.Username, Is.EqualTo("new@example.com"));
 	}
 
@@ -124,7 +125,7 @@ internal sealed class CredentialRepositoryTests
 		await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
 
 		// Act
-		var result = await repository.GetBySourceAsync("TokyoDev").ConfigureAwait(false);
+		ScraperCredential result = await repository.GetBySourceAsync("TokyoDev").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Not.Null);
@@ -139,7 +140,7 @@ internal sealed class CredentialRepositoryTests
 	public async Task GetBySourceAsync_NonExistingSource_ReturnsNull()
 	{
 		// Act
-		var result = await repository.GetBySourceAsync("NonExistent").ConfigureAwait(false);
+		ScraperCredential result = await repository.GetBySourceAsync("NonExistent").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Null);
@@ -171,7 +172,7 @@ internal sealed class CredentialRepositoryTests
 		}).ConfigureAwait(false);
 
 		// Act
-		var active = await repository.GetAllActiveAsync().ConfigureAwait(false);
+		List<ScraperCredential> active = await repository.GetAllActiveAsync().ConfigureAwait(false);
 
 		// Assert
 		Assert.That(active.Count, Is.EqualTo(1));

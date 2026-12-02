@@ -110,7 +110,7 @@ internal sealed class AppConfigurationTests
 		}";
 
 		// Act
-		var config = JsonSerializer.Deserialize<AppConfiguration>(json);
+		AppConfiguration? config = JsonSerializer.Deserialize<AppConfiguration>(json);
 
 		// Assert
 		Assert.That(config, Is.Not.Null);

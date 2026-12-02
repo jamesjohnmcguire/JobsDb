@@ -69,7 +69,7 @@ internal sealed class ScraperServiceTests
 
 		// Act
 		service.RegisterScraper("TestSource", mockScraper.Object);
-		var sources = service.GetRegisteredSources();
+		List<string> sources = service.GetRegisteredSources();
 
 		// Assert
 		Assert.That(sources, Contains.Item("TestSource"));
@@ -83,7 +83,7 @@ internal sealed class ScraperServiceTests
 	public async Task RunScraperAsync_UnregisteredSource_ReturnsErrorResult()
 	{
 		// Act
-		var result = await service.RunScraperAsync("NonExistentSource").ConfigureAwait(false);
+		ScraperResult result = await service.RunScraperAsync("NonExistentSource").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result.Success, Is.False);
@@ -105,7 +105,7 @@ internal sealed class ScraperServiceTests
 		service.RegisterScraper("TestSource", mockScraper);
 
 		// Act
-		var result = await service.RunScraperAsync("TestSource").ConfigureAwait(false);
+		ScraperResult result = await service.RunScraperAsync("TestSource").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result.Success, Is.True);
@@ -137,7 +137,7 @@ internal sealed class ScraperServiceTests
 		service.RegisterScraper("Source2", scraper2);
 
 		// Act
-		var results = await service.RunAllScrapersAsync().ConfigureAwait(false);
+		List<ScraperResult> results = await service.RunAllScrapersAsync().ConfigureAwait(false);
 
 		// Assert
 		Assert.That(results.Count, Is.EqualTo(2));
@@ -162,7 +162,7 @@ internal sealed class ScraperServiceTests
 		service.RegisterScraper("TokyoDev", scraper2);
 
 		// Act
-		var sources = service.GetRegisteredSources();
+		List<string> sources = service.GetRegisteredSources();
 
 		// Assert
 		Assert.That(sources.Count, Is.EqualTo(2));

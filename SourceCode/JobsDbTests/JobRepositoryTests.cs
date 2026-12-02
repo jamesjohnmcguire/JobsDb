@@ -7,6 +7,7 @@
 namespace JobsDbTests;
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -65,12 +66,12 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task AddAsync_ValidJob_AddsToDatabase()
 	{
-		var result = await repository.AddAsync(TestJob).ConfigureAwait(false);
+		Job result = await repository.AddAsync(TestJob).ConfigureAwait(false);
 
 		Assert.That(result.Id, Is.GreaterThan(0));
 		Assert.That(result.DateScraped, Is.Not.EqualTo(default(DateTime)));
 
-		var jobs = await repository.GetAllAsync().ConfigureAwait(false);
+		List<Job> jobs = await repository.GetAllAsync().ConfigureAwait(false);
 		Assert.That(jobs.Count, Is.EqualTo(1));
 	}
 
@@ -85,7 +86,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		// Act
-		var result = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
+		Job result = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Not.Null);
@@ -101,7 +102,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	public async Task GetByIdAsync_NonExistingJob_ReturnsNull()
 	{
 		// Act
-		var result = await repository.GetByIdAsync(999).ConfigureAwait(false);
+		Job result = await repository.GetByIdAsync(999).ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Null);
@@ -118,7 +119,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		// Act
-		var result = await repository.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
+		Job result = await repository.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Not.Null);
@@ -139,10 +140,10 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		job.Status = ApplicationStatus.Applied;
 
 		// Act
-		var result = await repository.UpdateAsync(job).ConfigureAwait(false);
+		Job result = await repository.UpdateAsync(job).ConfigureAwait(false);
 
 		// Assert
-		var updated = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
+		Job updated = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
 		Assert.That(updated.Title, Is.EqualTo("Updated Title"));
 		Assert.That(updated.Status, Is.EqualTo(ApplicationStatus.Applied));
 	}
@@ -160,7 +161,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		var result = await repository.DeleteAsync(job.Id).ConfigureAwait(false);
 
 		Assert.That(result, Is.True);
-		var deleted = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
+		Job deleted = await repository.GetByIdAsync(job.Id).ConfigureAwait(false);
 		Assert.That(deleted, Is.Null);
 	}
 
@@ -200,7 +201,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
 
 		// Act
-		var appliedJobs = await repository.GetByStatusAsync(ApplicationStatus.Applied).ConfigureAwait(false);
+		List<Job> appliedJobs = await repository.GetByStatusAsync(ApplicationStatus.Applied).ConfigureAwait(false);
 
 		// Assert
 		Assert.That(appliedJobs.Count, Is.EqualTo(2));
@@ -229,7 +230,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
 
 		// Act
-		var activeJobs = await repository.GetActiveJobsAsync().ConfigureAwait(false);
+		List<Job> activeJobs = await repository.GetActiveJobsAsync().ConfigureAwait(false);
 
 		// Assert
 		Assert.That(activeJobs.Count, Is.EqualTo(2));
@@ -258,7 +259,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
 
 		// Act
-		var results = await repository.SearchAsync("Senior").ConfigureAwait(false);
+		List<Job> results = await repository.SearchAsync("Senior").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(results.Count, Is.EqualTo(2));
@@ -287,7 +288,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
 
 		// Act
-		var results = await repository.SearchAsync("Microsoft").ConfigureAwait(false);
+		List<Job> results = await repository.SearchAsync("Microsoft").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(results.Count, Is.EqualTo(1));

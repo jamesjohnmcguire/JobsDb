@@ -42,7 +42,7 @@ public class CredentialRepository : ICredentialRepository
 	/// <inheritdoc/>
 	public async Task<ScraperCredential> AddOrUpdateAsync(ScraperCredential credential)
 	{
-		var existing = await context.Credentials
+		ScraperCredential? existing = await context.Credentials
 			.FirstOrDefaultAsync(c => c.Source == credential.Source).ConfigureAwait(false);
 
 		if (existing != null)
@@ -73,7 +73,7 @@ public class CredentialRepository : ICredentialRepository
 	/// <inheritdoc/>
 	public async Task<bool> DeleteBySourceAsync(string source)
 	{
-		var credential = await context.Credentials
+		ScraperCredential? credential = await context.Credentials
 			.FirstOrDefaultAsync(c => c.Source == source).ConfigureAwait(false);
 
 		if (credential == null)

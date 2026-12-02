@@ -75,7 +75,7 @@ public class SearchFilterRepository : ISearchFilterRepository
 	/// <inheritdoc/>
 	public async Task<bool> DeleteAsync(int id)
 	{
-		var filter = await GetByIdAsync(id).ConfigureAwait(false);
+		SearchFilter filter = await GetByIdAsync(id).ConfigureAwait(false);
 		if (filter == null)
 		{
 			return false;
