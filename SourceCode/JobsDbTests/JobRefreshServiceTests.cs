@@ -241,18 +241,19 @@ internal sealed class JobRefreshServiceTests : BaseTestsSupport
 		}
 	}
 
-	private JobsDbContext CreateContext()
-	{
-		JobsDbContext context = new JobsDbContext(TestDbPath);
-		contexts.Add(context);
-		return context;
-	}
-
-	private async Task<ScraperResult> SaveJobAsync(JobsDbContext context)
+	private static async Task<ScraperResult> SaveJobAsync(
+		JobsDbContext context)
 	{
 		Job job = CreateTestJob();
 		context.Jobs.Add(job);
 		await context.SaveChangesAsync().ConfigureAwait(false);
 		return new ScraperResult { Success = true, JobsAdded = 1 };
+	}
+
+	private JobsDbContext CreateContext()
+	{
+		JobsDbContext context = new JobsDbContext(TestDbPath);
+		contexts.Add(context);
+		return context;
 	}
 }
