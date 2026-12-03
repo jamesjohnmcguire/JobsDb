@@ -95,7 +95,7 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		string[] unprocessedIds = await File.ReadAllLinesAsync(unprocessed)
 			.ConfigureAwait(false);
 		Assert.That(unprocessedIds, Is.EqualTo(expected));
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
 		Job stored = reader.Jobs.Single();
 		Assert.That(stored.Source, Is.EqualTo("Indeed"));
 		Assert.That(stored.SourceJobId, Is.EqualTo(id));
@@ -108,9 +108,9 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	[Test]
 	public async Task ImportDirectory_PreservesRicherAndApplicationData()
 	{
-		using JobsDbContext preparation = new JobsDbContext(TestDbPath!);
+		using JobsDbContext preparation = new JobsDbContext(TestDbPath);
 		JobRepository repository = new JobRepository(preparation);
-		Job existing = CopyJob(TestJob!);
+		Job existing = CreateTestJob();
 		existing.Source = "LinkedIn";
 		existing.SourceJobId = "123";
 		existing.Status = ApplicationStatus.Applied;
@@ -125,13 +125,13 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		EmailImportBatchResult results = await CreateImportService()
 			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
 
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
 		Job stored = reader.Jobs.Single();
 		Assert.That(results.Results.Single().Updated, Is.EqualTo(1));
 		Assert.That(stored.Title, Is.EqualTo("New Title"));
 		Assert.That(stored.Company, Is.EqualTo("New Co"));
-		Assert.That(stored.Description, Is.EqualTo(TestJob!.Description));
-		Assert.That(stored.Requirements, Is.EqualTo(TestJob.Requirements));
+		Assert.That(stored.Description, Is.EqualTo(existing.Description));
+		Assert.That(stored.Requirements, Is.EqualTo(existing.Requirements));
 		Assert.That(stored.SalaryMin, Is.EqualTo(123000));
 		Assert.That(stored.Notes, Is.EqualTo("Keep my notes"));
 		Assert.That(stored.Status, Is.EqualTo(ApplicationStatus.Applied));
@@ -173,7 +173,7 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		Assert.That(results.Failed, Is.EqualTo(2));
 		Assert.That(results.NeedsReview, Is.EqualTo(2));
 		Assert.That(results.Added, Is.EqualTo(2));
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
 		Assert.That(reader.Jobs.Count(), Is.EqualTo(2));
 		string unprocessed = Path.Combine(ImportDirectory, "unprocessed.txt");
 		string[] accepted = { "valid" };
@@ -196,9 +196,9 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	[Test]
 	public async Task ImportDirectory_MissingLocationPreservesStoredValue()
 	{
-		using JobsDbContext preparation = new JobsDbContext(TestDbPath!);
+		using JobsDbContext preparation = new JobsDbContext(TestDbPath);
 		JobRepository repository = new JobRepository(preparation);
-		Job existing = CopyJob(TestJob!);
+		Job existing = CreateTestJob();
 		existing.Source = "LinkedIn";
 		existing.SourceJobId = "123";
 		existing.Location = "Keep location";
@@ -211,7 +211,7 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		await CreateImportService().ImportDirectoryAsync(ImportDirectory)
 			.ConfigureAwait(false);
 
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
 		Assert.That(reader.Jobs.Single().Location, Is.EqualTo("Keep location"));
 	}
 
@@ -222,7 +222,7 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	[Test]
 	public async Task ImportDirectory_RollsBackFailedMessageAndContinues()
 	{
-		using (JobsDbContext preparation = new JobsDbContext(TestDbPath!))
+		using (JobsDbContext preparation = new JobsDbContext(TestDbPath))
 		{
 			const string trigger = "CREATE TRIGGER RejectJob BEFORE INSERT " +
 				"ON Jobs WHEN NEW.sourceJobId = '456' BEGIN " +
@@ -243,7 +243,7 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 			results.Results[0].Status, Is.EqualTo(EmailImportStatus.Failed));
 		Assert.That(results.Results[0].Added, Is.Zero);
 		Assert.That(results.Results[1].Added, Is.EqualTo(1));
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
 		Assert.That(reader.Jobs.Single().SourceJobId, Is.EqualTo("789"));
 	}
 }

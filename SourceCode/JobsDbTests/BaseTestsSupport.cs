@@ -16,26 +16,47 @@ using NUnit.Framework;
 /// </summary>
 internal abstract class BaseTestsSupport
 {
-	/// <summary>
-	/// Gets or sets the test database path.
-	/// </summary>
-	protected string? TestDbPath { get; set; }
+	private readonly string testDatabasePath;
 
 	/// <summary>
-	/// Gets or sets the test job.
+	/// Initializes a new instance of the <see cref="BaseTestsSupport"/> class.
 	/// </summary>
-	protected Job? TestJob { get; set; }
-
-	/// <summary>
-	/// The one time setup method.
-	/// </summary>
-	[OneTimeSetUp]
-	public void BaseOneTimeSetUp()
+	protected BaseTestsSupport()
 	{
-		TestDbPath =
-			Path.Combine(Path.GetTempPath(), $"test_db_{Guid.NewGuid()}.db");
+		string databaseFileName = $"test_db_{Guid.NewGuid()}.db";
+		testDatabasePath = Path.Combine(Path.GetTempPath(), databaseFileName);
+	}
 
-		TestJob = new Job
+	/// <summary>
+	/// Gets the test database path.
+	/// </summary>
+	protected string TestDbPath
+	{
+		get
+		{
+			return testDatabasePath;
+		}
+	}
+
+	/// <summary>
+	/// One time tear down method.
+	/// </summary>
+	[OneTimeTearDown]
+	public void BaseOneTimeTearDown()
+	{
+		if (File.Exists(TestDbPath))
+		{
+			File.Delete(TestDbPath);
+		}
+	}
+
+	/// <summary>
+	/// Creates a job for a test to modify or insert.
+	/// </summary>
+	/// <returns>A new test job.</returns>
+	protected static Job CreateTestJob()
+	{
+		Job job = new Job
 		{
 			Title = "Test",
 			Company = "Test Company",
@@ -51,18 +72,8 @@ internal abstract class BaseTestsSupport
 			SourceJobId = "123",
 			DatePosted = DateTime.UtcNow
 		};
-	}
 
-	/// <summary>
-	/// One time tear down method.
-	/// </summary>
-	[OneTimeTearDown]
-	public void BaseOneTimeTearDown()
-	{
-		if (File.Exists(TestDbPath))
-		{
-			File.Delete(TestDbPath);
-		}
+		return job;
 	}
 
 	/// <summary>

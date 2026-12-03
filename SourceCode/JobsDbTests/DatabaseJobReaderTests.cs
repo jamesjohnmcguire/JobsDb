@@ -32,7 +32,7 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 	[SetUp]
 	public void SetUp()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 	}
 
 	/// <summary>
@@ -41,7 +41,7 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 	[TearDown]
 	public void TearDown()
 	{
-		using JobsDbContext cleanup = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanup = new JobsDbContext(TestDbPath);
 		cleanup.Database.EnsureDeleted();
 	}
 
@@ -59,7 +59,7 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 		List<JobsDbContext> contexts = new List<JobsDbContext>();
 		DatabaseJobReader reader = new DatabaseJobReader(() =>
 		{
-			JobsDbContext context = new JobsDbContext(TestDbPath!);
+			JobsDbContext context = new JobsDbContext(TestDbPath);
 			contexts.Add(context);
 			return context;
 		});
@@ -95,13 +95,13 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 	[Test]
 	public async Task Read_FailureStillDisposesContext()
 	{
-		using (JobsDbContext preparation = new JobsDbContext(TestDbPath!))
+		using (JobsDbContext preparation = new JobsDbContext(TestDbPath))
 		{
 			await preparation.Database.ExecuteSqlRawAsync("DROP TABLE Jobs")
 				.ConfigureAwait(false);
 		}
 
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		DatabaseJobReader reader = new DatabaseJobReader(() => context);
 
 		await Assert.ThrowsAsync<SqliteException>(
@@ -117,7 +117,7 @@ internal sealed class DatabaseJobReaderTests : BaseTestsSupport
 	public async Task Read_OverlappingQueriesUseIndependentContexts()
 	{
 		PausedReadInterceptor interceptor = new PausedReadInterceptor();
-		using JobsDbContext template = new JobsDbContext(TestDbPath!);
+		using JobsDbContext template = new JobsDbContext(TestDbPath);
 		DbContextOptionsBuilder<JobsDbContext> options =
 			new DbContextOptionsBuilder<JobsDbContext>();
 		options.UseSqlite(template.Database.GetConnectionString());

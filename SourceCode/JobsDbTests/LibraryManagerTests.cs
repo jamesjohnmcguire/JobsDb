@@ -28,7 +28,7 @@ internal sealed class LibraryManagerTests : BaseTestsSupport
 	[SetUp]
 	public void SetUp()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 	}
 
 	/// <summary>
@@ -37,7 +37,7 @@ internal sealed class LibraryManagerTests : BaseTestsSupport
 	[TearDown]
 	public void TearDown()
 	{
-		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath);
 		cleanupContext.Database.EnsureDeleted();
 	}
 
@@ -48,7 +48,7 @@ internal sealed class LibraryManagerTests : BaseTestsSupport
 	[Test]
 	public async Task Initialize_PreparedDatabase_ProvidesPersistentJobs()
 	{
-		using (JobsDbContext preparation = new JobsDbContext(TestDbPath!))
+		using (JobsDbContext preparation = new JobsDbContext(TestDbPath))
 		{
 			Job job = new Job
 			{
@@ -90,18 +90,18 @@ internal sealed class LibraryManagerTests : BaseTestsSupport
 	[Test]
 	public void Initialize_InvalidDatabase_CanRetryAfterPreparation()
 	{
-		using (JobsDbContext cleanupContext = new JobsDbContext(TestDbPath!))
+		using (JobsDbContext cleanupContext = new JobsDbContext(TestDbPath))
 		{
 			cleanupContext.Database.EnsureDeleted();
 		}
 
-		using (FileStream emptyDatabase = File.Create(TestDbPath!))
+		using (FileStream emptyDatabase = File.Create(TestDbPath))
 		{
 		}
 
 		Assert.Throws<InvalidOperationException>(
 			() => LibraryManager.Initialize(TestDbPath));
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 		using LibraryManager manager = LibraryManager.Initialize(TestDbPath);
 		Assert.That(manager.JobQueries, Is.InstanceOf<IJobQueryService>());
 	}

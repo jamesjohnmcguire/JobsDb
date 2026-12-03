@@ -27,7 +27,7 @@ internal abstract class EmailImportTestSupport : BaseTestsSupport
 	[SetUp]
 	public void SetUpImport()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 		ImportDirectory = TestDbPath + ".email batch";
 		Directory.CreateDirectory(ImportDirectory);
 	}
@@ -38,7 +38,7 @@ internal abstract class EmailImportTestSupport : BaseTestsSupport
 	[TearDown]
 	public void TearDownImport()
 	{
-		using JobsDbContext cleanup = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanup = new JobsDbContext(TestDbPath);
 		cleanup.Database.EnsureDeleted();
 		foreach (string path in Directory.GetFiles(ImportDirectory))
 		{
@@ -90,7 +90,7 @@ internal abstract class EmailImportTestSupport : BaseTestsSupport
 	protected EmailImportService CreateImportService()
 	{
 		return new EmailImportService(
-			() => new JobsDbContext(TestDbPath!), new LinkedInEmailParser());
+			() => new JobsDbContext(TestDbPath), new LinkedInEmailParser());
 	}
 
 	/// <summary>

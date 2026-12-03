@@ -32,7 +32,7 @@ internal sealed class JobRefreshServiceTests : BaseTestsSupport
 	public void SetUp()
 	{
 		contexts.Clear();
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 	}
 
 	/// <summary>
@@ -46,7 +46,7 @@ internal sealed class JobRefreshServiceTests : BaseTestsSupport
 			context.Dispose();
 		}
 
-		using JobsDbContext cleanup = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanup = new JobsDbContext(TestDbPath);
 		cleanup.Database.EnsureDeleted();
 	}
 
@@ -79,8 +79,8 @@ internal sealed class JobRefreshServiceTests : BaseTestsSupport
 
 		await RunRefreshAsync(service, allSources).ConfigureAwait(false);
 
-		using JobsDbContext reader = new JobsDbContext(TestDbPath!);
-		Assert.That(reader.Jobs.Single().Title, Is.EqualTo(TestJob!.Title));
+		using JobsDbContext reader = new JobsDbContext(TestDbPath);
+		Assert.That(reader.Jobs.Single().Title, Is.EqualTo("Test"));
 		Assert.That(contexts, Has.Count.EqualTo(1));
 		AssertDisposed(contexts[0]);
 	}
@@ -243,14 +243,14 @@ internal sealed class JobRefreshServiceTests : BaseTestsSupport
 
 	private JobsDbContext CreateContext()
 	{
-		JobsDbContext context = new JobsDbContext(TestDbPath!);
+		JobsDbContext context = new JobsDbContext(TestDbPath);
 		contexts.Add(context);
 		return context;
 	}
 
 	private async Task<ScraperResult> SaveJobAsync(JobsDbContext context)
 	{
-		Job job = CopyJob(TestJob!);
+		Job job = CreateTestJob();
 		context.Jobs.Add(job);
 		await context.SaveChangesAsync().ConfigureAwait(false);
 		return new ScraperResult { Success = true, JobsAdded = 1 };

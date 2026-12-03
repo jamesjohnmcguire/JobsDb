@@ -26,7 +26,7 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 	[SetUp]
 	public void SetUp()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 	}
 
 	/// <summary>
@@ -35,7 +35,7 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 	[TearDown]
 	public void TearDown()
 	{
-		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath);
 		cleanupContext.Database.EnsureDeleted();
 	}
 
@@ -51,7 +51,7 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 	public async Task GetJobsAsync_ReturnsOrderedCompleteCollection(
 		bool includeArchived)
 	{
-		using JobsDbContext writeContext = new JobsDbContext(TestDbPath!);
+		using JobsDbContext writeContext = new JobsDbContext(TestDbPath);
 		JobRepository repository = new JobRepository(writeContext);
 		using LibraryManager manager = LibraryManager.Initialize(TestDbPath);
 		Job olderJob = CreateJob("Older");
@@ -90,7 +90,7 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 	[Test]
 	public async Task GetJobsAsync_DisplayChangesRequireExplicitSave()
 	{
-		using JobsDbContext writeContext = new JobsDbContext(TestDbPath!);
+		using JobsDbContext writeContext = new JobsDbContext(TestDbPath);
 		JobRepository repository = new JobRepository(writeContext);
 		using LibraryManager manager = LibraryManager.Initialize(TestDbPath);
 		Job originalJob = CreateJob("Original");
@@ -136,7 +136,7 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 	[Test]
 	public async Task SetPriorityAsync_PreservesOtherJobFields()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		JobRepository repository = new JobRepository(context);
 		Job job = CreateJob("Original");
 		await repository.AddAsync(job).ConfigureAwait(false);

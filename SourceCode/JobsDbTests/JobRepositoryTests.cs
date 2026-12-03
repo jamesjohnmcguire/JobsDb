@@ -66,7 +66,8 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task AddAsync_ValidJob_AddsToDatabase()
 	{
-		Job result = await repository.AddAsync(TestJob).ConfigureAwait(false);
+		Job result = await repository.AddAsync(CreateTestJob())
+			.ConfigureAwait(false);
 
 		Assert.That(result.Id, Is.GreaterThan(0));
 		Assert.That(result.DateScraped, Is.Not.EqualTo(default(DateTime)));
@@ -82,7 +83,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task GetByIdAsync_ExistingJob_ReturnsJob()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		// Act
@@ -115,7 +116,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task GetBySourceIdAsync_ExistingJob_ReturnsJob()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		// Act
@@ -133,7 +134,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task UpdateAsync_ExistingJob_UpdatesDatabase()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		job.Title = "Updated Title";
@@ -156,7 +157,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task DeleteAsync_ExistingJob_RemovesFromDatabase()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		var result = await repository.DeleteAsync(job.Id).ConfigureAwait(false);
@@ -188,16 +189,16 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task GetByStatusAsync_FiltersByStatus_ReturnsMatchingJobs()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		tempJob.Status = ApplicationStatus.NotApplied;
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
-		Job tempJob2 = CopyJob(TestJob);
+		Job tempJob2 = CreateTestJob();
 		tempJob2.Source = "AnotherSource";
 		tempJob2.Status = ApplicationStatus.Applied;
 		Job job2 = await repository.AddAsync(tempJob2).ConfigureAwait(false);
 
-		Job tempJob3 = CopyJob(TestJob);
+		Job tempJob3 = CreateTestJob();
 		tempJob3.Source = "AnotherSourceAgain";
 		tempJob3.Status = ApplicationStatus.Applied;
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
@@ -217,16 +218,16 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task GetActiveJobsAsync_ExcludesArchived_ReturnsOnlyActive()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		tempJob.IsArchived = false;
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
-		Job tempJob2 = CopyJob(TestJob);
+		Job tempJob2 = CreateTestJob();
 		tempJob2.IsArchived = false;
 		tempJob2.Source = "AnotherSource";
 		Job job2 = await repository.AddAsync(tempJob2).ConfigureAwait(false);
 
-		Job tempJob3 = CopyJob(TestJob);
+		Job tempJob3 = CreateTestJob();
 		tempJob3.IsArchived = true;
 		tempJob3.Source = "AnotherSourceAgain";
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
@@ -246,16 +247,16 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task SearchAsync_ByTitle_ReturnsMatchingJobs()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		tempJob.Title = "Senior Software Engineer";
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
-		Job tempJob2 = CopyJob(TestJob);
+		Job tempJob2 = CreateTestJob();
 		tempJob2.Title = "Junior Developer";
 		tempJob2.Source = "AnotherSource";
 		Job job2 = await repository.AddAsync(tempJob2).ConfigureAwait(false);
 
-		Job tempJob3 = CopyJob(TestJob);
+		Job tempJob3 = CreateTestJob();
 		tempJob3.Title = "Senior DevOps Engineer";
 		tempJob3.Source = "AnotherSourceAgain";
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
@@ -275,16 +276,16 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task SearchAsync_ByCompany_ReturnsMatchingJobs()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		tempJob.Company = "Google";
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
-		Job tempJob2 = CopyJob(TestJob);
+		Job tempJob2 = CreateTestJob();
 		tempJob2.Company = "Microsoft";
 		tempJob2.Source = "AnotherSource";
 		Job job2 = await repository.AddAsync(tempJob2).ConfigureAwait(false);
 
-		Job tempJob3 = CopyJob(TestJob);
+		Job tempJob3 = CreateTestJob();
 		tempJob3.Company = "Amazon";
 		tempJob3.Source = "AnotherSourceAgain";
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
@@ -304,7 +305,7 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task ExistsAsync_ExistingJob_ReturnsTrue()
 	{
-		Job tempJob = CopyJob(TestJob);
+		Job tempJob = CreateTestJob();
 		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
 
 		// Act

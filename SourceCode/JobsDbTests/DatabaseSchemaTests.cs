@@ -113,7 +113,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		IMigrator migrator = context.GetService<IMigrator>();
 		migrator.Migrate("20260723233159_InitialCreate");
 
-		Job existingJob = CopyJob(TestJob!);
+		Job existingJob = CreateTestJob();
 		existingJob.Notes = "Preserve application notes";
 		SearchFilter existingFilter = new SearchFilter
 		{
@@ -220,7 +220,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		IMigrator migrator = context.GetService<IMigrator>();
 		migrator.Migrate("20261116204352_UseCamelCaseColumns");
 
-		Job existingJob = CopyJob(TestJob!);
+		Job existingJob = CreateTestJob();
 		existingJob.Id = 42;
 		existingJob.Status = ApplicationStatus.Applied;
 		existingJob.Notes = "Keep these application notes";
@@ -263,7 +263,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		using JobsDbContext context = CreateContext();
 		context.Database.Migrate();
 
-		Job job = CopyJob(TestJob!);
+		Job job = CreateTestJob();
 		job.Location = null;
 		context.Jobs.Add(job);
 		context.SaveChanges();
@@ -370,7 +370,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		using JobsDbContext context = CreateContext();
 		LoadSchema(context);
 		IJobRepository repository = new JobRepository(context);
-		Job repositoryJob = CopyJob(TestJob!);
+		Job repositoryJob = CreateTestJob();
 		repositoryJob.SalaryMin = 123456.789m;
 		repositoryJob.SalaryMax = 234567.891m;
 		repositoryJob.DateApplied = new DateTime(2026, 11, 2, 14, 15, 0);
@@ -391,7 +391,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		Assert.That(
 			mappedJob, Is.EqualTo(repositoryJob).UsingPropertiesComparer());
 
-		Job storageJob = CopyJob(TestJob!);
+		Job storageJob = CreateTestJob();
 		storageJob.SourceJobId = "storage-job";
 		storageJob.DateScraped = new DateTime(2026, 11, 3, 10, 20, 30);
 		storageJob.DateScraped = storageJob.DateScraped.AddTicks(1234567);
@@ -508,7 +508,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 			context,
 			"ALTER TABLE MigrationsHistory RENAME TO __EFMigrationsHistory;");
 
-		Job existingJob = CopyJob(TestJob!);
+		Job existingJob = CreateTestJob();
 		existingJob.Id = 42;
 		existingJob.Status = ApplicationStatus.Applied;
 		existingJob.Notes = "Keep application history";
@@ -537,7 +537,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 	{
 		using JobsDbContext context = CreateContext();
 		ApplySqlUpgrades(context, 2);
-		Job deletedJob = CopyJob(TestJob!);
+		Job deletedJob = CreateTestJob();
 		deletedJob.Id = 500;
 		context.Jobs.Add(deletedJob);
 		context.SaveChanges();
@@ -546,14 +546,14 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 
 		if (retainJob)
 		{
-			Job retainedJob = CopyJob(TestJob!);
+			Job retainedJob = CreateTestJob();
 			retainedJob.Id = 42;
 			context.Jobs.Add(retainedJob);
 			context.SaveChanges();
 		}
 
 		ApplySqlUpgrades(context);
-		Job newJob = CopyJob(TestJob!);
+		Job newJob = CreateTestJob();
 		newJob.SourceJobId = "after-sql-upgrade";
 		context.Jobs.Add(newJob);
 		context.SaveChanges();
@@ -569,7 +569,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 	{
 		using JobsDbContext context = CreateContext();
 		LoadSchema(context);
-		Job existingJob = CopyJob(TestJob!);
+		Job existingJob = CreateTestJob();
 		existingJob.Status = ApplicationStatus.Applied;
 		existingJob.Notes = "Preserve current database";
 		context.Jobs.Add(existingJob);
@@ -593,7 +593,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 	{
 		using JobsDbContext context = CreateContext();
 		ApplySqlUpgrades(context, 2);
-		Job existingJob = CopyJob(TestJob!);
+		Job existingJob = CreateTestJob();
 		existingJob.Status = ApplicationStatus.Applied;
 		existingJob.Notes = "Preserve on failure";
 		context.Jobs.Add(existingJob);

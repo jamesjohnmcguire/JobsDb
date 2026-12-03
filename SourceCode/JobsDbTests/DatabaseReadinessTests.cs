@@ -31,7 +31,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[SetUp]
 	public void SetUp()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 	}
 
 	/// <summary>
@@ -40,7 +40,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[TearDown]
 	public void TearDown()
 	{
-		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath!);
+		using JobsDbContext cleanupContext = new JobsDbContext(TestDbPath);
 		cleanupContext.Database.EnsureDeleted();
 	}
 
@@ -110,7 +110,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[TestCase(true)]
 	public void UnpreparedDatabase_IsUnchanged(bool containsUserData)
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		context.Database.EnsureDeleted();
 		SqliteConnectionStringBuilder settings =
 			new SqliteConnectionStringBuilder();
@@ -145,7 +145,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void OlderDatabase_IsNotUpgraded()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		IMigrator migrator = context.GetService<IMigrator>();
 		migrator.Migrate("20261116204352_UseCamelCaseColumns");
 		string[] expectedVersions =
@@ -171,7 +171,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void NewerSqlVersion_IsAccepted()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		context.Database.ExecuteSqlRaw(
 			"INSERT INTO MigrationsHistory VALUES " +
 			"('20261117090000_FutureSqlUpgrade', 'sql');");
@@ -188,7 +188,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void MissingMappedTable_IsNotRecreated()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		context.Database.ExecuteSqlRaw("DROP TABLE Jobs;");
 		byte[] expectedBytes = ReadDatabaseBytes();
 
@@ -206,7 +206,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void MissingMappedColumn_IsNotAdded()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		context.Database.ExecuteSqlRaw(
 			"ALTER TABLE Jobs DROP COLUMN description;");
 		byte[] expectedBytes = ReadDatabaseBytes();
@@ -225,8 +225,8 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void CurrentDatabase_PreservesSchemaAndData()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
-		Job job = CopyJob(TestJob!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
+		Job job = CreateTestJob();
 		job.Status = ApplicationStatus.Applied;
 		job.Notes = "Preserve these notes";
 		context.Jobs.Add(job);
@@ -248,7 +248,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	[Test]
 	public void ClosedContextConnection_RemainsClosed()
 	{
-		using JobsDbContext context = new JobsDbContext(TestDbPath!);
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
 		DbConnection connection = context.Database.GetDbConnection();
 
 		context.ValidateDatabase();
@@ -296,7 +296,7 @@ internal sealed class DatabaseReadinessTests : BaseTestsSupport
 	private byte[] ReadDatabaseBytes()
 	{
 		using FileStream databaseFile = new FileStream(
-			TestDbPath!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+			TestDbPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 		using MemoryStream contents = new MemoryStream();
 		databaseFile.CopyTo(contents);
 		return contents.ToArray();

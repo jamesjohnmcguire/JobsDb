@@ -32,7 +32,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	[SetUp]
 	public void SetUp()
 	{
-		DatabaseTestSchema.Create(TestDbPath!);
+		DatabaseTestSchema.Create(TestDbPath);
 		context = new JobsDbContext(TestDbPath);
 	}
 
@@ -151,7 +151,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	{
 		context.ValidateDatabase();
 
-		Job originalJob = CopyJob(TestJob!);
+		Job originalJob = CreateTestJob();
 		Job incomingJob = CopyJob(originalJob);
 		incomingJob.Title = "Different Job";
 		incomingJob.Company = "Company B";
@@ -256,7 +256,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	{
 		context.ValidateDatabase();
 
-		Job appliedJob = CopyJob(TestJob!);
+		Job appliedJob = CreateTestJob();
 		appliedJob.Status = ApplicationStatus.Applied;
 		context.Jobs.Add(appliedJob);
 		context.SaveChanges();
@@ -285,7 +285,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	{
 		context.ValidateDatabase();
 
-		context.Jobs.Add(TestJob);
+		context.Jobs.Add(CreateTestJob());
 		context.SaveChanges();
 
 		Job saved = context.Jobs.First();
@@ -417,7 +417,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	{
 		context.ValidateDatabase();
 
-		context.Jobs.Add(TestJob);
+		context.Jobs.Add(CreateTestJob());
 		context.SaveChanges();
 
 		// Act - Create new context with same path
@@ -449,7 +449,7 @@ internal sealed class JobsDbContextTests : BaseTestsSupport
 	{
 		context.ValidateDatabase();
 
-		Job job = CopyJob(TestJob!);
+		Job job = CreateTestJob();
 		context.Jobs.Add(job);
 		EntityEntry jobEntry = context.Entry(job);
 		PropertyEntry propertyEntry = jobEntry.Property(propertyName);
