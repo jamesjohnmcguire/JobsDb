@@ -121,9 +121,9 @@ internal sealed class AppConfigurationTests
 		// Assert
 		Assert.That(config, Is.Not.Null);
 		Assert.That(config.MasterPassword, Is.EqualTo("TestPass"));
-		Assert.That(config.Credentials.Count, Is.EqualTo(1));
-		Assert.That(config.Credentials[0].Source, Is.EqualTo("LinkedIn"));
-		Assert.That(config.SearchDefaults.Keywords, Is.EqualTo("developer"));
-		Assert.That(config.ScraperSettings.RunHeadless, Is.False);
+		Assert.That(config.Credentials, Has.Count.EqualTo(1));
+		Assert.That(config.Credentials?[0].Source, Is.EqualTo("LinkedIn"));
+		Assert.That(config.SearchDefaults?.Keywords, Is.EqualTo("developer"));
+		Assert.That(config.ScraperSettings?.RunHeadless, Is.False);
 	}
 }
