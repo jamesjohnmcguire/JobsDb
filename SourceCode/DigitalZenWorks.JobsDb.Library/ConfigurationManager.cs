@@ -11,6 +11,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Serilog;
 
 /// <summary>
 /// Manages configuration including credentials loaded from JSON file.
@@ -27,6 +28,7 @@ public class ConfigurationManager
 		};
 
 	private readonly string configurationPath;
+	private readonly ILogger logger;
 	private AppConfiguration configuration = new AppConfiguration();
 
 	/// <summary>
@@ -37,7 +39,19 @@ public class ConfigurationManager
 	/// The JSON file path, or null to use the default application path.
 	/// </param>
 	public ConfigurationManager(string? configPath = null)
+		: this(configPath, Log.Logger)
 	{
+	}
+
+	/// <summary>
+	/// Initializes a new instance of the <see cref="ConfigurationManager"/>
+	/// class with the supplied logger.
+	/// </summary>
+	/// <param name="configPath">The path to the JSON configuration.</param>
+	/// <param name="logger">The logger for configuration diagnostics.</param>
+	internal ConfigurationManager(string? configPath, ILogger logger)
+	{
+		this.logger = logger;
 		configurationPath = ResolveConfigurationPath(configPath);
 		LoadConfiguration();
 	}
@@ -57,14 +71,16 @@ public class ConfigurationManager
 			string json = JsonSerializer.Serialize(
 				configuration, SerializationOptions);
 			File.WriteAllText(configurationPath, json);
-			Console.WriteLine(
-				$"Configuration saved to: {configurationPath}");
+			logger.Debug(
+				"Configuration saved to {ConfigurationPath}", configurationPath);
 		}
 		catch (Exception exception) when (
 			exception is IOException or UnauthorizedAccessException)
 		{
-			Console.WriteLine(
-				$"Error saving configuration: {exception.Message}");
+			logger.Error(
+				exception,
+				"Could not save configuration to {ConfigurationPath}",
+				configurationPath);
 		}
 	}
 
@@ -117,8 +133,9 @@ public class ConfigurationManager
 	{
 		if (!File.Exists(configurationPath))
 		{
-			Console.WriteLine(
-				$"Creating default configuration at: {configurationPath}");
+			logger.Debug(
+				"Creating default configuration at {ConfigurationPath}",
+				configurationPath);
 			SaveConfiguration();
 			return;
 		}
@@ -134,15 +151,18 @@ public class ConfigurationManager
 			AppConfiguration? loadedConfiguration =
 				JsonSerializer.Deserialize<AppConfiguration>(json);
 			configuration = loadedConfiguration ?? new AppConfiguration();
-			Console.WriteLine(
-				$"Configuration loaded from: {configurationPath}");
+			logger.Debug(
+				"Configuration loaded from {ConfigurationPath}",
+				configurationPath);
 		}
 		catch (Exception exception) when (
 			exception is IOException or UnauthorizedAccessException or
 				JsonException)
 		{
-			Console.WriteLine(
-				$"Error loading configuration: {exception.Message}");
+			logger.Warning(
+				exception,
+				"Could not load configuration from {ConfigurationPath}",
+				configurationPath);
 		}
 	}
 }

@@ -12,6 +12,7 @@ using System.IO;
 using System.Text.Json;
 using DigitalZenWorks.JobsDb.Library;
 using NUnit.Framework;
+using Serilog.Core;
 
 /// <summary>
 /// Covers local JSON configuration loading, saving, and credential lookup.
@@ -203,6 +204,7 @@ internal sealed class ConfigurationManagerTests
 
 	private ConfigurationManager CreateManager()
 	{
-		return new ConfigurationManager(testConfigurationPath);
+		return new ConfigurationManager(
+			testConfigurationPath, Logger.None);
 	}
 }
