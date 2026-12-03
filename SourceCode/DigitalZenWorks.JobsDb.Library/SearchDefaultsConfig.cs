@@ -12,17 +12,17 @@ namespace DigitalZenWorks.JobsDb.Library;
 public class SearchDefaultsConfig
 {
 	/// <summary>
-	/// Gets or sets the default search keywords.
+	/// Gets or sets the default search keywords, if configured.
 	/// </summary>
-	public string Keywords { get; set; }
+	public string? Keywords { get; set; }
 
 	/// <summary>
-	/// Gets or sets the default search location.
+	/// Gets or sets the default search location, if configured.
 	/// </summary>
-	public string Location { get; set; }
+	public string? Location { get; set; }
 
 	/// <summary>
-	/// Gets or sets the default employment type.
+	/// Gets or sets the default employment type, if configured.
 	/// </summary>
-	public string JobType { get; set; }
+	public string? JobType { get; set; }
 }
