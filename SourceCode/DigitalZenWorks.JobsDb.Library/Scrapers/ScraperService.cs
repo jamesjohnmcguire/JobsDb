@@ -67,7 +67,7 @@ internal sealed class ScraperService : IJobRefreshService
 	public async Task<ScraperResult> RunScraperAsync(
 		string source, SearchFilter? filter = null)
 	{
-		if (!scrapers.ContainsKey(source))
+		if (!scrapers.TryGetValue(source, out JobScraperBase? scraper))
 		{
 			return new ScraperResult
 			{
@@ -77,7 +77,6 @@ internal sealed class ScraperService : IJobRefreshService
 		}
 
 		DateTime startTime = DateTime.UtcNow;
-		JobScraperBase scraper = scrapers[source];
 		ScraperResult result = await scraper.ScrapeJobsAsync(filter).ConfigureAwait(false);
 
 		// Log the scraping activity
