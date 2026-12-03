@@ -7,7 +7,7 @@
 namespace JobsDbTests;
 
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
 using DigitalZenWorks.JobsDb.Library;
@@ -188,14 +188,15 @@ internal sealed class ConfigurationManagerTests
 		Assert.That(manager.GetDecryptedPassword("LinkedIn"), Is.Null);
 	}
 
-	private static List<CredentialConfig> CreateCredentials()
+	private static Collection<CredentialConfig> CreateCredentials()
 	{
 		CredentialConfig credential = new CredentialConfig();
 		credential.Source = "TestSource";
 		credential.Username = "test@example.com";
 		credential.Password = "MyPassword123";
 		credential.IsActive = true;
-		List<CredentialConfig> credentials = new List<CredentialConfig>();
+		Collection<CredentialConfig> credentials =
+			new Collection<CredentialConfig>();
 		credentials.Add(credential);
 		return credentials;
 	}

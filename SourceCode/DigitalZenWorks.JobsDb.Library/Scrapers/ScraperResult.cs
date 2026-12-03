@@ -7,7 +7,7 @@
 namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using DigitalZenWorks.JobsDb.Library.Models;
 
 /// <summary>
@@ -28,12 +28,12 @@ public class ScraperResult
 	/// <summary>
 	/// Gets the individual problems reported during acquisition.
 	/// </summary>
-	public List<string> Errors { get; } = new List<string>();
+	public Collection<string> Errors { get; } = new Collection<string>();
 
 	/// <summary>
 	/// Gets the listings returned by the scraper.
 	/// </summary>
-	public List<Job> Jobs { get; } = new List<Job>();
+	public Collection<Job> Jobs { get; } = new Collection<Job>();
 
 	/// <summary>
 	/// Gets or sets the number of listings inserted.

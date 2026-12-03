@@ -6,7 +6,7 @@
 
 namespace DigitalZenWorks.JobsDb.Library;
 
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 /// <summary>
 /// Holds the JSON settings for JobsDb.
@@ -18,7 +18,7 @@ public class AppConfiguration
 	/// </summary>
 	public AppConfiguration()
 	{
-		Credentials = new List<CredentialConfig>();
+		Credentials = new Collection<CredentialConfig>();
 		SearchDefaults = new SearchDefaultsConfig();
 		ScraperSettings = new ScraperSettingsConfig();
 	}
@@ -31,7 +31,7 @@ public class AppConfiguration
 	/// <summary>
 	/// Gets or sets the per-source credential settings.
 	/// </summary>
-	public List<CredentialConfig>? Credentials { get; set; }
+	public Collection<CredentialConfig>? Credentials { get; set; }
 
 	/// <summary>
 	/// Gets or sets the default search criteria.

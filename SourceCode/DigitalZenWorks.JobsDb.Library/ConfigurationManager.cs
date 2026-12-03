@@ -8,6 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library;
 
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -93,7 +94,7 @@ public class ConfigurationManager
 	/// <returns>The matching settings, or null if none exist.</returns>
 	public CredentialConfig? GetCredentialConfig(string source)
 	{
-		return configuration.Credentials?.Find(
+		return configuration.Credentials?.FirstOrDefault(
 			credential => credential.Source == source);
 	}
 

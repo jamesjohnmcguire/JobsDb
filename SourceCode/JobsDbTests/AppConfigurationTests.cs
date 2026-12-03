@@ -6,6 +6,7 @@
 
 namespace JobsDbTests;
 
+using System.Collections.ObjectModel;
 using System.Text.Json;
 using DigitalZenWorks.JobsDb.Library;
 using NUnit.Framework;
@@ -32,7 +33,7 @@ internal sealed class AppConfigurationTests
 		AppConfiguration config = new AppConfiguration
 		{
 			MasterPassword = "TestPassword",
-			Credentials = new System.Collections.Generic.List<CredentialConfig>(),
+			Credentials = new Collection<CredentialConfig>(),
 			SearchDefaults = new SearchDefaultsConfig(),
 			ScraperSettings = new ScraperSettingsConfig()
 		};
@@ -54,16 +55,16 @@ internal sealed class AppConfigurationTests
 		AppConfiguration config = new AppConfiguration
 		{
 			MasterPassword = "TestPass",
-			Credentials = new System.Collections.Generic.List<CredentialConfig>
-		{
-			new CredentialConfig
+			Credentials = new Collection<CredentialConfig>
 			{
-				Source = "LinkedIn",
-				Username = "test@example.com",
-				Password = "pass",
-				IsActive = true
-			}
-		},
+				new CredentialConfig
+				{
+					Source = "LinkedIn",
+					Username = "test@example.com",
+					Password = "pass",
+					IsActive = true
+				}
+			},
 			SearchDefaults = new SearchDefaultsConfig
 			{
 				Keywords = "software developer",
