@@ -21,6 +21,7 @@ using DigitalZenWorks.JobsDb.Library.Utilities;
 using HtmlAgilityPack;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
+using Serilog;
 
 /// <summary>
 /// LinkedIn scraper using Selenium WebDriver for browser automation
@@ -81,12 +82,12 @@ public class LinkedInScraper : JobScraperBase
 			{
 				result.Success = false;
 				result.ErrorMessage = "LinkedIn credentials not configured or inactive";
-				Console.WriteLine("❌ " + result.ErrorMessage);
+				Log.Warning("{Failure}", result.ErrorMessage);
 				return result;
 			}
 
 			// Login to LinkedIn
-			Console.WriteLine("Logging into LinkedIn...");
+			Log.Debug("Signing in to LinkedIn");
 			bool loginSuccess =
 				await LoginAsync(credential).ConfigureAwait(false);
 
@@ -94,22 +95,22 @@ public class LinkedInScraper : JobScraperBase
 			{
 				result.Success = false;
 				result.ErrorMessage = "Failed to login to LinkedIn";
-				Console.WriteLine("❌ Login failed");
+				Log.Warning("{Failure}", result.ErrorMessage);
 				return result;
 			}
 
-			Console.WriteLine("✓ Login successful");
+			Log.Debug("Signed in to LinkedIn");
 
 			// Build search URL with filters
 			string searchUrl = BuildSearchUrl(filter);
-			Console.WriteLine($"Navigating to: {searchUrl}");
+			Log.Debug("Opening the LinkedIn job search");
 			driver.Navigate().GoToUrl(searchUrl);
 
 			// Wait for jobs to load
 			Thread.Sleep(4000);
 
 			// Scroll to load more jobs (LinkedIn uses lazy loading)
-			Console.WriteLine("Scrolling to load more jobs...");
+			Log.Debug("Scrolling to load more LinkedIn jobs");
 			for (int i = 0; i < 3; i++)
 			{
 				((IJavaScriptExecutor)driver).ExecuteScript("window.scrollTo(0, document.body.scrollHeight);");
@@ -120,7 +121,7 @@ public class LinkedInScraper : JobScraperBase
 			string pageSource = driver.PageSource;
 
 			System.IO.File.WriteAllText("linkedin_scraped.html", pageSource);
-			Console.WriteLine("✓ Page source saved to linkedin_scraped.html");
+			Log.Debug("Saved LinkedIn HTML to linkedin_scraped.html");
 
 			HtmlDocument doc = new HtmlDocument();
 			doc.LoadHtml(pageSource);
@@ -130,14 +131,14 @@ public class LinkedInScraper : JobScraperBase
 
 			if (jobCards == null || jobCards.Count == 0)
 			{
-				Console.WriteLine(
-					"❌ No job cards found. Check linkedin_scraped.html");
+				Log.Warning(
+					"No LinkedIn job cards found. Check linkedin_scraped.html");
 				result.Success = false;
 				result.ErrorMessage = "No job listings found on page";
 				return result;
 			}
 
-			Console.WriteLine($"✓ Found {jobCards.Count} job listings");
+			Log.Debug("Found {JobCount} LinkedIn job listings", jobCards.Count);
 
 			foreach (HtmlNode card in jobCards)
 			{
@@ -147,7 +148,9 @@ public class LinkedInScraper : JobScraperBase
 
 					if (job != null && !string.IsNullOrEmpty(job.Title))
 					{
-						Console.WriteLine($"  - {job.Title} at {job.Company}");
+						Log.Debug(
+							"Processing LinkedIn job {JobIdentifier}",
+							job.SourceJobId);
 
 						// Try to get full details by clicking on the job
 						try
@@ -155,10 +158,13 @@ public class LinkedInScraper : JobScraperBase
 							await FetchJobDetailsAsync(job).
 								ConfigureAwait(false);
 						}
-						catch (Exception ex)
+						catch (Exception exception)
 						{
-							Console.WriteLine(
-								$"    Warning: Could not fetch details - {ex.Message}");
+							Type exceptionClass = exception.GetType();
+							string exceptionType = exceptionClass.Name;
+							Log.Warning(
+								"LinkedIn details unavailable ({ErrorType})",
+								exceptionType);
 						}
 
 						Job? existing = await JobRepository
@@ -180,21 +186,30 @@ public class LinkedInScraper : JobScraperBase
 						result.Jobs.Add(job);
 					}
 				}
-				catch (Exception ex)
+				catch (Exception exception)
 				{
-					Console.WriteLine($"  Error parsing job card: {ex.Message}");
+					Type exceptionClass = exception.GetType();
+					string exceptionType = exceptionClass.Name;
+					Log.Warning(
+						"Could not parse a LinkedIn job card ({ErrorType})",
+						exceptionType);
 				}
 			}
 
 			result.JobsFound = result.Jobs.Count;
 			result.Success = true;
-			Console.WriteLine($"✓ Scraping complete: {result.JobsAdded} added, {result.JobsUpdated} updated");
+			Log.Information(
+				"LinkedIn scrape: {JobsAdded} added, {JobsUpdated} updated",
+				result.JobsAdded,
+				result.JobsUpdated);
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
 			result.Success = false;
-			result.ErrorMessage = ex.Message;
-			Console.WriteLine($"❌ Scraping failed: {ex.Message}");
+			result.ErrorMessage = exception.Message;
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Error("LinkedIn scraping failed ({ErrorType})", exceptionType);
 		}
 		finally
 		{
@@ -253,8 +268,8 @@ public class LinkedInScraper : JobScraperBase
 			if (driver.Url.Contains("checkpoint", StringComparison.InvariantCultureIgnoreCase) ||
 				driver.Url.Contains("challenge", StringComparison.InvariantCultureIgnoreCase))
 			{
-				Console.WriteLine("⚠ LinkedIn verification required. Please complete manually...");
-				Console.WriteLine("Waiting 60 seconds for manual verification...");
+				Log.Warning(
+					"Complete LinkedIn verification within 60 seconds");
 				Thread.Sleep(60000); // Wait for user to complete verification
 			}
 
@@ -266,21 +281,23 @@ public class LinkedInScraper : JobScraperBase
 
 			if (isLoggedIn)
 			{
-				Console.WriteLine("✓ Successfully logged in");
+				Log.Debug("LinkedIn verified the sign-in");
 				credential.LastUsed = DateTime.UtcNow;
 				await CredentialRepository.AddOrUpdateAsync(credential)
 					.ConfigureAwait(false);
 			}
 			else
 			{
-				Console.WriteLine("❌ Login verification failed");
+				Log.Warning("LinkedIn sign-in verification failed");
 			}
 
 			return isLoggedIn;
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
-			Console.WriteLine($"❌ Login error: {ex.Message}");
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Error("LinkedIn sign-in failed ({ErrorType})", exceptionType);
 			return false;
 		}
 	}
@@ -366,7 +383,7 @@ public class LinkedInScraper : JobScraperBase
 
 				if (nodes != null && nodes.Count > 0)
 				{
-					Console.WriteLine($"✓ Found job cards using selector strategy");
+					Log.Debug("Found job cards using a fallback selector");
 					return nodes;
 				}
 			}
@@ -492,9 +509,13 @@ public class LinkedInScraper : JobScraperBase
 				ParseSalary(salaryNode.InnerText, job);
 			}
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
-			Console.WriteLine($"Error fetching job details: {ex.Message}");
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Warning(
+				"LinkedIn details unavailable ({ErrorType})",
+				exceptionType);
 		}
 
 		await Task.CompletedTask.ConfigureAwait(false);

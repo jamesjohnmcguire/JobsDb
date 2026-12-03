@@ -7,7 +7,11 @@
 namespace JobsDbConsole;
 
 using System;
+using System.Globalization;
 using System.Threading.Tasks;
+using Serilog;
+using Serilog.Configuration;
+using Serilog.Core;
 
 /// <summary>
 /// Runs the TokyoDev page inspection from the console.
@@ -17,7 +21,13 @@ internal sealed class Program
 	private static async Task Main(string[] args)
 	{
 		Console.WriteLine("Hello, World!");
-		using ScraperTester tester = new ScraperTester();
+		LoggerConfiguration loggingConfiguration = new LoggerConfiguration();
+		LoggerSinkConfiguration sinks = loggingConfiguration.WriteTo;
+		sinks.Console(
+			outputTemplate: "{Message:lj}{NewLine}{Exception}",
+			formatProvider: CultureInfo.InvariantCulture);
+		using Logger logger = loggingConfiguration.CreateLogger();
+		using ScraperTester tester = new ScraperTester(logger);
 
 		// Analyze TokyoDev structure
 		await tester.TestTokyoDev().ConfigureAwait(false);

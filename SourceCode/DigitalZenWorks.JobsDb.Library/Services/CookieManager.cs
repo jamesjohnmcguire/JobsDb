@@ -13,6 +13,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using OpenQA.Selenium;
+using Serilog;
 
 /// <summary>
 /// Manages browser cookies to persist login sessions
@@ -74,11 +75,19 @@ public class CookieManager
 			var json = JsonSerializer.Serialize(cookieList, SerializationOptions);
 
 			File.WriteAllText(cookiePath, json);
-			Console.WriteLine($"✓ Saved {cookieList.Count} cookies for {source}");
+			Log.Debug(
+				"Saved {CookieCount} cookies for {Source}",
+				cookieList.Count,
+				source);
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
-			Console.WriteLine($"⚠ Error saving cookies for {source}: {ex.Message}");
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Warning(
+				"Could not save cookies for {Source} ({ErrorType})",
+				source,
+				exceptionType);
 		}
 	}
 
@@ -105,7 +114,7 @@ public class CookieManager
 
 			if (!File.Exists(cookiePath))
 			{
-				Console.WriteLine($"ℹ No saved cookies found for {source}");
+				Log.Debug("No saved cookies found for {Source}", source);
 				return false;
 			}
 
@@ -116,8 +125,7 @@ public class CookieManager
 			// Cookies older than 7 days are considered stale
 			if (fileAge.TotalDays > 7)
 			{
-				Console.WriteLine(
-					$"ℹ Cookies for {source} are too old ({fileAge.TotalDays:F1} days), will re-login");
+				Log.Debug("Removing stale cookies for {Source}", source);
 				File.Delete(cookiePath);
 				return false;
 			}
@@ -128,7 +136,7 @@ public class CookieManager
 
 			if (cookieList == null || cookieList.Count == 0)
 			{
-				Console.WriteLine($"⚠ No cookies found in file for {source}");
+				Log.Debug("Saved cookie file is empty for {Source}", source);
 				return false;
 			}
 
@@ -167,12 +175,20 @@ public class CookieManager
 				}
 			}
 
-			Console.WriteLine($"✓ Loaded {loadedCount} cookies for {source}");
+			Log.Debug(
+				"Loaded {CookieCount} cookies for {Source}",
+				loadedCount,
+				source);
 			return loadedCount > 0;
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
-			Console.WriteLine($"⚠ Error loading cookies for {source}: {ex.Message}");
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Warning(
+				"Could not load cookies for {Source} ({ErrorType})",
+				source,
+				exceptionType);
 			return false;
 		}
 	}
@@ -193,12 +209,17 @@ public class CookieManager
 			if (File.Exists(cookiePath))
 			{
 				File.Delete(cookiePath);
-				Console.WriteLine($"✓ Cleared cookies for {source}");
+				Log.Debug("Cleared cookies for {Source}", source);
 			}
 		}
-		catch (Exception ex)
+		catch (Exception exception)
 		{
-			Console.WriteLine($"⚠ Error clearing cookies for {source}: {ex.Message}");
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
+			Log.Warning(
+				"Could not clear cookies for {Source} ({ErrorType})",
+				source,
+				exceptionType);
 		}
 	}
 

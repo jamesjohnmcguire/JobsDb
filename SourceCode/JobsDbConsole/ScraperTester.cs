@@ -12,6 +12,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using HtmlAgilityPack;
+using Serilog;
 
 /// <summary>
 /// Utility class to help debug and test scrapers by analyzing HTML structure
@@ -20,12 +21,15 @@ using HtmlAgilityPack;
 internal sealed class ScraperTester : IDisposable
 {
 	private readonly HttpClient httpClient;
+	private readonly ILogger logger;
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="ScraperTester"/> class.
 	/// </summary>
-	public ScraperTester()
+	/// <param name="logger">The logger for the diagnostic report.</param>
+	public ScraperTester(ILogger logger)
 	{
+		this.logger = logger;
 		httpClient = new HttpClient();
 		httpClient.DefaultRequestHeaders.Add(
 			"User-Agent",
@@ -42,23 +46,21 @@ internal sealed class ScraperTester : IDisposable
 	public async Task AnalyzePageStructure(
 		Uri address, string outputFile = "page_analysis.html")
 	{
-		Console.WriteLine($"Fetching: {address}");
+		logger.Information("Fetching {Address}", address);
 
 		var html = await httpClient.GetStringAsync(address)
 			.ConfigureAwait(false);
 
 		// Save HTML for manual inspection
 		await File.WriteAllTextAsync(outputFile, html).ConfigureAwait(false);
-		Console.WriteLine($"✓ HTML saved to: {outputFile}");
-		Console.WriteLine("  Open this file in a text editor to see the structure");
-		Console.WriteLine();
+		logger.Information("Saved HTML to {OutputFile}", outputFile);
+		logger.Information("Open the saved HTML in a text editor");
 
 		// Parse and analyze
 		HtmlDocument doc = new HtmlDocument();
 		doc.LoadHtml(html);
 
-		Console.WriteLine("=== STRUCTURE ANALYSIS ===");
-		Console.WriteLine();
+		logger.Information("=== STRUCTURE ANALYSIS ===");
 
 		// Look for common job listing patterns
 		AnalyzeJobListings(doc);
@@ -69,12 +71,11 @@ internal sealed class ScraperTester : IDisposable
 		// Look for job details
 		AnalyzeJobDetails(doc);
 
-		Console.WriteLine();
-		Console.WriteLine("=== RECOMMENDATIONS ===");
-		Console.WriteLine("1. Open the saved HTML file and search for job-related class names");
-		Console.WriteLine("2. Look for repeated patterns (these are likely job listings)");
-		Console.WriteLine("3. Update your scraper's XPath/CSS selectors based on findings");
-		Console.WriteLine("4. Test with a small sample first before full scraping");
+		logger.Information("=== RECOMMENDATIONS ===");
+		logger.Information("1. Search the saved HTML for job-related classes");
+		logger.Information("2. Look for markup repeated across listings");
+		logger.Information("3. Update the scraper selectors");
+		logger.Information("4. Test the selectors with a small sample");
 	}
 
 	/// <summary>
@@ -108,31 +109,38 @@ internal sealed class ScraperTester : IDisposable
 
 		if (nodes == null || nodes.Count == 0)
 		{
-			Console.WriteLine($"❌ No nodes found for: {xpath}");
+			logger.Warning("No nodes found for {XPath}", xpath);
 			return;
 		}
 
-		Console.WriteLine($"✓ Found {nodes.Count} nodes for: {xpath}");
-		Console.WriteLine();
+		logger.Information(
+			"Found {NodeCount} nodes for {XPath}",
+			nodes.Count,
+			xpath);
 
 		var count = 0;
 		foreach (HtmlNode? node in nodes.Take(maxResults))
 		{
 			count++;
-			Console.WriteLine($"--- Result {count} ---");
-			Console.WriteLine($"Tag: {node.Name}");
-			Console.WriteLine($"Text: {node.InnerText.Trim().Substring(0, Math.Min(100, node.InnerText.Trim().Length))}");
+			logger.Information("--- Result {ResultNumber} ---", count);
+			logger.Information("Tag: {TagName}", node.Name);
+			string text = node.InnerText;
+			text = text.Trim();
+			int previewLength = Math.Min(100, text.Length);
+			string preview = text.Substring(0, previewLength);
+			logger.Information("Text: {Text}", preview);
 
 			if (node.Attributes.Count > 0)
 			{
-				Console.WriteLine("Attributes:");
+				logger.Information("Attributes:");
 				foreach (HtmlAttribute? attr in node.Attributes.Take(5))
 				{
-					Console.WriteLine($"  {attr.Name} = {attr.Value}");
+					logger.Information(
+						"  {AttributeName} = {AttributeValue}",
+						attr.Name,
+						attr.Value);
 				}
 			}
-
-			Console.WriteLine();
 		}
 	}
 
@@ -144,25 +152,23 @@ internal sealed class ScraperTester : IDisposable
 	/// </returns>
 	public async Task TestTokyoDev()
 	{
-		Console.WriteLine("=== TOKYODEV STRUCTURE TEST ===");
-		Console.WriteLine();
+		logger.Information("=== TOKYODEV STRUCTURE TEST ===");
 
 		Uri address = new Uri("https://www.tokyodev.com/jobs");
 		await AnalyzePageStructure(address, "tokyodev_jobs.html")
 			.ConfigureAwait(false);
 
-		Console.WriteLine();
-		Console.WriteLine("=== NEXT STEPS ===");
-		Console.WriteLine("1. Open tokyodev_jobs.html in your browser");
-		Console.WriteLine("2. Open DevTools (F12) and inspect job listings");
-		Console.WriteLine("3. Find the CSS class or structure that wraps each job");
-		Console.WriteLine("4. Update TokyoDevScraper.cs with the correct selectors");
-		Console.WriteLine("5. Run this test again to verify");
+		logger.Information("=== NEXT STEPS ===");
+		logger.Information("1. Open tokyodev_jobs.html in your browser");
+		logger.Information("2. Open DevTools (F12) and inspect job listings");
+		logger.Information("3. Find the markup that wraps each job");
+		logger.Information("4. Update the selectors in TokyoDevScraper.cs");
+		logger.Information("5. Run this test again to verify");
 	}
 
-	private static void AnalyzeJobListings(HtmlDocument doc)
+	private void AnalyzeJobListings(HtmlDocument doc)
 	{
-		Console.WriteLine("--- Job Listing Candidates ---");
+		logger.Information("--- Job Listing Candidates ---");
 
 		// Check for common patterns
 		(string, string)[] patterns = new[]
@@ -180,8 +186,11 @@ internal sealed class ScraperTester : IDisposable
 			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null && nodes.Count > 0)
 			{
-				Console.WriteLine($"✓ Found {nodes.Count} nodes: {description}");
-				Console.WriteLine($"  XPath: {xpath}");
+				logger.Information(
+					"Found {NodeCount} nodes: {Description}",
+					nodes.Count,
+					description);
+				logger.Information("  XPath: {XPath}", xpath);
 
 				// Show a sample
 				if (nodes.Count > 0)
@@ -192,17 +201,15 @@ internal sealed class ScraperTester : IDisposable
 						sample = string.Concat(sample.AsSpan(0, 300), "...");
 					}
 
-					Console.WriteLine($"  Sample: {sample}");
+					logger.Information("  Sample: {Sample}", sample);
 				}
-
-				Console.WriteLine();
 			}
 		}
 	}
 
-	private static void AnalyzePagination(HtmlDocument doc)
+	private void AnalyzePagination(HtmlDocument doc)
 	{
-		Console.WriteLine("--- Pagination Detection ---");
+		logger.Information("--- Pagination Detection ---");
 
 		var paginationPatterns = new[]
 		{
@@ -217,17 +224,15 @@ internal sealed class ScraperTester : IDisposable
 			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null && nodes.Count > 0)
 			{
-				Console.WriteLine($"✓ Found pagination: {xpath}");
-				Console.WriteLine($"  Count: {nodes.Count}");
+				logger.Information("Found pagination: {XPath}", xpath);
+				logger.Information("  Count: {NodeCount}", nodes.Count);
 			}
 		}
-
-		Console.WriteLine();
 	}
 
-	private static void AnalyzeJobDetails(HtmlDocument doc)
+	private void AnalyzeJobDetails(HtmlDocument doc)
 	{
-		Console.WriteLine("--- Job Detail Elements ---");
+		logger.Information("--- Job Detail Elements ---");
 
 		(string, string)[] detailPatterns = new[]
 		{
@@ -245,10 +250,11 @@ internal sealed class ScraperTester : IDisposable
 			HtmlNodeCollection? nodes = doc.DocumentNode.SelectNodes(xpath);
 			if (nodes != null)
 			{
-				Console.WriteLine($"  {nodes.Count} × {description}");
+				logger.Information(
+					"  {NodeCount} x {Description}",
+					nodes.Count,
+					description);
 			}
 		}
-
-		Console.WriteLine();
 	}
 }

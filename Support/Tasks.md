@@ -45,11 +45,9 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Diagnostics and tests
 
-- [ ] **Refactor** — Move remaining diagnostic console writes to LoggingFoundation in focused passes. Keep CLI output intended for callers and exclude private payloads from logs.
 - [ ] **Refactor** — Address remaining build warnings in small batches, starting with nullability and resource lifetime. Review submodule warnings separately.
 - [ ] **Test** — Isolate cookie tests from the application profile and verify the database tests use fresh mutable fixtures.
 
-Replace Console.WriteLines with Logging
 Review OnModelCreating
 Remove: Support/JobsDbNotes.txt (Support/JobsDbNotes.txt:11) contains a literal API key in an HTTP header example.
 Ignored 00000000A45886A902B9E044977F9E53108E433C04D82900: added 0, updated 0, unchanged 0  Unsupported LinkedIn sender.
