@@ -4,7 +4,7 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library.Scrapers;
+namespace JobsDbConsole;
 
 using System;
 using System.IO;
@@ -17,7 +17,7 @@ using HtmlAgilityPack;
 /// Utility class to help debug and test scrapers by analyzing HTML structure
 /// Run this first to understand the page structure before adjusting selectors.
 /// </summary>
-public class ScraperTester : IDisposable
+internal sealed class ScraperTester : IDisposable
 {
 	private readonly HttpClient httpClient;
 
@@ -82,8 +82,7 @@ public class ScraperTester : IDisposable
 	/// </summary>
 	public void Dispose()
 	{
-		Dispose(true);
-		GC.SuppressFinalize(this);
+		httpClient.Dispose();
 	}
 
 	/// <summary>
@@ -159,18 +158,6 @@ public class ScraperTester : IDisposable
 		Console.WriteLine("3. Find the CSS class or structure that wraps each job");
 		Console.WriteLine("4. Update TokyoDevScraper.cs with the correct selectors");
 		Console.WriteLine("5. Run this test again to verify");
-	}
-
-	/// <summary>
-	/// Releases managed resources when called by Dispose.
-	/// </summary>
-	/// <param name="disposing">Whether to release managed resources.</param>
-	protected virtual void Dispose(bool disposing)
-	{
-		if (disposing)
-		{
-			httpClient.Dispose();
-		}
 	}
 
 	private static void AnalyzeJobListings(HtmlDocument doc)

@@ -131,3 +131,7 @@ dotnet_diagnostic.SA1413.severity = none
 
 # SA1516: Elements Must Be Separated By Blank Line
 dotnet_diagnostic.SA1516.severity = warning
+
+# Console diagnostics and test messages are intentionally English.
+[SourceCode/{JobsDbConsole,JobsDbTests,JobsDb.Application.Tests}/**.cs]
+dotnet_diagnostic.CA1303.severity = none

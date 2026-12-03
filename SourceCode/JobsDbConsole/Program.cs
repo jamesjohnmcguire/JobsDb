@@ -8,7 +8,6 @@ namespace JobsDbConsole;
 
 using System;
 using System.Threading.Tasks;
-using DigitalZenWorks.JobsDb.Library.Scrapers;
 
 /// <summary>
 /// Runs the TokyoDev page inspection from the console.
