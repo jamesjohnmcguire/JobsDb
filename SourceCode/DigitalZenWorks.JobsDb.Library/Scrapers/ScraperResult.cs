@@ -26,14 +26,14 @@ public class ScraperResult
 	public string? ErrorMessage { get; set; }
 
 	/// <summary>
-	/// Gets or sets the individual problems reported during acquisition.
+	/// Gets the individual problems reported during acquisition.
 	/// </summary>
-	public List<string> Errors { get; set; } = new List<string>();
+	public List<string> Errors { get; } = new List<string>();
 
 	/// <summary>
-	/// Gets or sets the listings returned by the scraper.
+	/// Gets the listings returned by the scraper.
 	/// </summary>
-	public List<Job> Jobs { get; set; } = new List<Job>();
+	public List<Job> Jobs { get; } = new List<Job>();
 
 	/// <summary>
 	/// Gets or sets the number of listings inserted.
