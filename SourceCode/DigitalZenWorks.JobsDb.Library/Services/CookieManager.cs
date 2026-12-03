@@ -142,8 +142,11 @@ public class CookieManager
 
 			// Navigate to the domain first (required for cookie setting)
 			CookieData firstCookie = cookieList.First();
-			var baseUrl = $"https://{firstCookie.Domain.TrimStart('.')}";
-			driver.Navigate().GoToUrl(baseUrl);
+			string domain = firstCookie.Domain.TrimStart('.');
+			string baseUrl = $"https://{domain}";
+			Uri cookieAddress = new Uri(baseUrl, UriKind.Absolute);
+			INavigation navigation = driver.Navigate();
+			navigation.GoToUrl(cookieAddress);
 
 			int loadedCount = 0;
 			foreach (CookieData cookieData in cookieList)

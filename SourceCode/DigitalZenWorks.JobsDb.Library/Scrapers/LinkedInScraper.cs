@@ -102,9 +102,10 @@ public class LinkedInScraper : JobScraperBase
 			Log.Debug("Signed in to LinkedIn");
 
 			// Build search URL with filters
-			string searchUrl = BuildSearchUrl(filter);
+			Uri searchAddress = BuildSearchAddress(filter);
 			Log.Debug("Opening the LinkedIn job search");
-			driver.Navigate().GoToUrl(searchUrl);
+			INavigation navigation = driver.Navigate();
+			navigation.GoToUrl(searchAddress);
 
 			// Wait for jobs to load
 			Thread.Sleep(4000);
@@ -228,7 +229,9 @@ public class LinkedInScraper : JobScraperBase
 		{
 			ArgumentNullException.ThrowIfNull(credential);
 
-			driver.Navigate().GoToUrl(LinkedInLoginUrl);
+			Uri loginAddress = new Uri(LinkedInLoginUrl, UriKind.Absolute);
+			INavigation navigation = driver.Navigate();
+			navigation.GoToUrl(loginAddress);
 			Thread.Sleep(2000);
 
 			// Find and fill username
@@ -302,9 +305,8 @@ public class LinkedInScraper : JobScraperBase
 		}
 	}
 
-	private static string BuildSearchUrl(SearchFilter? filter)
+	private static Uri BuildSearchAddress(SearchFilter? filter)
 	{
-		string url = LinkedInJobsUrl + "?";
 		List<string> parameters = new List<string>();
 
 		if (filter != null)
@@ -330,7 +332,9 @@ public class LinkedInScraper : JobScraperBase
 		parameters.Add("f_JT=F"); // Full-time
 		parameters.Add("sortBy=DD"); // Sort by date (most recent first)
 
-		return url + string.Join("&", parameters);
+		string query = string.Join("&", parameters);
+		string searchUrl = LinkedInJobsUrl + "?" + query;
+		return new Uri(searchUrl, UriKind.Absolute);
 	}
 
 	private static void ConfigureDriver(IWebDriver driver)
@@ -461,7 +465,9 @@ public class LinkedInScraper : JobScraperBase
 
 		try
 		{
-			driver.Navigate().GoToUrl(job.SourceUrl);
+			Uri postingAddress = new Uri(job.SourceUrl, UriKind.Absolute);
+			INavigation navigation = driver.Navigate();
+			navigation.GoToUrl(postingAddress);
 			Thread.Sleep(3000);
 
 			// Scroll to load full description
