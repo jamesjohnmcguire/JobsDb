@@ -28,13 +28,14 @@ using OpenQA.Selenium.Chrome;
 /// </summary>
 public class LinkedInScraper : JobScraperBase
 {
+	private const string LinkedInJobsUrl = "https://www.linkedin.com/jobs/search/";
+	private const string LinkedInLoginUrl = "https://www.linkedin.com/login";
+	private const string MasterPassword = "JobsDb2024!"; // Should match CredentialsWindow
+
 	private readonly CookieManager cookieManager;
 	private readonly ConfigurationManager configManager;
 	private IWebDriver driver = null!;
 	private bool isLoggedIn;
-	private const string LinkedInJobsUrl = "https://www.linkedin.com/jobs/search/";
-	private const string LinkedInLoginUrl = "https://www.linkedin.com/login";
-	private const string MasterPassword = "JobsDb2024!"; // Should match CredentialsWindow
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="LinkedInScraper"/> class.
