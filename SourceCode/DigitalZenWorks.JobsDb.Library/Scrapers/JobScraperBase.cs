@@ -17,21 +17,6 @@ using DigitalZenWorks.JobsDb.Library.Repositories;
 public abstract class JobScraperBase
 {
 	/// <summary>
-	/// The repository used to look up source credentials.
-	/// </summary>
-	protected readonly ICredentialRepository CredentialRepositoryValue;
-
-	/// <summary>
-	/// The repository used to read and save listings.
-	/// </summary>
-	protected readonly IJobRepository JobRepositoryValue;
-
-	/// <summary>
-	/// The identifier associated with this source.
-	/// </summary>
-	protected readonly string SourceNameValue;
-
-	/// <summary>
 	/// Initializes a new instance of the <see cref="JobScraperBase"/> class.
 	/// </summary>
 	/// <param name="jobRepository">The repository for stored listings.</param>
@@ -46,34 +31,25 @@ public abstract class JobScraperBase
 		ICredentialRepository credentialRepository,
 		string sourceName)
 	{
-		this.JobRepositoryValue = jobRepository;
-		this.CredentialRepositoryValue = credentialRepository;
-		this.SourceNameValue = sourceName;
+		JobRepository = jobRepository;
+		CredentialRepository = credentialRepository;
+		SourceName = sourceName;
 	}
 
 	/// <summary>
 	/// Gets the repository used to look up source credentials.
 	/// </summary>
-	public ICredentialRepository CredentialRepository
-	{
-		get { return CredentialRepositoryValue; }
-	}
+	public ICredentialRepository CredentialRepository { get; }
 
 	/// <summary>
 	/// Gets the repository used to read and save listings.
 	/// </summary>
-	public IJobRepository JobRepository
-	{
-		get { return JobRepositoryValue; }
-	}
+	public IJobRepository JobRepository { get; }
 
 	/// <summary>
 	/// Gets the identifier for the scraper's source.
 	/// </summary>
-	public string SourceName
-	{
-		get { return SourceNameValue; }
-	}
+	public string SourceName { get; }
 
 	/// <summary>
 	/// Retrieves job listings for this source. The base implementation returns
@@ -107,7 +83,7 @@ public abstract class JobScraperBase
 	protected async Task<ScraperCredential?> GetCredentialsAsync()
 	{
 		ScraperCredential? credential =
-			await CredentialRepositoryValue.GetBySourceAsync(SourceNameValue)
+			await CredentialRepository.GetBySourceAsync(SourceName)
 			.ConfigureAwait(false);
 
 		return credential;
@@ -122,7 +98,7 @@ public abstract class JobScraperBase
 	{
 		ArgumentNullException.ThrowIfNull(job);
 
-		Job? existing = await JobRepositoryValue.GetBySourceIdAsync(
+		Job? existing = await JobRepository.GetBySourceIdAsync(
 			job.Source, job.SourceJobId).ConfigureAwait(false);
 
 		if (existing != null)
@@ -140,14 +116,15 @@ public abstract class JobScraperBase
 			existing.RemoteType = job.RemoteType;
 			existing.DateScraped = DateTime.UtcNow;
 
-			return await JobRepositoryValue.UpdateAsync(existing).ConfigureAwait(false);
+			return await JobRepository.UpdateAsync(existing)
+				.ConfigureAwait(false);
 		}
 		else
 		{
-			job.Source = SourceNameValue;
+			job.Source = SourceName;
 			job.DateScraped = DateTime.UtcNow;
 			job.Status = ApplicationStatus.NotApplied;
-			return await JobRepositoryValue.AddAsync(job).ConfigureAwait(false);
+			return await JobRepository.AddAsync(job).ConfigureAwait(false);
 		}
 	}
 }
