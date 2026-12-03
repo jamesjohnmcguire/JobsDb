@@ -6,7 +6,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 - [ ] **Refactor** — Extract the data-access DLL. Decide ownership of shared models and interfaces first, then move EF contexts, mappings, and repository implementations behind them.
 - [ ] **Bug** — Make missing records explicit in repository contracts that can return null. Update callers to handle absence.
-- [ ] **Design** — Define job field and search filter rules before imposing constraints. Cover salary, priority, status, timestamps, and the meaning of an all-source filter. Assess the dormant sample seeder against that contract.
+- [ ] **Design** — Define job field and search filter rules before imposing constraints. Cover salary, priority, status, timestamps, and saved-search source selection. Start with an explicit list when a search targets multiple sources. Decide what omitting the source should mean.
 
 ## Dashboard
 
