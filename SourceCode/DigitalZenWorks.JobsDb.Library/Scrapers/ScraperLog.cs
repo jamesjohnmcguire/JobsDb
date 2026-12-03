@@ -24,7 +24,7 @@ public class ScraperLog
 	/// Gets or sets the name of the source that was queried.
 	/// </summary>
 	[Required]
-	public string Source { get; set; }
+	public required string Source { get; set; }
 
 	/// <summary>
 	/// Gets or sets the time the run was logged.
@@ -55,7 +55,7 @@ public class ScraperLog
 	/// <summary>
 	/// Gets or sets the failure detail recorded for the run.
 	/// </summary>
-	public string ErrorMessage { get; set; }
+	public string ErrorMessage { get; set; } = string.Empty;
 
 	/// <summary>
 	/// Gets or sets the elapsed acquisition time in milliseconds.

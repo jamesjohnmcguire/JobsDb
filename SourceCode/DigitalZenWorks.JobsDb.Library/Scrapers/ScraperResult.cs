@@ -21,9 +21,9 @@ public class ScraperResult
 	public TimeSpan Duration { get; set; }
 
 	/// <summary>
-	/// Gets or sets the overall failure message for the run.
+	/// Gets or sets the overall failure message, if one was reported.
 	/// </summary>
-	public string ErrorMessage { get; set; }
+	public string? ErrorMessage { get; set; }
 
 	/// <summary>
 	/// Gets or sets the individual problems reported during acquisition.
