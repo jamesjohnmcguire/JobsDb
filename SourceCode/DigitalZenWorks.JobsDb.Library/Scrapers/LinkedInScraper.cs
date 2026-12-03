@@ -402,14 +402,14 @@ public class LinkedInScraper : JobScraperBase
 			}
 		}
 
-		if (salaryText.Contains('¥',
-			StringComparison.InvariantCultureIgnoreCase) ||
+		if (salaryText.Contains(
+			'¥', StringComparison.InvariantCultureIgnoreCase) ||
 			salaryText.Contains("jpy", StringComparison.InvariantCultureIgnoreCase))
 		{
 			job.SalaryCurrency = "JPY";
 		}
-		else if (salaryText.Contains('$',
-			StringComparison.InvariantCultureIgnoreCase) ||
+		else if (salaryText.Contains(
+			'$', StringComparison.InvariantCultureIgnoreCase) ||
 			salaryText.Contains("usd", StringComparison.InvariantCultureIgnoreCase))
 		{
 			job.SalaryCurrency = "USD";
