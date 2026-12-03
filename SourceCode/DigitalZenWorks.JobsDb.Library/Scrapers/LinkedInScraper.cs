@@ -73,7 +73,7 @@ public class LinkedInScraper : JobScraperBase
 			driver = sessionDriver;
 			ConfigureDriver(sessionDriver);
 
-			ScraperCredential credential =
+			ScraperCredential? credential =
 				await GetCredentialsAsync().ConfigureAwait(false);
 
 			if (credential == null || !credential.IsActive)
@@ -160,8 +160,10 @@ public class LinkedInScraper : JobScraperBase
 								$"    Warning: Could not fetch details - {ex.Message}");
 						}
 
-						Job existing = await JobRepositoryValue.GetBySourceIdAsync(
-							SourceNameValue, job.SourceJobId).ConfigureAwait(false);
+						Job? existing = await JobRepositoryValue
+							.GetBySourceIdAsync(
+								SourceNameValue, job.SourceJobId)
+							.ConfigureAwait(false);
 
 						if (existing == null)
 						{

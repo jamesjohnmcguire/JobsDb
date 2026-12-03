@@ -27,7 +27,7 @@ public interface IJobRepository : IJobReader
 	/// </summary>
 	/// <param name="id">The database identifier of the job.</param>
 	/// <returns>The matching listing, or null if none exists.</returns>
-	Task<Job> GetByIdAsync(int id);
+	Task<Job?> GetByIdAsync(int id);
 
 	/// <summary>
 	/// Looks up a listing by its source identity.
@@ -37,7 +37,7 @@ public interface IJobRepository : IJobReader
 	/// The posting identifier within the source.
 	/// </param>
 	/// <returns>The matching listing, or null if none exists.</returns>
-	Task<Job> GetBySourceIdAsync(string source, string sourceJobId);
+	Task<Job?> GetBySourceIdAsync(string source, string sourceJobId);
 
 	/// <summary>
 	/// Inserts a job and records its acquisition timestamp.

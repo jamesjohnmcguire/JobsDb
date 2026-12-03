@@ -32,7 +32,7 @@ public interface ISearchFilterRepository
 	/// </summary>
 	/// <param name="id">The database identifier of the filter.</param>
 	/// <returns>The matching filter, or null if none exists.</returns>
-	Task<SearchFilter> GetByIdAsync(int id);
+	Task<SearchFilter?> GetByIdAsync(int id);
 
 	/// <summary>
 	/// Creates a saved search filter.

@@ -74,7 +74,8 @@ internal sealed class CredentialRepositoryTests
 
 		// Assert
 		Assert.That(result.Id, Is.GreaterThan(0));
-		ScraperCredential retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
+		ScraperCredential? retrieved = await repository.GetBySourceAsync(
+			"LinkedIn").ConfigureAwait(false);
 		Assert.That(retrieved, Is.Not.Null);
 	}
 
@@ -102,8 +103,9 @@ internal sealed class CredentialRepositoryTests
 		ScraperCredential result = await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
 
 		// Assert
-		ScraperCredential retrieved = await repository.GetBySourceAsync("LinkedIn").ConfigureAwait(false);
-		Assert.That(retrieved.Username, Is.EqualTo("new@example.com"));
+		ScraperCredential? retrieved = await repository.GetBySourceAsync(
+			"LinkedIn").ConfigureAwait(false);
+		Assert.That(retrieved?.Username, Is.EqualTo("new@example.com"));
 	}
 
 	/// <summary>
@@ -125,11 +127,11 @@ internal sealed class CredentialRepositoryTests
 		await repository.AddOrUpdateAsync(credential).ConfigureAwait(false);
 
 		// Act
-		ScraperCredential result = await repository.GetBySourceAsync("TokyoDev").ConfigureAwait(false);
+		ScraperCredential? result = await repository.GetBySourceAsync(
+			"TokyoDev").ConfigureAwait(false);
 
 		// Assert
-		Assert.That(result, Is.Not.Null);
-		Assert.That(result.Source, Is.EqualTo("TokyoDev"));
+		Assert.That(result?.Source, Is.EqualTo("TokyoDev"));
 	}
 
 	/// <summary>
@@ -140,7 +142,8 @@ internal sealed class CredentialRepositoryTests
 	public async Task GetBySourceAsync_NonExistingSource_ReturnsNull()
 	{
 		// Act
-		ScraperCredential result = await repository.GetBySourceAsync("NonExistent").ConfigureAwait(false);
+		ScraperCredential? result = await repository.GetBySourceAsync(
+			"NonExistent").ConfigureAwait(false);
 
 		// Assert
 		Assert.That(result, Is.Null);

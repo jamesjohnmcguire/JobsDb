@@ -325,9 +325,9 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		context.ChangeTracker.Clear();
 
 		Job savedJob = await repository.GetByIdAsync(jobIdentifier)
-			.ConfigureAwait(false);
+			.ConfigureAwait(false)
+			?? throw new AssertionException("Expected the saved job.");
 
-		Assert.That(savedJob, Is.Not.Null);
 		Assert.That(savedJob.Id, Is.GreaterThan(0));
 		Assert.That(savedJob.Status, Is.EqualTo(applicationStatus));
 		Assert.That(savedJob.IsArchived, Is.EqualTo(isArchived));
@@ -345,7 +345,8 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		await repository.UpdateAsync(savedJob).ConfigureAwait(false);
 		context.ChangeTracker.Clear();
 		Job updatedJob = await repository.GetByIdAsync(jobIdentifier)
-			.ConfigureAwait(false);
+			.ConfigureAwait(false)
+			?? throw new AssertionException("Expected the updated job.");
 
 		Assert.That(
 			updatedJob.Status, Is.EqualTo(ApplicationStatus.Interviewing));
@@ -420,7 +421,7 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		await storageContext.SaveChangesAsync().ConfigureAwait(false);
 		storageJob.Id = storedJob.Id;
 		context.ChangeTracker.Clear();
-		Job savedJob = await repository.GetByIdAsync(storedJob.Id)
+		Job? savedJob = await repository.GetByIdAsync(storedJob.Id)
 			.ConfigureAwait(false);
 
 		Assert.That(savedJob, Is.EqualTo(storageJob).UsingPropertiesComparer());

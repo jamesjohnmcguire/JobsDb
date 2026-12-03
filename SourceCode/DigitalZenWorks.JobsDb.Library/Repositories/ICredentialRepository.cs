@@ -20,7 +20,7 @@ public interface ICredentialRepository
 	/// </summary>
 	/// <param name="source">The source identifier.</param>
 	/// <returns>The matching credential, or null if none exists.</returns>
-	Task<ScraperCredential> GetBySourceAsync(string source);
+	Task<ScraperCredential?> GetBySourceAsync(string source);
 
 	/// <summary>
 	/// Inserts or updates a credential using its source as the key.

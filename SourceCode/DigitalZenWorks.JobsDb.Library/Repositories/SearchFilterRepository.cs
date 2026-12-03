@@ -50,7 +50,7 @@ public class SearchFilterRepository : ISearchFilterRepository
 	}
 
 	/// <inheritdoc/>
-	public async Task<SearchFilter> GetByIdAsync(int id)
+	public async Task<SearchFilter?> GetByIdAsync(int id)
 	{
 		return await context.SearchFilters.FindAsync(id).ConfigureAwait(false);
 	}
@@ -77,7 +77,7 @@ public class SearchFilterRepository : ISearchFilterRepository
 	/// <inheritdoc/>
 	public async Task<bool> DeleteAsync(int id)
 	{
-		SearchFilter filter = await GetByIdAsync(id).ConfigureAwait(false);
+		SearchFilter? filter = await GetByIdAsync(id).ConfigureAwait(false);
 		if (filter == null)
 		{
 			return false;

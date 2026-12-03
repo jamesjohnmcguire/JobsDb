@@ -63,13 +63,14 @@ public class JobRepository : IJobRepository
 	}
 
 	/// <inheritdoc/>
-	public async Task<Job> GetByIdAsync(int id)
+	public async Task<Job?> GetByIdAsync(int id)
 	{
 		return await context.Jobs.FindAsync(id).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
-	public async Task<Job> GetBySourceIdAsync(string source, string sourceJobId)
+	public async Task<Job?> GetBySourceIdAsync(
+		string source, string sourceJobId)
 	{
 		return await context.Jobs
 			.FirstOrDefaultAsync(j => j.Source == source && j.SourceJobId == sourceJobId).ConfigureAwait(false);
@@ -108,7 +109,7 @@ public class JobRepository : IJobRepository
 	/// <inheritdoc/>
 	public async Task<bool> DeleteAsync(int id)
 	{
-		Job job = await GetByIdAsync(id).ConfigureAwait(false);
+		Job? job = await GetByIdAsync(id).ConfigureAwait(false);
 		if (job == null)
 		{
 			return false;

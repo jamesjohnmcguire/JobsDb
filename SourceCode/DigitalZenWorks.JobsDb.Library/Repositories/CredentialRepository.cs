@@ -34,7 +34,7 @@ public class CredentialRepository : ICredentialRepository
 	}
 
 	/// <inheritdoc/>
-	public async Task<ScraperCredential> GetBySourceAsync(string source)
+	public async Task<ScraperCredential?> GetBySourceAsync(string source)
 	{
 		return await context.Credentials
 			.FirstOrDefaultAsync(c => c.Source == source && c.IsActive).ConfigureAwait(false);

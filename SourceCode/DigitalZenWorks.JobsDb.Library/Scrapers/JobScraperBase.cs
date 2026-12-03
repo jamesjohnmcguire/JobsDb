@@ -104,10 +104,11 @@ public abstract class JobScraperBase
 	/// <returns>
 	/// The stored credential, or null when no credential exists.
 	/// </returns>
-	protected async Task<ScraperCredential> GetCredentialsAsync()
+	protected async Task<ScraperCredential?> GetCredentialsAsync()
 	{
-		ScraperCredential credential =
-			await CredentialRepositoryValue.GetBySourceAsync(SourceNameValue).ConfigureAwait(false);
+		ScraperCredential? credential =
+			await CredentialRepositoryValue.GetBySourceAsync(SourceNameValue)
+			.ConfigureAwait(false);
 
 		return credential;
 	}
@@ -121,7 +122,8 @@ public abstract class JobScraperBase
 	{
 		ArgumentNullException.ThrowIfNull(job);
 
-		Job existing = await JobRepositoryValue.GetBySourceIdAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
+		Job? existing = await JobRepositoryValue.GetBySourceIdAsync(
+			job.Source, job.SourceJobId).ConfigureAwait(false);
 
 		if (existing != null)
 		{
