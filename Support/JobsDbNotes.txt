@@ -16,3 +16,10 @@ Migrations
 	cd JobsDbLibrary
 	dotnet ef migrations add InitialCreate
 	dotnet ef database update
+JobsDb Email WorkFlow
+	Run Det.exe export-eml
+	Move Export Folder?
+	JobsDb Import
+	Process Logs - Elaborate
+	Move Processed Emails
+Export to Csv
