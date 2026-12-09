@@ -34,6 +34,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Acquisition and credentials
 
+- [ ] **Refactor** — If browser sessions are still needed, extract reusable cookie persistence and expiration checks to WebTools. Keep Selenium-specific capture and restore in a browser adapter. Keep the storage location and expiration policy configurable, and check compatibility with existing JobsDb cookie files.
 - [ ] **Feature** - Record acquisition transport, such as email import or web scrape, separately from the posting provider. Preserve provider job identity when a lead arrives through multiple transports.
 - [ ] **Design** - Move scrapers to opt-in plugins. Define the provider contract, discovery, version compatibility, and failure handling. Keep validation and persistence in JobsDb, and provide a small example for third-party providers.
 - [ ] **Bug** — Remove random source IDs from TokyoDev acquisition. Use a stable posting ID or canonical URL and report listings whose identity cannot be established.
@@ -46,7 +47,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 ## Diagnostics and tests
 
 - [ ] **Refactor** — Address remaining build warnings in small batches, starting with nullability and resource lifetime. Review submodule warnings separately.
-- [ ] **Test** — Isolate cookie tests from the application profile and verify the database tests use fresh mutable fixtures.
+- [ ] **Test** — Verify database tests use fresh mutable fixtures.
 
 Review OnModelCreating
 Remove: Support/JobsDbNotes.txt (Support/JobsDbNotes.txt:11) contains a literal API key in an HTTP header example.
