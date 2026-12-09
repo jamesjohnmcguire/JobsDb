@@ -33,12 +33,17 @@ public class CookieManager
 	/// Initializes a new instance of the <see cref="CookieManager"/> class.
 	/// </summary>
 	public CookieManager()
+		: this(GetDefaultCookiesFolder())
 	{
-		cookiesFolder = Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-			"JobsDb",
-			"Cookies");
+	}
 
+	/// <summary>
+	/// Initializes a new instance of the <see cref="CookieManager"/> class.
+	/// </summary>
+	/// <param name="cookiesFolder">The directory for saved cookies.</param>
+	internal CookieManager(string cookiesFolder)
+	{
+		this.cookiesFolder = cookiesFolder;
 		Directory.CreateDirectory(cookiesFolder);
 	}
 
@@ -249,9 +254,18 @@ public class CookieManager
 		return fileAge.TotalDays <= 7;
 	}
 
+	private static string GetDefaultCookiesFolder()
+	{
+		string applicationData = Environment.GetFolderPath(
+			Environment.SpecialFolder.LocalApplicationData);
+		return Path.Combine(applicationData, "JobsDb", "Cookies");
+	}
+
 	private string GetCookiePath(string source)
 	{
-		return Path.Combine(cookiesFolder, $"{source.ToLower()}_cookies.json");
+		string sourceName = source.ToLowerInvariant();
+		string fileName = $"{sourceName}_cookies.json";
+		return Path.Combine(cookiesFolder, fileName);
 	}
 
 	/// <summary>

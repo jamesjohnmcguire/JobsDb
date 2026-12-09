@@ -6,7 +6,6 @@
 
 namespace JobsDbTests;
 
-using System;
 using System.IO;
 using DigitalZenWorks.JobsDb.Library.Services;
 using NUnit.Framework;
@@ -26,11 +25,10 @@ internal sealed class CookieManagerTests
 	[SetUp]
 	public void SetUp()
 	{
-		cookieManager = new CookieManager();
-		testCookiesPath = Path.Combine(
-			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-			"JobsDb",
-			"Cookies");
+		DirectoryInfo testDirectory =
+			Directory.CreateTempSubdirectory("jobsdb-cookies-");
+		testCookiesPath = testDirectory.FullName;
+		cookieManager = new CookieManager(testCookiesPath);
 	}
 
 	/// <summary>
@@ -39,21 +37,7 @@ internal sealed class CookieManagerTests
 	[TearDown]
 	public void TearDown()
 	{
-		// Clean up test cookies
-		if (Directory.Exists(testCookiesPath))
-		{
-			var testFiles = Directory.GetFiles(testCookiesPath, "test_*.json");
-			foreach (var file in testFiles)
-			{
-				try
-				{
-					File.Delete(file);
-				}
-				catch
-				{
-				}
-			}
-		}
+		Directory.Delete(testCookiesPath, recursive: true);
 	}
 
 	/// <summary>
@@ -83,16 +67,17 @@ internal sealed class CookieManagerTests
 	/// Checks that clearing a known source removes its cookie file.
 	/// </summary>
 	[Test]
+	[SetCulture("tr-TR")]
 	public void ClearCookies_ExistingCookies_RemovesFile()
 	{
 		// Arrange
-		var testSource = "test_source_" + Guid.NewGuid();
-		var cookiePath = Path.Combine(testCookiesPath, $"{testSource.ToLower()}_cookies.json");
-		Directory.CreateDirectory(testCookiesPath);
+		const string source = "LINKEDIN";
+		string cookiePath = Path.Combine(
+			testCookiesPath, "linkedin_cookies.json");
 		File.WriteAllText(cookiePath, "[]");
 
 		// Act
-		cookieManager.ClearCookies(testSource);
+		cookieManager.ClearCookies(source);
 
 		// Assert
 		Assert.That(File.Exists(cookiePath), Is.False);
