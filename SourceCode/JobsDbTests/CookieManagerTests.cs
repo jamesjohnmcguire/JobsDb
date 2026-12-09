@@ -8,7 +8,9 @@ namespace JobsDbTests;
 
 using System.IO;
 using DigitalZenWorks.JobsDb.Library.Services;
+using Moq;
 using NUnit.Framework;
+using OpenQA.Selenium;
 
 /// <summary>
 /// Covers file-based cookie checks and deletion.
@@ -81,5 +83,22 @@ internal sealed class CookieManagerTests
 
 		// Assert
 		Assert.That(File.Exists(cookiePath), Is.False);
+	}
+
+	/// <summary>
+	/// Checks that a cookie file without a domain cannot trigger navigation.
+	/// </summary>
+	[Test]
+	public void LoadCookies_MissingDomain_DoesNotNavigate()
+	{
+		string cookiePath = Path.Combine(testCookiesPath, "test_cookies.json");
+		const string cookieJson = """[{"Name":"session","Value":"test"}]""";
+		File.WriteAllText(cookiePath, cookieJson);
+		Mock<IWebDriver> driver = new Mock<IWebDriver>();
+
+		bool loaded = cookieManager.LoadCookies(driver.Object, "Test");
+
+		Assert.That(loaded, Is.False);
+		driver.Verify(browser => browser.Navigate(), Times.Never);
 	}
 }

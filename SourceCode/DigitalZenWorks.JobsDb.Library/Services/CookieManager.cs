@@ -147,7 +147,15 @@ public class CookieManager
 
 			// Navigate to the domain first (required for cookie setting)
 			CookieData firstCookie = cookieList.First();
-			string domain = firstCookie.Domain.TrimStart('.');
+			string? savedDomain = firstCookie.Domain;
+
+			if (string.IsNullOrWhiteSpace(savedDomain))
+			{
+				Log.Warning("No saved cookie domain for {Source}", source);
+				return false;
+			}
+
+			string domain = savedDomain.TrimStart('.');
 			string baseUrl = $"https://{domain}";
 			Uri cookieAddress = new Uri(baseUrl, UriKind.Absolute);
 			INavigation navigation = driver.Navigate();
@@ -277,9 +285,9 @@ public class CookieManager
 
 		public string Value { get; set; }
 
-		public string Domain { get; set; }
+		public string? Domain { get; set; }
 
-		public string Path { get; set; }
+		public string? Path { get; set; }
 
 		public DateTime? Expiry { get; set; }
 
@@ -287,6 +295,6 @@ public class CookieManager
 
 		public bool IsHttpOnly { get; set; }
 
-		public string SameSite { get; set; }
+		public string? SameSite { get; set; }
 	}
 }
