@@ -46,6 +46,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Diagnostics and tests
 
+- [ ] **Refactor** — Put each class in its own source file, including nested helper classes such as `CookieData`. Preserve their intended visibility.
 - [ ] **Refactor** — Address remaining build warnings in small batches, starting with nullability and resource lifetime. Review submodule warnings separately.
 - [ ] **Test** — Verify database tests use fresh mutable fixtures.
 
