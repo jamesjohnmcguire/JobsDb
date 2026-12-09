@@ -65,7 +65,7 @@ internal sealed class ConfigurationManagerTests
 	{
 		AppConfiguration configuration = new AppConfiguration();
 		configuration.MasterPassword = "CustomPassword";
-		configuration.Credentials = CreateCredentials();
+		AddTestCredential(configuration);
 		string json = JsonSerializer.Serialize(configuration);
 		File.WriteAllText(testConfigurationPath, json);
 
@@ -103,7 +103,7 @@ internal sealed class ConfigurationManagerTests
 	public void GetDecryptedPassword_ExistingSource_ReturnsPassword()
 	{
 		ConfigurationManager manager = CreateManager();
-		manager.Config.Credentials = CreateCredentials();
+		AddTestCredential(manager.Config);
 
 		string? password = manager.GetDecryptedPassword("TestSource");
 
@@ -130,7 +130,7 @@ internal sealed class ConfigurationManagerTests
 	public void GetCredentialConfig_ExistingSource_ReturnsConfig()
 	{
 		ConfigurationManager manager = CreateManager();
-		manager.Config.Credentials = CreateCredentials();
+		AddTestCredential(manager.Config);
 
 		CredentialConfig? credential =
 			manager.GetCredentialConfig("TestSource");
@@ -189,17 +189,16 @@ internal sealed class ConfigurationManagerTests
 		Assert.That(manager.GetDecryptedPassword("LinkedIn"), Is.Null);
 	}
 
-	private static Collection<CredentialConfig> CreateCredentials()
+	private static void AddTestCredential(AppConfiguration configuration)
 	{
 		CredentialConfig credential = new CredentialConfig();
 		credential.Source = "TestSource";
 		credential.Username = "test@example.com";
 		credential.Password = "MyPassword123";
 		credential.IsActive = true;
-		Collection<CredentialConfig> credentials =
-			new Collection<CredentialConfig>();
+		Collection<CredentialConfig> credentials = configuration.Credentials
+			?? throw new AssertionException("Expected default credentials.");
 		credentials.Add(credential);
-		return credentials;
 	}
 
 	private ConfigurationManager CreateManager()

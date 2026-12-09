@@ -7,6 +7,7 @@
 namespace DigitalZenWorks.JobsDb.Library;
 
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 
 /// <summary>
 /// Holds the JSON settings for JobsDb.
@@ -29,9 +30,10 @@ public class AppConfiguration
 	public string? MasterPassword { get; set; }
 
 	/// <summary>
-	/// Gets or sets the per-source credential settings.
+	/// Gets the per-source credential settings loaded from configuration.
 	/// </summary>
-	public Collection<CredentialConfig>? Credentials { get; set; }
+	[JsonInclude]
+	public Collection<CredentialConfig>? Credentials { get; private set; }
 
 	/// <summary>
 	/// Gets or sets the default search criteria.

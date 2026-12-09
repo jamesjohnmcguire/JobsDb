@@ -33,7 +33,6 @@ internal sealed class AppConfigurationTests
 		AppConfiguration config = new AppConfiguration
 		{
 			MasterPassword = "TestPassword",
-			Credentials = new Collection<CredentialConfig>(),
 			SearchDefaults = new SearchDefaultsConfig(),
 			ScraperSettings = new ScraperSettingsConfig()
 		};
@@ -55,16 +54,6 @@ internal sealed class AppConfigurationTests
 		AppConfiguration config = new AppConfiguration
 		{
 			MasterPassword = "TestPass",
-			Credentials = new Collection<CredentialConfig>
-			{
-				new CredentialConfig
-				{
-					Source = "LinkedIn",
-					Username = "test@example.com",
-					Password = "pass",
-					IsActive = true
-				}
-			},
 			SearchDefaults = new SearchDefaultsConfig
 			{
 				Keywords = "software developer",
@@ -77,6 +66,17 @@ internal sealed class AppConfigurationTests
 				PageLoadTimeoutSeconds = 30
 			}
 		};
+
+		Collection<CredentialConfig> credentials = config.Credentials
+			?? throw new AssertionException("Expected default credentials.");
+		CredentialConfig credential = new CredentialConfig
+		{
+			Source = "LinkedIn",
+			Username = "test@example.com",
+			Password = "pass",
+			IsActive = true
+		};
+		credentials.Add(credential);
 
 		// Act
 		var json = JsonSerializer.Serialize(config, SerializationOptions);
