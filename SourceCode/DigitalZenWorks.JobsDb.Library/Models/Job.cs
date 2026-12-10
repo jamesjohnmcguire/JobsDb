@@ -8,6 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library.Models;
 
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Represents a job listing and the user's application history for it.
@@ -54,9 +55,13 @@ public class Job
 	public string Source { get; set; } // "LinkedIn", "TokyoDev", etc.
 
 	/// <summary>
-	/// Gets or sets the address of the original posting.
+	/// Gets or sets the stored address text of the original posting.
 	/// </summary>
 	[Required]
+	[SuppressMessage(
+		"Design",
+		"CA1056",
+		Justification = "Preserve stored address text. Parse it when used.")]
 	public string SourceUrl { get; set; }
 
 	/// <summary>
