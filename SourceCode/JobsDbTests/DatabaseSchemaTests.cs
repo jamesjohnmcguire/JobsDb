@@ -324,9 +324,12 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		DateTime dateScraped = addedJob.DateScraped;
 		context.ChangeTracker.Clear();
 
-		Job savedJob = await repository.GetByIdAsync(jobIdentifier)
-			.ConfigureAwait(false)
-			?? throw new AssertionException("Expected the saved job.");
+		Job? savedJob = await repository.GetByIdAsync(jobIdentifier)
+			.ConfigureAwait(false);
+		if (savedJob == null)
+		{
+			throw new AssertionException("Expected the saved job.");
+		}
 
 		Assert.That(savedJob.Id, Is.GreaterThan(0));
 		Assert.That(savedJob.Status, Is.EqualTo(applicationStatus));
@@ -344,9 +347,12 @@ internal sealed class DatabaseSchemaTests : BaseTestsSupport
 		savedJob.Status = ApplicationStatus.Interviewing;
 		await repository.UpdateAsync(savedJob).ConfigureAwait(false);
 		context.ChangeTracker.Clear();
-		Job updatedJob = await repository.GetByIdAsync(jobIdentifier)
-			.ConfigureAwait(false)
-			?? throw new AssertionException("Expected the updated job.");
+		Job? updatedJob = await repository.GetByIdAsync(jobIdentifier)
+			.ConfigureAwait(false);
+		if (updatedJob == null)
+		{
+			throw new AssertionException("Expected the updated job.");
+		}
 
 		Assert.That(
 			updatedJob.Status, Is.EqualTo(ApplicationStatus.Interviewing));

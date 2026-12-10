@@ -196,8 +196,13 @@ internal sealed class ConfigurationManagerTests
 		credential.Username = "test@example.com";
 		credential.Password = "MyPassword123";
 		credential.IsActive = true;
-		Collection<CredentialConfig> credentials = configuration.Credentials
-			?? throw new AssertionException("Expected default credentials.");
+		Collection<CredentialConfig>? credentials =
+			configuration.Credentials;
+		if (credentials == null)
+		{
+			throw new AssertionException("Expected default credentials.");
+		}
+
 		credentials.Add(credential);
 	}
 

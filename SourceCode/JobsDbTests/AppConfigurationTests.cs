@@ -67,8 +67,13 @@ internal sealed class AppConfigurationTests
 			}
 		};
 
-		Collection<CredentialConfig> credentials = config.Credentials
-			?? throw new AssertionException("Expected default credentials.");
+		Collection<CredentialConfig>? credentials =
+			config.Credentials;
+		if (credentials == null)
+		{
+			throw new AssertionException("Expected default credentials.");
+		}
+
 		CredentialConfig credential = new CredentialConfig
 		{
 			Source = "LinkedIn",
