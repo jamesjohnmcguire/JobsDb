@@ -82,6 +82,7 @@ public static class CredentialEncryption
 		const int vectorSize = 16;
 		const int iterations = 10000;
 		Span<byte> derivedBytes = stackalloc byte[keySize + vectorSize];
+
 		try
 		{
 			// Match the byte order used by the original two GetBytes calls.
@@ -91,9 +92,11 @@ public static class CredentialEncryption
 				derivedBytes,
 				iterations,
 				HashAlgorithmName.SHA256);
+
 			Span<byte> key = derivedBytes.Slice(0, keySize);
 			aes.SetKey(key);
 			Span<byte> initializationVector = derivedBytes.Slice(keySize);
+
 			aes.IV = initializationVector.ToArray();
 		}
 		finally
