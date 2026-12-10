@@ -8,9 +8,11 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
@@ -19,6 +21,7 @@ using DigitalZenWorks.JobsDb.Library.Repositories;
 using DigitalZenWorks.JobsDb.Library.Services;
 using DigitalZenWorks.JobsDb.Library.Utilities;
 using HtmlAgilityPack;
+using Microsoft.EntityFrameworkCore;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 using Serilog;
@@ -155,20 +158,7 @@ public class LinkedInScraper : JobScraperBase
 							"Processing LinkedIn job {JobIdentifier}",
 							job.SourceJobId);
 
-						// Try to get full details by clicking on the job
-						try
-						{
-							await FetchJobDetailsAsync(job).
-								ConfigureAwait(false);
-						}
-						catch (Exception exception)
-						{
-							Type exceptionClass = exception.GetType();
-							string exceptionType = exceptionClass.Name;
-							Log.Warning(
-								"LinkedIn details unavailable ({ErrorType})",
-								exceptionType);
-						}
+						await FetchJobDetailsAsync(job).ConfigureAwait(false);
 
 						Job? existing = await JobRepository
 							.GetBySourceIdAsync(
@@ -189,12 +179,14 @@ public class LinkedInScraper : JobScraperBase
 						result.Jobs.Add(job);
 					}
 				}
-				catch (Exception exception)
+				catch (Exception exception) when
+					(exception is DbException or
+						DbUpdateException)
 				{
 					Type exceptionClass = exception.GetType();
 					string exceptionType = exceptionClass.Name;
 					Log.Warning(
-						"Could not parse a LinkedIn job card ({ErrorType})",
+						"Could not save a LinkedIn job ({ErrorType})",
 						exceptionType);
 				}
 			}
@@ -206,7 +198,11 @@ public class LinkedInScraper : JobScraperBase
 				result.JobsAdded,
 				result.JobsUpdated);
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is DbException or
+				IOException or
+				UnauthorizedAccessException or
+				WebDriverException)
 		{
 			result.Success = false;
 			result.ErrorMessage = exception.Message;
@@ -227,10 +223,10 @@ public class LinkedInScraper : JobScraperBase
 	/// <inheritdoc/>
 	protected override async Task<bool> LoginAsync(ScraperCredential credential)
 	{
+		ArgumentNullException.ThrowIfNull(credential);
+
 		try
 		{
-			ArgumentNullException.ThrowIfNull(credential);
-
 			Uri loginAddress = new Uri(LinkedInLoginUrl, UriKind.Absolute);
 			INavigation navigation = driver.Navigate();
 			await navigation.GoToUrlAsync(loginAddress)
@@ -299,7 +295,12 @@ public class LinkedInScraper : JobScraperBase
 
 			return isLoggedIn;
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is CryptographicException or
+				DbException or
+				DbUpdateException or
+				FormatException or
+				WebDriverException)
 		{
 			Type exceptionClass = exception.GetType();
 			string exceptionType = exceptionClass.Name;
@@ -384,18 +385,11 @@ public class LinkedInScraper : JobScraperBase
 
 		foreach (Func<List<HtmlNode>?> strategy in strategies)
 		{
-			try
+			List<HtmlNode>? nodes = strategy();
+			if (nodes != null && nodes.Count > 0)
 			{
-				List<HtmlNode>? nodes = strategy();
-
-				if (nodes != null && nodes.Count > 0)
-				{
-					Log.Debug("Found job cards using a fallback selector");
-					return nodes;
-				}
-			}
-			catch
-			{
+				Log.Debug("Found job cards using a fallback selector");
+				return nodes;
 			}
 		}
 
@@ -519,7 +513,9 @@ public class LinkedInScraper : JobScraperBase
 				ParseSalary(salaryNode.InnerText, job);
 			}
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is UriFormatException or
+				WebDriverException)
 		{
 			Type exceptionClass = exception.GetType();
 			string exceptionType = exceptionClass.Name;

@@ -59,11 +59,11 @@ public class CookieManager
 	/// </param>
 	public void SaveCookies(IWebDriver driver, string source)
 	{
+		ArgumentNullException.ThrowIfNull(driver);
+		ArgumentNullException.ThrowIfNull(source);
+
 		try
 		{
-			ArgumentNullException.ThrowIfNull(driver);
-			ArgumentNullException.ThrowIfNull(source);
-
 			ReadOnlyCollection<Cookie> cookies = driver.Manage().Cookies.AllCookies;
 			List<CookieData> cookieList = cookies.Select(c => new CookieData
 			{
@@ -86,7 +86,10 @@ public class CookieManager
 				cookieList.Count,
 				source);
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is IOException or
+				UnauthorizedAccessException or
+				WebDriverException)
 		{
 			Type exceptionClass = exception.GetType();
 			string exceptionType = exceptionClass.Name;
@@ -111,11 +114,11 @@ public class CookieManager
 	/// </returns>
 	public bool LoadCookies(IWebDriver driver, string source)
 	{
+		ArgumentNullException.ThrowIfNull(driver);
+		ArgumentNullException.ThrowIfNull(source);
+
 		try
 		{
-			ArgumentNullException.ThrowIfNull(driver);
-			ArgumentNullException.ThrowIfNull(source);
-
 			var cookiePath = GetCookiePath(source);
 
 			if (!File.Exists(cookiePath))
@@ -137,8 +140,8 @@ public class CookieManager
 			}
 
 			string json = File.ReadAllText(cookiePath);
-			List<CookieData>? cookieList =
-				JsonSerializer.Deserialize<List<CookieData>>(json);
+			List<CookieData?>? cookieList =
+				JsonSerializer.Deserialize<List<CookieData?>>(json);
 
 			if (cookieList == null || cookieList.Count == 0)
 			{
@@ -147,8 +150,8 @@ public class CookieManager
 			}
 
 			// Navigate to the domain first (required for cookie setting)
-			CookieData firstCookie = cookieList.First();
-			string? savedDomain = firstCookie.Domain;
+			CookieData? firstCookie = cookieList[0];
+			string? savedDomain = firstCookie?.Domain;
 
 			if (string.IsNullOrWhiteSpace(savedDomain))
 			{
@@ -163,8 +166,13 @@ public class CookieManager
 			navigation.GoToUrl(cookieAddress);
 
 			int loadedCount = 0;
-			foreach (CookieData cookieData in cookieList)
+			foreach (CookieData? cookieData in cookieList)
 			{
+				if (cookieData == null)
+				{
+					continue;
+				}
+
 				try
 				{
 					// Skip expired cookies
@@ -186,9 +194,11 @@ public class CookieManager
 					driver.Manage().Cookies.AddCookie(cookie);
 					loadedCount++;
 				}
-				catch
+				catch (Exception exception) when
+					(exception is ArgumentException or 
+						WebDriverException)
 				{
-					// Some cookies might fail to load, continue with others
+					// Continue when the browser rejects an individual cookie.
 				}
 			}
 
@@ -198,7 +208,12 @@ public class CookieManager
 				source);
 			return loadedCount > 0;
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is IOException or
+				JsonException or
+				UnauthorizedAccessException or
+				UriFormatException or
+				WebDriverException)
 		{
 			Type exceptionClass = exception.GetType();
 			string exceptionType = exceptionClass.Name;
@@ -218,10 +233,10 @@ public class CookieManager
 	/// </param>
 	public void ClearCookies(string source)
 	{
+		ArgumentNullException.ThrowIfNull(source);
+
 		try
 		{
-			ArgumentNullException.ThrowIfNull(source);
-
 			var cookiePath = GetCookiePath(source);
 			if (File.Exists(cookiePath))
 			{
@@ -229,7 +244,9 @@ public class CookieManager
 				Log.Debug("Cleared cookies for {Source}", source);
 			}
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is IOException or
+				UnauthorizedAccessException)
 		{
 			Type exceptionClass = exception.GetType();
 			string exceptionType = exceptionClass.Name;

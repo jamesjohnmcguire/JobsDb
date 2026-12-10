@@ -86,13 +86,15 @@ internal sealed class CookieManagerTests
 	}
 
 	/// <summary>
-	/// Checks that a cookie file without a domain cannot trigger navigation.
+	/// Checks that invalid cookie data does not trigger navigation.
 	/// </summary>
-	[Test]
-	public void LoadCookies_MissingDomain_DoesNotNavigate()
+	/// <param name="cookieJson">Invalid cookie data.</param>
+	[TestCase("""[{"Name":"session","Value":"test"}]""")]
+	[TestCase("{")]
+	[TestCase("[null]")]
+	public void LoadCookies_InvalidFile_DoesNotNavigate(string cookieJson)
 	{
 		string cookiePath = Path.Combine(testCookiesPath, "test_cookies.json");
-		const string cookieJson = """[{"Name":"session","Value":"test"}]""";
 		File.WriteAllText(cookiePath, cookieJson);
 		Mock<IWebDriver> driver = new Mock<IWebDriver>();
 
