@@ -168,7 +168,7 @@ public class CookieManager
 			int loadedCount = 0;
 			foreach (CookieData? cookieData in cookieList)
 			{
-				if (cookieData == null)
+				if (cookieData?.Name == null || cookieData.Value == null)
 				{
 					continue;
 				}
@@ -195,7 +195,7 @@ public class CookieManager
 					loadedCount++;
 				}
 				catch (Exception exception) when
-					(exception is ArgumentException or 
+					(exception is ArgumentException or
 						WebDriverException)
 				{
 					// Continue when the browser rejects an individual cookie.
@@ -303,9 +303,9 @@ public class CookieManager
 	/// </summary>
 	private class CookieData
 	{
-		public string Name { get; set; }
+		public string? Name { get; set; }
 
-		public string Value { get; set; }
+		public string? Value { get; set; }
 
 		public string? Domain { get; set; }
 

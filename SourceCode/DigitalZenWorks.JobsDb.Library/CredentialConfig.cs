@@ -14,17 +14,17 @@ public class CredentialConfig
 	/// <summary>
 	/// Gets or sets the job source identifier.
 	/// </summary>
-	public string Source { get; set; }
+	public string? Source { get; set; }
 
 	/// <summary>
 	/// Gets or sets the account username.
 	/// </summary>
-	public string Username { get; set; }
+	public string? Username { get; set; }
 
 	/// <summary>
 	/// Gets or sets the plaintext password stored in local configuration.
 	/// </summary>
-	public string Password { get; set; }
+	public string? Password { get; set; }
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the credential is enabled.
@@ -34,5 +34,5 @@ public class CredentialConfig
 	/// <summary>
 	/// Gets or sets notes about the credential.
 	/// </summary>
-	public string Notes { get; set; }
+	public string? Notes { get; set; }
 }
