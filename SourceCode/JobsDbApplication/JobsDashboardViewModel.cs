@@ -9,7 +9,8 @@ namespace DigitalZenWorks.JobsDb.Application;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
+using System.Data.Common;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -217,10 +218,6 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// <returns>
 	/// A task that completes when the load succeeds or the failure is reported.
 	/// </returns>
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "The view reports load failures and allows retry.")]
 	public async Task LoadJobsAsync()
 	{
 		if (!CanLoad)
@@ -236,7 +233,9 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			await RefreshJobsAsync().ConfigureAwait(true);
 			UpdateLoadedStatus();
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is DbException or
+				InvalidOperationException)
 		{
 			StatusMessage = "Unable to load jobs: " + exception.Message;
 		}
@@ -251,10 +250,6 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// </summary>
 	/// <param name="directoryPath">The selected export folder.</param>
 	/// <returns>A task that completes after the outcome is displayed.</returns>
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "The view reports import and reload failures.")]
 	public async Task ImportEmailsAsync(string directoryPath)
 	{
 		if (!CanLoad)
@@ -276,7 +271,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			await RefreshJobsAsync().ConfigureAwait(true);
 			StatusMessage = summary;
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is ArgumentException or
+				DbException or
+				InvalidOperationException or
+				IOException or
+				UnauthorizedAccessException)
 		{
 			if (summary.Length == 0)
 			{
@@ -334,10 +334,6 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// <param name="priority">The requested priority.</param>
 	/// <param name="nextJobId">The adjacent grid row, if available.</param>
 	/// <returns>A task that completes when the update is reported.</returns>
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "The view reports write failures and allows retry.")]
 	public async Task SetPriorityAsync(
 		Job job, JobPriority priority, int? nextJobId)
 	{
@@ -361,7 +357,9 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 			ApplySavedPriority(job, priority, nextJobId);
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is DbException or
+				InvalidOperationException)
 		{
 			StatusMessage = "Unable to save priority: " + exception.Message;
 		}
@@ -378,10 +376,6 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// <param name="job">The posting to update.</param>
 	/// <param name="nextJobId">The adjacent row, when available.</param>
 	/// <returns>A task that completes after the outcome is reported.</returns>
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "The view reports write failures and allows retry.")]
 	public async Task ToggleAppliedAsync(Job job, int? nextJobId)
 	{
 		if (jobApplications == null || !CanLoad || !jobs.Contains(job) ||
@@ -407,7 +401,9 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 				StatusMessage = "Application status changed. Reload jobs.";
 			}
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is DbException or
+				InvalidOperationException)
 		{
 			StatusMessage = "Unable to save applied status: " +
 				exception.Message;

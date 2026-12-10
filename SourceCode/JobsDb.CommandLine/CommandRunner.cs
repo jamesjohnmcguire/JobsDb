@@ -7,7 +7,7 @@
 namespace JobsDb.CommandLine;
 
 using System;
-using System.Diagnostics.CodeAnalysis;
+using System.Data.Common;
 using System.IO;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
@@ -84,10 +84,6 @@ internal sealed class CommandRunner
 		writer.WriteLine("jobsdb help");
 	}
 
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "Reports command failures with exit code -1.")]
 	private async Task<int> ImportAsync(string directory)
 	{
 		try
@@ -104,11 +100,18 @@ internal sealed class CommandRunner
 
 			return 0;
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is ArgumentException or
+				DbException or
+				InvalidOperationException or
+				IOException or
+				UnauthorizedAccessException)
 		{
+			Type exceptionClass = exception.GetType();
+			string exceptionType = exceptionClass.Name;
 			logger.Error(
 				"Email import stopped with {ErrorType}.",
-				exception.GetType().Name);
+				exceptionType);
 			await error.WriteLineAsync(exception.Message).ConfigureAwait(false);
 			return -1;
 		}
