@@ -56,4 +56,6 @@ catch (Exception exception) when
 
 ## Applying These Preferences
 
+Prefer fixing analyzer findings in code. Reserve suppressions for deliberate exceptions with a documented reason.
+
 Apply these rules to new and edited code. Keep broad naming or formatting cleanup separate from behavior changes so each change remains easy to review. Treat generated files separately; avoid manual formatting that their generator will immediately undo.
