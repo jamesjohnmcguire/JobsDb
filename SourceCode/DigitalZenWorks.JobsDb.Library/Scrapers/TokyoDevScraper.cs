@@ -8,8 +8,8 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -18,6 +18,7 @@ using DigitalZenWorks.JobsDb.Library.Models;
 using DigitalZenWorks.JobsDb.Library.Repositories;
 using DigitalZenWorks.JobsDb.Library.Utilities;
 using HtmlAgilityPack;
+using Microsoft.EntityFrameworkCore;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 
@@ -48,10 +49,6 @@ internal sealed class TokyoDevScraper : JobScraperBase
 	}
 
 	/// <inheritdoc/>
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "Transport failures are returned to the caller.")]
 	public override async Task<ScraperResult> ScrapeJobsAsync(
 		SearchFilter? filter = null)
 	{
@@ -73,7 +70,11 @@ internal sealed class TokyoDevScraper : JobScraperBase
 					.ConfigureAwait(false);
 			}
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is HttpRequestException or
+				IOException or
+				TaskCanceledException or
+				WebDriverException)
 		{
 			result = new ScraperResult();
 			result.ErrorMessage = exception.Message;
@@ -224,10 +225,6 @@ internal sealed class TokyoDevScraper : JobScraperBase
 		return text.Length == 0 ? null : text;
 	}
 
-	[SuppressMessage(
-		"Design",
-		"CA1031",
-		Justification = "One posting failure must not stop the remaining run.")]
 	private async Task ImportPostingAsync(
 		HtmlNode anchor,
 		Uri posting,
@@ -242,7 +239,12 @@ internal sealed class TokyoDevScraper : JobScraperBase
 			HtmlDocument document = ReadHtml(html);
 			ApplyDetails(job, document, posting.AbsolutePath);
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is HttpRequestException or
+				InvalidDataException or
+				IOException or
+				TaskCanceledException or
+				WebDriverException)
 		{
 			result.Errors.Add(
 				$"{job.SourceJobId}: Unable to read details. " +
@@ -253,7 +255,9 @@ internal sealed class TokyoDevScraper : JobScraperBase
 		{
 			await SavePostingAsync(job, result).ConfigureAwait(false);
 		}
-		catch (Exception exception)
+		catch (Exception exception) when
+			(exception is DbException or
+				DbUpdateException)
 		{
 			result.Errors.Add(
 				$"{job.SourceJobId}: Unable to save posting. " +
