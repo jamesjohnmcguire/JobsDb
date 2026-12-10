@@ -34,6 +34,9 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Acquisition and credentials
 
+- [ ] **Refactor** — Rename the LinkedIn diagnostic HTML dump to `linkedin.html`.
+- [ ] **Refactor** — Define the LinkedIn dump filename as a private constant and use it for file writes and log messages.
+- [ ] **Refactor** — Review the scrapers for duplicated code and consolidate shared behavior where it can be reused without coupling providers.
 - [ ] **Refactor** — If browser sessions are still needed, extract reusable cookie persistence and expiration checks to WebTools. Keep Selenium-specific capture and restore in a browser adapter. Keep the storage location and expiration policy configurable, and check compatibility with existing JobsDb cookie files.
 - [ ] **Feature** - Record acquisition transport, such as email import or web scrape, separately from the posting provider. Preserve provider job identity when a lead arrives through multiple transports.
 - [ ] **Design** - Move scrapers to opt-in plugins. Define the provider contract, discovery, version compatibility, and failure handling. Keep validation and persistence in JobsDb, and provide a small example for third-party providers.
