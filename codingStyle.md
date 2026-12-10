@@ -4,7 +4,7 @@ These preferences are intended to be shared across projects. Extend this documen
 
 ## Readability
 
-- Write one operation per line. Put separate assignments, calls, and control-flow actions on separate lines.
+- Write one operation per line. Put separate assignments, calls, and control-flow actions on separate lines. Keep argument guards separate from assignments.
 - Prefer straightforward statements and control flow. Avoid clever tricks, dense expressions, nested conditional expressions, and code compressed to save space.
 - Use braces for control-flow blocks. Make the execution order easy to follow.
 - Use intermediate variables when they clarify intent or separate meaningful steps. Do not introduce temporary variables that merely add noise.
