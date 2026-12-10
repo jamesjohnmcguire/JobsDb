@@ -34,6 +34,19 @@ These preferences are intended to be shared across projects. Extend this documen
 - Script commands embedded in documentation follow the same one-line convention.
 - Follow the repository's indentation and line-ending settings. Keep formatting consistent within the file.
 
+## Exception Filters
+
+- Use `catch … when` when handling several specific exception types. Put `when` at the end of the `catch` line and begin the parenthesized condition on the next line, indented once. List exception types alphabetically, one per line, with each `or` at the end of its line. Indent subsequent alternatives one additional level.
+
+```csharp
+catch (Exception exception) when
+	(exception is IOException or
+		UnauthorizedAccessException)
+{
+	Log.Warning(exception, "Could not load configuration");
+}
+```
+
 ## Comments and Documentation
 
 - Prefer clear names and simple code over comments explaining complicated expressions.
