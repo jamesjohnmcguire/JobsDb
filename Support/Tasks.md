@@ -40,8 +40,8 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Bug** — Remove random source IDs from TokyoDev acquisition. Use a stable posting ID or canonical URL and report listings whose identity cannot be established.
 - [ ] **Bug** — Preserve known details during partial scraper refreshes. Report per-item failures and partial success accurately before exposing refresh in the dashboard.
 - [ ] **Refactor** — Verify the merged TokyoDev scraper against representative listing and detail pages. Prefer plain HTTP if TokyoDev makes those pages available to the client.
-- [ ] **Refactor · Deferred** — Switch LinkedIn to unauthenticated public listings. Verify coverage and stable identifiers against representative guest-page fixtures.
-- [ ] **Security · Deferred** — Replace the hard-coded LinkedIn encryption password if credentials remain necessary. Remove the dependency if guest access makes it unnecessary. Account for existing encrypted records and review plaintext configuration, encryption, and cookie storage if retained.
+- [ ] **Refactor · Deferred** — Default acquisition to public or guest access. Switch LinkedIn to unauthenticated public listings and verify coverage and stable identifiers against representative guest-page fixtures.
+- [ ] **Security · Deferred** — Allow authenticated access only when a provider requires it and the user opts in. Read credentials from documented, provider-specific environment variables. Report missing variable names without logging their values. Retire the hard-coded password and stored credentials, and plan cleanup of existing SQLite records, plaintext configuration, and saved sessions.
 - [ ] **Security** — Review the API key formerly documented in `Support/JobsDbNotes.txt` and revoke or rotate it if it is still usable.
 
 ## Diagnostics and tests
