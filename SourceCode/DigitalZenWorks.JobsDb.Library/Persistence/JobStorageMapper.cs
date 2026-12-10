@@ -77,17 +77,53 @@ public static class JobStorageMapper
 	{
 		ArgumentNullException.ThrowIfNull(job);
 
+		if (string.IsNullOrWhiteSpace(job.Title))
+		{
+			throw new ArgumentException(
+				"A job title is required.", nameof(job));
+		}
+
+		if (string.IsNullOrWhiteSpace(job.Company))
+		{
+			throw new ArgumentException(
+				"A company is required.", nameof(job));
+		}
+
+		if (string.IsNullOrWhiteSpace(job.Source))
+		{
+			throw new ArgumentException(
+				"A source is required.", nameof(job));
+		}
+
+		if (string.IsNullOrWhiteSpace(job.SourceUrl))
+		{
+			throw new ArgumentException(
+				"A source URL is required.", nameof(job));
+		}
+
+		if (string.IsNullOrWhiteSpace(job.SourceJobId))
+		{
+			throw new ArgumentException(
+				"A source job ID is required.", nameof(job));
+		}
+
+		string title = job.Title;
+		string company = job.Company;
+		string source = job.Source;
+		string sourceUrl = job.SourceUrl;
+		string sourceJobId = job.SourceJobId;
+
 		return new StorageJob
 		{
 			Id = job.Id,
-			Title = job.Title,
-			Company = job.Company,
+			Title = title,
+			Company = company,
 			Location = job.Location,
 			Description = job.Description,
 			Requirements = job.Requirements,
-			Source = job.Source,
-			SourceUrl = job.SourceUrl,
-			SourceJobId = job.SourceJobId,
+			Source = source,
+			SourceUrl = sourceUrl,
+			SourceJobId = sourceJobId,
 			SalaryMin = WriteSalary(job.SalaryMin),
 			SalaryMax = WriteSalary(job.SalaryMax),
 			SalaryCurrency = job.SalaryCurrency,

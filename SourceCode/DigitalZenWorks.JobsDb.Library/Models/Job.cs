@@ -25,13 +25,13 @@ public class Job
 	/// Gets or sets the advertised job title.
 	/// </summary>
 	[Required]
-	public string Title { get; set; }
+	public string? Title { get; set; }
 
 	/// <summary>
 	/// Gets or sets the hiring company.
 	/// </summary>
 	[Required]
-	public string Company { get; set; }
+	public string? Company { get; set; }
 
 	/// <summary>
 	/// Gets or sets the advertised work location, when supplied.
@@ -52,7 +52,7 @@ public class Job
 	/// Gets or sets the name of the source that supplied the listing.
 	/// </summary>
 	[Required]
-	public string Source { get; set; } // "LinkedIn", "TokyoDev", etc.
+	public string? Source { get; set; } // "LinkedIn", "TokyoDev", etc.
 
 	/// <summary>
 	/// Gets or sets the stored address text of the original posting.
@@ -62,12 +62,12 @@ public class Job
 		"Design",
 		"CA1056",
 		Justification = "Preserve stored address text. Parse it when used.")]
-	public string SourceUrl { get; set; }
+	public string? SourceUrl { get; set; }
 
 	/// <summary>
 	/// Gets or sets the identifier of the posting within its source.
 	/// </summary>
-	public string SourceJobId { get; set; }
+	public string? SourceJobId { get; set; }
 
 	/// <summary>
 	/// Gets or sets the lower bound of the advertised salary.

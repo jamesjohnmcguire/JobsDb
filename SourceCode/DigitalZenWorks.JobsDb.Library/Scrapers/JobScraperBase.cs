@@ -98,8 +98,23 @@ public abstract class JobScraperBase
 	{
 		ArgumentNullException.ThrowIfNull(job);
 
+		if (string.IsNullOrWhiteSpace(job.Source))
+		{
+			throw new ArgumentException(
+				"A source job is required.", nameof(job));
+		}
+
+		if (string.IsNullOrWhiteSpace(job.SourceJobId))
+		{
+			throw new ArgumentException(
+				"A source job ID is required.", nameof(job));
+		}
+
+		string source = job.Source;
+		string sourceJobId = job.SourceJobId;
+
 		Job? existing = await JobRepository.GetBySourceIdAsync(
-			job.Source, job.SourceJobId).ConfigureAwait(false);
+			source, sourceJobId).ConfigureAwait(false);
 
 		if (existing != null)
 		{

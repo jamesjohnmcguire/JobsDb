@@ -128,12 +128,12 @@ internal sealed class TokyoDevScraper : JobScraperBase
 
 	private static void ApplyRefresh(Job existing, Job job)
 	{
-		if (job.Title.Length > 0)
+		if (!string.IsNullOrEmpty(job.Title))
 		{
 			existing.Title = job.Title;
 		}
 
-		if (job.Company.Length > 0)
+		if (!string.IsNullOrEmpty(job.Company))
 		{
 			existing.Company = job.Company;
 		}
@@ -180,11 +180,13 @@ internal sealed class TokyoDevScraper : JobScraperBase
 		return job;
 	}
 
-	private static void ApplyDetails(Job job, HtmlDocument document)
+	private static void ApplyDetails(
+		Job job, HtmlDocument document, string postingPath)
 	{
 		HtmlNode root = document.DocumentNode;
-		string companyPath = job.SourceJobId.Substring(
-			0, job.SourceJobId.LastIndexOf("/jobs/", StringComparison.Ordinal));
+		int postingSegment = postingPath.LastIndexOf(
+			"/jobs/", StringComparison.Ordinal);
+		string companyPath = postingPath.Substring(0, postingSegment);
 		HtmlNode? company = root.Descendants("a").FirstOrDefault(link =>
 			link.GetAttributeValue("href", string.Empty) == companyPath);
 		string? companyName = ReadOptionalText(company);
@@ -237,7 +239,8 @@ internal sealed class TokyoDevScraper : JobScraperBase
 		try
 		{
 			string html = await readPage(posting).ConfigureAwait(false);
-			ApplyDetails(job, ReadHtml(html));
+			HtmlDocument document = ReadHtml(html);
+			ApplyDetails(job, document, posting.AbsolutePath);
 		}
 		catch (Exception exception)
 		{
@@ -260,11 +263,20 @@ internal sealed class TokyoDevScraper : JobScraperBase
 
 	private async Task SavePostingAsync(Job job, ScraperResult result)
 	{
+		if (string.IsNullOrWhiteSpace(job.SourceJobId))
+		{
+			throw new ArgumentException(
+				"A source job ID is required.", nameof(job));
+		}
+
+		string sourceJobId = job.SourceJobId;
 		Job? existing = await JobRepository.GetBySourceIdAsync(
-			SourceName, job.SourceJobId).ConfigureAwait(false);
+			SourceName, sourceJobId).ConfigureAwait(false);
+
 		if (existing == null)
 		{
-			if (job.Title.Length == 0 || job.Company.Length == 0)
+			if (string.IsNullOrEmpty(job.Title) ||
+				string.IsNullOrEmpty(job.Company))
 			{
 				result.Errors.Add(
 					$"{job.SourceJobId}: Missing title or company.");

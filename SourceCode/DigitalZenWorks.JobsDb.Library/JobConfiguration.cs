@@ -57,6 +57,7 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
 			.HasMaxLength(1000);
 
 		builder.Property(e => e.SourceJobId)
+			.IsRequired()
 			.HasMaxLength(200);
 
 		builder.Property(e => e.Location)

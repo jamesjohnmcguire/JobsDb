@@ -116,15 +116,17 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task GetBySourceIdAsync_ExistingJob_ReturnsJob()
 	{
-		Job tempJob = CreateTestJob();
-		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
+		const string source = "Test";
+		const string sourceJobId = "saved-posting";
+		Job job = CreateTestJob();
+		job.Source = source;
+		job.SourceJobId = sourceJobId;
+		await repository.AddAsync(job).ConfigureAwait(false);
 
-		// Act
 		Job? result = await repository.GetBySourceIdAsync(
-			job.Source, job.SourceJobId).ConfigureAwait(false);
+			source, sourceJobId).ConfigureAwait(false);
 
-		// Assert
-		Assert.That(result?.SourceJobId, Is.EqualTo(job.SourceJobId));
+		Assert.That(result?.SourceJobId, Is.EqualTo(sourceJobId));
 	}
 
 	/// <summary>
@@ -261,12 +263,12 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 		tempJob3.Source = "AnotherSourceAgain";
 		Job job3 = await repository.AddAsync(tempJob3).ConfigureAwait(false);
 
-		// Act
 		List<Job> results = await repository.SearchAsync("Senior").ConfigureAwait(false);
 
-		// Assert
 		Assert.That(results.Count, Is.EqualTo(2));
-		Assert.That(results.All(j => j.Title.Contains("Senior", StringComparison.InvariantCultureIgnoreCase)), Is.True);
+		bool allTitlesMatch = results.All(job => job.Title?.Contains(
+			"Senior", StringComparison.InvariantCultureIgnoreCase) == true);
+		Assert.That(allTitlesMatch, Is.True);
 	}
 
 	/// <summary>
@@ -323,13 +325,16 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	[Test]
 	public async Task ExistsAsync_ExistingJob_ReturnsTrue()
 	{
-		Job tempJob = CreateTestJob();
-		Job job = await repository.AddAsync(tempJob).ConfigureAwait(false);
+		const string source = "Test";
+		const string sourceJobId = "saved-posting";
+		Job job = CreateTestJob();
+		job.Source = source;
+		job.SourceJobId = sourceJobId;
+		await repository.AddAsync(job).ConfigureAwait(false);
 
-		// Act
-		var exists = await repository.ExistsAsync(job.Source, job.SourceJobId).ConfigureAwait(false);
+		bool exists = await repository.ExistsAsync(source, sourceJobId)
+			.ConfigureAwait(false);
 
-		// Assert
 		Assert.That(exists, Is.True);
 	}
 

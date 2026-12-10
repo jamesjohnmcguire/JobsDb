@@ -152,17 +152,18 @@ public class LinkedInScraper : JobScraperBase
 				{
 					Job? job = ParseJobCard(card);
 
-					if (job != null && !string.IsNullOrEmpty(job.Title))
+					if (job != null && job.SourceJobId is string sourceJobId &&
+						!string.IsNullOrEmpty(job.Title))
 					{
 						Log.Debug(
 							"Processing LinkedIn job {JobIdentifier}",
-							job.SourceJobId);
+							sourceJobId);
 
 						await FetchJobDetailsAsync(job).ConfigureAwait(false);
 
 						Job? existing = await JobRepository
 							.GetBySourceIdAsync(
-								SourceName, job.SourceJobId)
+								SourceName, sourceJobId)
 							.ConfigureAwait(false);
 
 						if (existing == null)
