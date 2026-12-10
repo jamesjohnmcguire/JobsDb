@@ -270,6 +270,24 @@ internal sealed class JobRepositoryTests : BaseTestsSupport
 	}
 
 	/// <summary>
+	/// Checks that search preserves non-ASCII characters in the term.
+	/// </summary>
+	/// <returns>A task that completes when the assertions finish.</returns>
+	[Test]
+	public async Task SearchAsync_AccentedTitle_PreservesSearchTerm()
+	{
+		Job job = CreateTestJob();
+		job.Title = "Éclair Developer";
+		await repository.AddAsync(job).ConfigureAwait(false);
+
+		List<Job> results = await repository.SearchAsync("ÉCLAIR")
+			.ConfigureAwait(false);
+
+		Assert.That(results, Has.Count.EqualTo(1));
+		Assert.That(results[0].Id, Is.EqualTo(job.Id));
+	}
+
+	/// <summary>
 	/// Checks that search matches terms in a company name.
 	/// </summary>
 	/// <returns>A task that completes when the assertions finish.</returns>

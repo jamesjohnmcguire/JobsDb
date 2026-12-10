@@ -8,6 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library.EmailImport;
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Web;
 using DigitalZenWorks.JobsDb.Library.Models;
@@ -107,6 +108,10 @@ internal sealed class IndeedEmailParser : IEmailJobParser
 			true);
 	}
 
+	[SuppressMessage(
+		"Globalization",
+		"CA1308",
+		Justification = "Stored Indeed posting IDs use lowercase hex.")]
 	private static string? ReadPostingIdentifier(HtmlNode link)
 	{
 		string target = HtmlEntity.DeEntitize(

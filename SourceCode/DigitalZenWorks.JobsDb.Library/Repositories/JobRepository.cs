@@ -8,7 +8,6 @@ namespace DigitalZenWorks.JobsDb.Library.Repositories;
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library.Models;
@@ -135,14 +134,14 @@ public class JobRepository : IJobRepository
 			return await GetActiveJobsAsync().ConfigureAwait(false);
 		}
 
-		var term = searchTerm.ToLower(CultureInfo.InvariantCulture);
+		string searchPattern = $"%{searchTerm}%";
 
 		List<Job> results = await context.Jobs
 			.Where(j => !j.IsArchived &&
-				(EF.Functions.Like(j.Title, $"%{term}%") ||
-				 EF.Functions.Like(j.Company, $"%{term}%") ||
-				 EF.Functions.Like(j.Description, $"%{term}%") ||
-				 EF.Functions.Like(j.Location, $"%{term}%")))
+				(EF.Functions.Like(j.Title, searchPattern) ||
+				 EF.Functions.Like(j.Company, searchPattern) ||
+				 EF.Functions.Like(j.Description, searchPattern) ||
+				 EF.Functions.Like(j.Location, searchPattern)))
 			.OrderByDescending(j => j.DatePosted)
 			.ToListAsync().ConfigureAwait(false);
 

@@ -9,6 +9,7 @@ namespace DigitalZenWorks.JobsDb.Library.Services;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -269,6 +270,10 @@ public class CookieManager
 		return Path.Combine(applicationData, "JobsDb", "Cookies");
 	}
 
+	[SuppressMessage(
+		"Globalization",
+		"CA1308",
+		Justification = "Keep existing lowercase cookie filenames.")]
 	private string GetCookiePath(string source)
 	{
 		string sourceName = source.ToLowerInvariant();
