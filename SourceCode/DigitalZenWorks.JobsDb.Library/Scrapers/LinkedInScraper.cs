@@ -9,9 +9,9 @@ namespace DigitalZenWorks.JobsDb.Library.Scrapers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
 using DigitalZenWorks.JobsDb.Library.Models;
@@ -105,23 +105,25 @@ public class LinkedInScraper : JobScraperBase
 			Uri searchAddress = BuildSearchAddress(filter);
 			Log.Debug("Opening the LinkedIn job search");
 			INavigation navigation = driver.Navigate();
-			navigation.GoToUrl(searchAddress);
+			await navigation.GoToUrlAsync(searchAddress)
+				.ConfigureAwait(false);
 
 			// Wait for jobs to load
-			Thread.Sleep(4000);
+			await Task.Delay(4000).ConfigureAwait(false);
 
 			// Scroll to load more jobs (LinkedIn uses lazy loading)
 			Log.Debug("Scrolling to load more LinkedIn jobs");
 			for (int i = 0; i < 3; i++)
 			{
 				((IJavaScriptExecutor)driver).ExecuteScript("window.scrollTo(0, document.body.scrollHeight);");
-				Thread.Sleep(2000);
+				await Task.Delay(2000).ConfigureAwait(false);
 			}
 
 			// Get page source and parse
 			string pageSource = driver.PageSource;
 
-			System.IO.File.WriteAllText("linkedin_scraped.html", pageSource);
+			await File.WriteAllTextAsync("linkedin_scraped.html", pageSource)
+				.ConfigureAwait(false);
 			Log.Debug("Saved LinkedIn HTML to linkedin_scraped.html");
 
 			HtmlDocument doc = new HtmlDocument();
@@ -231,8 +233,9 @@ public class LinkedInScraper : JobScraperBase
 
 			Uri loginAddress = new Uri(LinkedInLoginUrl, UriKind.Absolute);
 			INavigation navigation = driver.Navigate();
-			navigation.GoToUrl(loginAddress);
-			Thread.Sleep(2000);
+			await navigation.GoToUrlAsync(loginAddress)
+				.ConfigureAwait(false);
+			await Task.Delay(2000).ConfigureAwait(false);
 
 			// Find and fill username
 			IWebElement usernameField = driver.FindElement(By.Id("username"));
@@ -242,7 +245,7 @@ public class LinkedInScraper : JobScraperBase
 			foreach (char c in credential.Username)
 			{
 				usernameField.SendKeys(c.ToString());
-				Thread.Sleep(100);
+				await Task.Delay(100).ConfigureAwait(false);
 			}
 
 			// Find and fill password
@@ -256,7 +259,7 @@ public class LinkedInScraper : JobScraperBase
 			foreach (char c in decryptedPassword)
 			{
 				passwordField.SendKeys(c.ToString());
-				Thread.Sleep(100);
+				await Task.Delay(100).ConfigureAwait(false);
 			}
 
 			// Click login button
@@ -265,7 +268,7 @@ public class LinkedInScraper : JobScraperBase
 			loginButton.Click();
 
 			// Wait for redirect
-			Thread.Sleep(5000);
+			await Task.Delay(5000).ConfigureAwait(false);
 
 			// Check if we need to handle 2FA or verification
 			if (driver.Url.Contains("checkpoint", StringComparison.InvariantCultureIgnoreCase) ||
@@ -273,7 +276,7 @@ public class LinkedInScraper : JobScraperBase
 			{
 				Log.Warning(
 					"Complete LinkedIn verification within 60 seconds");
-				Thread.Sleep(60000); // Wait for user to complete verification
+				await Task.Delay(60000).ConfigureAwait(false);
 			}
 
 			// Check if login was successful
@@ -467,12 +470,13 @@ public class LinkedInScraper : JobScraperBase
 		{
 			Uri postingAddress = new Uri(job.SourceUrl, UriKind.Absolute);
 			INavigation navigation = driver.Navigate();
-			navigation.GoToUrl(postingAddress);
-			Thread.Sleep(3000);
+			await navigation.GoToUrlAsync(postingAddress)
+				.ConfigureAwait(false);
+			await Task.Delay(3000).ConfigureAwait(false);
 
 			// Scroll to load full description
 			((IJavaScriptExecutor)driver).ExecuteScript("window.scrollTo(0, document.body.scrollHeight);");
-			Thread.Sleep(1000);
+			await Task.Delay(1000).ConfigureAwait(false);
 
 			string pageSource = driver.PageSource;
 			HtmlDocument doc = new HtmlDocument();
@@ -523,8 +527,6 @@ public class LinkedInScraper : JobScraperBase
 				"LinkedIn details unavailable ({ErrorType})",
 				exceptionType);
 		}
-
-		await Task.CompletedTask.ConfigureAwait(false);
 	}
 
 	private Job? ParseJobCard(HtmlNode card)
