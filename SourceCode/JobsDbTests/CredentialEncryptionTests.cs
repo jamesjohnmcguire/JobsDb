@@ -53,6 +53,24 @@ internal sealed class CredentialEncryptionTests
 	}
 
 	/// <summary>
+	/// Verifies compatibility with a credential written by the old API.
+	/// </summary>
+	[Test]
+	public void LegacyCiphertext_RemainsCompatible()
+	{
+		const string password = "fixture-password";
+		const string plaintext = "fixture-credential";
+		const string ciphertext =
+			"Xluuvih9uBAcSDRWTYd9inIWfC/UXm3WU5wYBEKPGq4=";
+
+		string decrypted = CredentialEncryption.Decrypt(ciphertext, password);
+		string encrypted = CredentialEncryption.Encrypt(plaintext, password);
+
+		Assert.That(decrypted, Is.EqualTo(plaintext));
+		Assert.That(encrypted, Is.EqualTo(ciphertext));
+	}
+
+	/// <summary>
 	/// Records the current deterministic ciphertext behavior.
 	/// </summary>
 	[Test]

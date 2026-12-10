@@ -35,10 +35,7 @@ public static class CredentialEncryption
 		}
 
 		using Aes aes = Aes.Create();
-		using Rfc2898DeriveBytes key = new Rfc2898DeriveBytes(
-			masterPassword, Salt, 10000, HashAlgorithmName.SHA256);
-		aes.Key = key.GetBytes(32);
-		aes.IV = key.GetBytes(16);
+		SetLegacyKeyAndInitializationVector(aes, masterPassword);
 
 		using ICryptoTransform encryptor = aes.CreateEncryptor();
 		var plainBytes = Encoding.UTF8.GetBytes(plainText);
@@ -67,15 +64,41 @@ public static class CredentialEncryption
 		}
 
 		using Aes aes = Aes.Create();
-		using Rfc2898DeriveBytes key = new Rfc2898DeriveBytes(
-			masterPassword, Salt, 10000, HashAlgorithmName.SHA256);
-		aes.Key = key.GetBytes(32);
-		aes.IV = key.GetBytes(16);
+		SetLegacyKeyAndInitializationVector(aes, masterPassword);
 
 		using ICryptoTransform decryptor = aes.CreateDecryptor();
 		var encryptedBytes = Convert.FromBase64String(encryptedText);
 		var decryptedBytes = decryptor.TransformFinalBlock(encryptedBytes, 0, encryptedBytes.Length);
 
 		return Encoding.UTF8.GetString(decryptedBytes);
+	}
+
+	private static void SetLegacyKeyAndInitializationVector(
+		Aes aes, string masterPassword)
+	{
+		ArgumentNullException.ThrowIfNull(masterPassword);
+
+		const int keySize = 32;
+		const int vectorSize = 16;
+		const int iterations = 10000;
+		Span<byte> derivedBytes = stackalloc byte[keySize + vectorSize];
+		try
+		{
+			// Match the byte order used by the original two GetBytes calls.
+			Rfc2898DeriveBytes.Pbkdf2(
+				masterPassword,
+				Salt,
+				derivedBytes,
+				iterations,
+				HashAlgorithmName.SHA256);
+			Span<byte> key = derivedBytes.Slice(0, keySize);
+			aes.SetKey(key);
+			Span<byte> initializationVector = derivedBytes.Slice(keySize);
+			aes.IV = initializationVector.ToArray();
+		}
+		finally
+		{
+			CryptographicOperations.ZeroMemory(derivedBytes);
+		}
 	}
 }
