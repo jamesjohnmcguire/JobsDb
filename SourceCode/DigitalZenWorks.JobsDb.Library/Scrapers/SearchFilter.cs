@@ -24,22 +24,22 @@ public class SearchFilter
 	/// Gets or sets the display name of the saved filter.
 	/// </summary>
 	[Required]
-	public string Name { get; set; }
+	public required string Name { get; set; }
 
 	/// <summary>
 	/// Gets or sets the search keywords.
 	/// </summary>
-	public string Keywords { get; set; }
+	public required string Keywords { get; set; }
 
 	/// <summary>
 	/// Gets or sets the location to search.
 	/// </summary>
-	public string Location { get; set; }
+	public required string Location { get; set; }
 
 	/// <summary>
 	/// Gets or sets the source selected for the search.
 	/// </summary>
-	public string Source { get; set; }
+	public required string Source { get; set; }
 
 	/// <summary>
 	/// Gets or sets a value indicating whether the filter is enabled.

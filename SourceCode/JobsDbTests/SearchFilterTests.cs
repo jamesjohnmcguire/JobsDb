@@ -21,10 +21,14 @@ internal sealed class SearchFilterTests
 	[Test]
 	public void SearchFilter_NewInstance_HasDefaultValues()
 	{
-		// Arrange & Act
-		SearchFilter filter = new SearchFilter();
+		SearchFilter filter = new SearchFilter
+		{
+			Name = "Test filter",
+			Keywords = "developer",
+			Location = "Tokyo",
+			Source = "Test"
+		};
 
-		// Assert
 		Assert.That(filter.Id, Is.EqualTo(0));
 		Assert.That(filter.IsActive, Is.False);
 	}
@@ -35,17 +39,15 @@ internal sealed class SearchFilterTests
 	[Test]
 	public void SearchFilter_SetProperties_ValuesAreSet()
 	{
-		// Arrange
-		SearchFilter filter = new SearchFilter();
-
-		// Act
-		filter.Name = "Tokyo Developer Jobs";
-		filter.Keywords = "software developer";
-		filter.Location = "Tokyo, Japan";
-		filter.Source = "LinkedIn";
+		SearchFilter filter = new SearchFilter
+		{
+			Name = "Tokyo Developer Jobs",
+			Keywords = "software developer",
+			Location = "Tokyo, Japan",
+			Source = "LinkedIn"
+		};
 		filter.IsActive = true;
 
-		// Assert
 		Assert.That(filter.Name, Is.EqualTo("Tokyo Developer Jobs"));
 		Assert.That(filter.Keywords, Is.EqualTo("software developer"));
 		Assert.That(filter.Location, Is.EqualTo("Tokyo, Japan"));

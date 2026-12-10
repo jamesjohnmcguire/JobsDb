@@ -24,24 +24,24 @@ public class ScraperCredential
 	/// Gets or sets the source identifier.
 	/// </summary>
 	[Required]
-	public string Source { get; set; } // "LinkedIn", "TokyoDev"
+	public required string Source { get; set; } // "LinkedIn", "TokyoDev"
 
 	/// <summary>
 	/// Gets or sets the account username.
 	/// </summary>
 	[Required]
-	public string Username { get; set; }
+	public required string Username { get; set; }
 
 	/// <summary>
 	/// Gets or sets the encrypted account password.
 	/// </summary>
 	[Required]
-	public string EncryptedPassword { get; set; }
+	public required string EncryptedPassword { get; set; }
 
 	/// <summary>
 	/// Gets or sets the serialized browser cookie data.
 	/// </summary>
-	public string CookieData { get; set; }
+	public required string CookieData { get; set; }
 
 	/// <summary>
 	/// Gets or sets the last recorded use of the credential.

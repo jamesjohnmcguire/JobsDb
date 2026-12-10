@@ -22,16 +22,15 @@ internal sealed class ScraperCredentialTests
 	[Test]
 	public void ScraperCredential_NewInstance_IsActive()
 	{
-		// Arrange & Act
 		ScraperCredential credential = new ScraperCredential
 		{
 			Source = "LinkedIn",
 			Username = "test@example.com",
 			EncryptedPassword = "encrypted_password",
-			IsActive = true
+			CookieData = string.Empty
 		};
+		credential.IsActive = true;
 
-		// Assert
 		Assert.That(credential.Source, Is.EqualTo("LinkedIn"));
 		Assert.That(credential.Username, Is.EqualTo("test@example.com"));
 		Assert.That(credential.IsActive, Is.True);
@@ -43,14 +42,18 @@ internal sealed class ScraperCredentialTests
 	[Test]
 	public void ScraperCredential_SetLastUsed_DateIsSet()
 	{
-		// Arrange
-		ScraperCredential credential = new ScraperCredential();
+		ScraperCredential credential = new ScraperCredential
+		{
+			Source = "Test",
+			Username = "test@example.com",
+			EncryptedPassword = "encrypted_password",
+			CookieData = string.Empty
+		};
+
 		DateTime lastUsed = DateTime.UtcNow;
 
-		// Act
 		credential.LastUsed = lastUsed;
 
-		// Assert
 		Assert.That(credential.LastUsed, Is.Not.Null);
 		Assert.That(credential.LastUsed.Value, Is.EqualTo(lastUsed).Within(TimeSpan.FromSeconds(1)));
 	}
