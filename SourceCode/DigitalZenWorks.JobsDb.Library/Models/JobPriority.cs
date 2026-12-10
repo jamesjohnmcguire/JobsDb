@@ -6,9 +6,15 @@
 
 namespace DigitalZenWorks.JobsDb.Library.Models;
 
+using System.Diagnostics.CodeAnalysis;
+
 /// <summary>
 /// Defines dashboard priority choices on the stored rating scale.
 /// </summary>
+[SuppressMessage(
+	"Design",
+	"CA1008",
+	Justification = "Unset priority is stored as null. The enum lists ratings.")]
 public enum JobPriority
 {
 	/// <summary>
