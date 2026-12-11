@@ -34,6 +34,7 @@ public class LinkedInScraper : JobScraperBase
 {
 	private const string LinkedInJobsUrl = "https://www.linkedin.com/jobs/search/";
 	private const string LinkedInLoginUrl = "https://www.linkedin.com/login";
+	private const string LinkedInPageFileName = "linkedin.html";
 	private const string MasterPassword = "JobsDb2024!"; // Should match CredentialsWindow
 
 	private readonly CookieManager cookieManager;
@@ -125,9 +126,11 @@ public class LinkedInScraper : JobScraperBase
 			// Get page source and parse
 			string pageSource = driver.PageSource;
 
-			await File.WriteAllTextAsync("linkedin_scraped.html", pageSource)
+			await File.WriteAllTextAsync(LinkedInPageFileName, pageSource)
 				.ConfigureAwait(false);
-			Log.Debug("Saved LinkedIn HTML to linkedin_scraped.html");
+			Log.Debug(
+				"Saved LinkedIn HTML to {FileName}",
+				LinkedInPageFileName);
 
 			HtmlDocument doc = new HtmlDocument();
 			doc.LoadHtml(pageSource);
@@ -138,7 +141,8 @@ public class LinkedInScraper : JobScraperBase
 			if (jobCards == null || jobCards.Count == 0)
 			{
 				Log.Warning(
-					"No LinkedIn job cards found. Check linkedin_scraped.html");
+					"No LinkedIn job cards found. Check {FileName}",
+					LinkedInPageFileName);
 				result.Success = false;
 				result.ErrorMessage = "No job listings found on page";
 				return result;
