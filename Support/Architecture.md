@@ -1,5 +1,9 @@
 # Application Architecture
 
+## Dashboard Workflow
+
+Use Outlook as a reference for the dashboard’s list-and-preview workflow. Keep posting actions with the selected item, and support the same preview and actions when the pane is docked or popped out.
+
 ## Boundaries
 
 The WPF dashboard and console are thin clients. The library owns initialization, validation, queries, imports, and acquisition sessions. Clients receive ordinary job collections and operation results. WPF owns selection, filtering for display, and pagination.

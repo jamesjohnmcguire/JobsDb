@@ -18,7 +18,9 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Feature** - Hide the Location column when the dashboard grid is narrow. Keep the location accessible in the selected posting details.
 - [ ] **Bug** - Align dashboard column headers with their cell text. Add horizontal padding to Source, Posted, and Applied.
 - [ ] **Feature** — Save later application stages, notes, and archive state through library operations. Provide a way to view archived jobs.
-- [ ] **Feature** - Use the selected posting title as the details section heading in place of **Selected Job**. Place a **Pull Information** button immediately above the description. Fetch and save available posting details from its URL through the library, then refresh the pane.
+- [ ] **Feature** - Place a **Pull Information** button immediately above the description. Fetch and save available posting details from its URL through the library, then refresh the pane.
+- [ ] **Feature** — Add **Quick Apply** for the selected posting. Initially map it to LinkedIn's own quick-apply option. Enable it only when that option is confirmed, and show why it is disabled otherwise.
+- [ ] **Feature** — Let the Outlook-style posting preview pane pop out into a separate window. Show the selected posting in both modes. Show only actions for the selected posting, with shared selection and enabled states. Keep **Import Emails** and **Reload Jobs** on the main dashboard.
 - [ ] **Feature** — Add **Refresh Db** once the acquisition bugs below are addressed. Await the library refresh, reload the list, and report partial failures in the status line.
 - [ ] **Feature** — Offer optional UTM removal when opening a posting. Preserve query parameters needed to identify or access the job.
 - [ ] **Feature** - Add a macOS desktop client. Prototype the existing dashboard in Avalonia using the shared JobsDb library. Verify SQLite initialization, posting review, browser links, and packaging on macOS before deciding whether to share the desktop UI with Windows.
