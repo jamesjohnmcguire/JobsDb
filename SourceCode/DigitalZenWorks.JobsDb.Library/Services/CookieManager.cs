@@ -77,8 +77,9 @@ public class CookieManager
 				SameSite = c.SameSite
 			}).ToList();
 
-			var cookiePath = GetCookiePath(source);
-			var json = JsonSerializer.Serialize(cookieList, SerializationOptions);
+			string cookiePath = GetCookiePath(source);
+			string json =
+				JsonSerializer.Serialize(cookieList, SerializationOptions);
 
 			File.WriteAllText(cookiePath, json);
 			Log.Debug(
@@ -119,7 +120,7 @@ public class CookieManager
 
 		try
 		{
-			var cookiePath = GetCookiePath(source);
+			string cookiePath = GetCookiePath(source);
 
 			if (!File.Exists(cookiePath))
 			{
@@ -237,7 +238,7 @@ public class CookieManager
 
 		try
 		{
-			var cookiePath = GetCookiePath(source);
+			string cookiePath = GetCookiePath(source);
 			if (File.Exists(cookiePath))
 			{
 				File.Delete(cookiePath);
@@ -270,7 +271,7 @@ public class CookieManager
 	{
 		ArgumentNullException.ThrowIfNull(source);
 
-		var cookiePath = GetCookiePath(source);
+		string cookiePath = GetCookiePath(source);
 		if (!File.Exists(cookiePath))
 		{
 			return false;
