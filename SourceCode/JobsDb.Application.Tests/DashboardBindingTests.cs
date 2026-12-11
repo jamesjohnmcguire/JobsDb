@@ -109,21 +109,26 @@ internal sealed class DashboardBindingTests
 				Assert.That(import.Content, Is.EqualTo("Import Emails"));
 				Assert.That(import.IsEnabled, Is.True);
 				DataGrid grid = (DataGrid)window.FindName("JobsGrid");
+				PostingPreview preview =
+					(PostingPreview)window.FindName("PostingPreviewPane");
 				RichTextBox description =
-					(RichTextBox)window.FindName("JobDescription");
+					(RichTextBox)preview.FindName("JobDescription");
+				TextBlock postingTitle =
+					(TextBlock)preview.FindName("PostingTitle");
 				TextBlock status = (TextBlock)window.FindName("StatusText");
 				Assert.That(grid.Items.Count, Is.EqualTo(2));
 				Assert.That(grid.IsReadOnly, Is.True);
 				Assert.That(
 					ReadDescription(description),
 					Is.EqualTo(firstJob.Description));
+				Assert.That(postingTitle.Text, Is.EqualTo(firstJob.Title));
 				Assert.That(status.Text, Is.EqualTo("Inbox: 2 postings."));
 				TextBlock title =
 					(TextBlock)grid.Columns[0].GetCellContent(grid.Items[0]);
 				Assert.That(title.Text, Is.EqualTo(firstJob.Title));
 
 				CheckLongTitleCell(grid, (Job)grid.Items[1]);
-				CheckPostingLinks(window, description, opened, firstJob);
+				CheckPostingLinks(preview, description, opened, firstJob);
 
 				grid.SelectedItem = grid.Items[1];
 				Dispatcher.CurrentDispatcher.Invoke(
@@ -133,6 +138,7 @@ internal sealed class DashboardBindingTests
 				Assert.That(
 					ReadDescription(description),
 					Is.EqualTo(secondJob.Description));
+				Assert.That(postingTitle.Text, Is.EqualTo(secondJob.Title));
 				viewModel.LoadJobsAsync().GetAwaiter().GetResult();
 				Dispatcher.CurrentDispatcher.Invoke(
 					() => { }, DispatcherPriority.ApplicationIdle);
@@ -255,9 +261,12 @@ internal sealed class DashboardBindingTests
 	}
 
 	private static void CheckPostingLinks(
-		MainWindow window, RichTextBox description, List<Uri> opened, Job job)
+		PostingPreview preview,
+		RichTextBox description,
+		List<Uri> opened,
+		Job job)
 	{
-		Hyperlink source = (Hyperlink)window.FindName("PostingAddressLink");
+		Hyperlink source = (Hyperlink)preview.FindName("PostingAddressLink");
 		Assert.That(source.IsEnabled, Is.True);
 		source.RaiseEvent(new RoutedEventArgs(Hyperlink.ClickEvent));
 		Assert.That(opened, Has.Count.EqualTo(1));

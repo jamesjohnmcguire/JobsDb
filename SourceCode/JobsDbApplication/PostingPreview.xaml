@@ -1,0 +1,38 @@
+<UserControl x:Class="DigitalZenWorks.JobsDb.Application.PostingPreview"
+	x:ClassModifier="internal"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<GroupBox Padding="8">
+		<GroupBox.Header>
+			<TextBlock x:Name="PostingTitle" FontWeight="SemiBold"
+				Text="{Binding SelectedJob.Title}"
+				TextTrimming="CharacterEllipsis" />
+		</GroupBox.Header>
+		<DockPanel>
+			<TextBlock DockPanel.Dock="Top" Margin="0,0,0,8"
+				ToolTip="{Binding SelectedJob.SourceUrl}"
+				TextTrimming="CharacterEllipsis">
+				<Hyperlink x:Name="PostingAddressLink"
+					Foreground="{DynamicResource
+						AccentTextFillColorPrimaryBrush}"
+					IsEnabled="{Binding CanOpenPosting}"
+					Click="OpenPosting_Click">
+					<Run Text="{Binding SelectedJob.SourceUrl,
+						Mode=OneWay}" />
+				</Hyperlink>
+			</TextBlock>
+			<RichTextBox x:Name="JobDescription" IsReadOnly="True"
+				IsDocumentEnabled="True"
+				VerticalScrollBarVisibility="Auto">
+				<FlowDocument PagePadding="0"
+					FontFamily="{Binding FontFamily,
+						ElementName=JobDescription}"
+					FontSize="{Binding FontSize,
+						ElementName=JobDescription}">
+					<Paragraph x:Name="DescriptionParagraph"
+						Margin="0" />
+				</FlowDocument>
+			</RichTextBox>
+		</DockPanel>
+	</GroupBox>
+</UserControl>
