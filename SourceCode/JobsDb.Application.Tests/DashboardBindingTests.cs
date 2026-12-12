@@ -181,6 +181,32 @@ internal sealed class DashboardBindingTests
 	}
 
 	/// <summary>
+	/// Checks that the dashboard fits below its configured minimum size.
+	/// </summary>
+	[Test]
+	public void Startup_SmallWorkArea_KeepsDashboardInsideDesktop()
+	{
+		JobsDashboardViewModel viewModel =
+			new JobsDashboardViewModel(Mock.Of<IJobQueryService>());
+		Rect workArea = new Rect(24, 40, 640, 460);
+		MainWindow window = new MainWindow(
+			viewModel, startupWorkArea: workArea);
+		try
+		{
+			Assert.That(window.Left, Is.EqualTo(workArea.Left));
+			Assert.That(window.Top, Is.EqualTo(workArea.Top));
+			Assert.That(window.Width, Is.EqualTo(workArea.Width));
+			Assert.That(window.Height, Is.EqualTo(workArea.Height));
+			Assert.That(window.MinWidth, Is.LessThanOrEqualTo(window.Width));
+			Assert.That(window.MinHeight, Is.LessThanOrEqualTo(window.Height));
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	/// <summary>
 	/// Checks that the detached preview shares selection and posting actions.
 	/// </summary>
 	[Test]

@@ -34,11 +34,18 @@ internal sealed partial class MainWindow : Window
 	/// <param name="themePreferencePath">
 	/// The preferences file, or null to use the default for this window.
 	/// </param>
+	/// <param name="startupWorkArea">
+	/// The usable desktop area, or null to use the primary display.
+	/// </param>
 	internal MainWindow(
-		JobsDashboardViewModel viewModel, string? themePreferencePath = null)
+		JobsDashboardViewModel viewModel,
+		string? themePreferencePath = null,
+		Rect? startupWorkArea = null)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 		InitializeComponent();
+		Rect workArea = startupWorkArea ?? SystemParameters.WorkArea;
+		FitToWorkArea(workArea);
 		this.viewModel = viewModel;
 		DataContext = viewModel;
 		this.themePreferencePath = themePreferencePath;
@@ -47,6 +54,19 @@ internal sealed partial class MainWindow : Window
 		ThemeSelector.SelectedValue = theme;
 		ThemeSelector.SelectionChanged += ThemeSelector_SelectionChanged;
 		Loaded += MainWindow_Loaded;
+	}
+
+	private void FitToWorkArea(Rect workArea)
+	{
+		MinWidth = Math.Min(MinWidth, workArea.Width);
+		MinHeight = Math.Min(MinHeight, workArea.Height);
+		Width = Math.Min(Width, workArea.Width);
+		Height = Math.Min(Height, workArea.Height);
+
+		double horizontalSpace = workArea.Width - Width;
+		double verticalSpace = workArea.Height - Height;
+		Left = workArea.Left + (horizontalSpace / 2);
+		Top = workArea.Top + (verticalSpace / 2);
 	}
 
 	// WPF marks runtime Fluent theme selection as experimental.
