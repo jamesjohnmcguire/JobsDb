@@ -13,6 +13,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
@@ -241,14 +242,28 @@ internal sealed class DashboardBindingTests
 
 			PostingPreview docked = (PostingPreview)window.FindName(
 				"PostingPreviewPane");
-			Button popOut = (Button)window.FindName("PopOutPreviewButton");
-			popOut.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Button dockedPriority =
+				(Button)docked.FindName("PreviewHighPriority");
+			RaiseDoubleClick(docked, dockedPriority);
+			Assert.That(window.OwnedWindows.Count, Is.Zero);
+
+			TextBlock dockedHeading =
+				(TextBlock)docked.FindName("PostingTitle");
+			RaiseDoubleClick(docked, dockedHeading);
+			Assert.That(window.OwnedWindows.Count, Is.EqualTo(1));
+			Window firstPreviewWindow = window.OwnedWindows[0];
+			firstPreviewWindow.Close();
+			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Visible));
+
+			DataGrid grid = (DataGrid)window.FindName("JobsGrid");
+			DataGridRow row = (DataGridRow)grid.ItemContainerGenerator
+				.ContainerFromItem(secondJob);
+			RaiseDoubleClick(grid, row);
 			Assert.That(window.OwnedWindows.Count, Is.EqualTo(1));
 			Window detachedWindow = window.OwnedWindows[0];
 			PostingPreview detached = (PostingPreview)detachedWindow.Content;
 			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Collapsed));
-
-			viewModel.SelectedJob = secondJob;
+			Assert.That(viewModel.SelectedJob, Is.SameAs(secondJob));
 			TextBlock heading = (TextBlock)detached.FindName("PostingTitle");
 			Assert.That(heading.Text, Is.EqualTo(secondJob.Title));
 			Assert.That(detached.FindName("ImportEmailsButton"), Is.Null);
@@ -341,6 +356,16 @@ internal sealed class DashboardBindingTests
 		{
 			window.Close();
 		}
+	}
+
+	private static void RaiseDoubleClick(
+		Control control, DependencyObject source)
+	{
+		MouseButtonEventArgs arguments = new MouseButtonEventArgs(
+			Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left);
+		arguments.RoutedEvent = Control.MouseDoubleClickEvent;
+		arguments.Source = source;
+		control.RaiseEvent(arguments);
 	}
 
 	private static Color ReadDashboardBackground(MainWindow window)

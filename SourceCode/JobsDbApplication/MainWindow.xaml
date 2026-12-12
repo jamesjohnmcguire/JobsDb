@@ -219,9 +219,6 @@
 				<Button x:Name="ImportEmailsButton" DockPanel.Dock="Right"
 					Content="Import Emails" Margin="0,0,8,0" Padding="12,6"
 					IsEnabled="{Binding CanLoad}" Click="ImportEmails_Click" />
-				<Button x:Name="PopOutPreviewButton" DockPanel.Dock="Right"
-					Content="Pop Out Preview" Margin="0,0,8,0" Padding="12,6"
-					Click="PopOutPreview_Click" />
 				<StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
 					Margin="0,0,12,0" VerticalAlignment="Center">
 					<TextBlock Text="Theme" VerticalAlignment="Center"
@@ -248,6 +245,7 @@
 					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
 			</TabControl>
 			<DataGrid x:Name="JobsGrid" Grid.Row="2"
+				MouseDoubleClick="Posting_MouseDoubleClick"
 				ItemsSource="{Binding VisibleJobs}"
 				SelectedItem="{Binding SelectedJob, Mode=TwoWay}"
 				AutoGenerateColumns="False" IsReadOnly="True"
@@ -288,7 +286,8 @@
 				HorizontalAlignment="Stretch" ResizeDirection="Rows"
 				ResizeBehavior="PreviousAndNext" />
 			<local:PostingPreview x:Name="PostingPreviewPane" Grid.Row="4"
-				Description="{Binding SelectedDescription}" />
+				Description="{Binding SelectedDescription}"
+				MouseDoubleClick="Posting_MouseDoubleClick" />
 		</Grid>
 	</DockPanel>
 </Window>

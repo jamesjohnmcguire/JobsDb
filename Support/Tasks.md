@@ -10,7 +10,6 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
-- [ ] **Feature** — Open the posting preview on a double-click in a posting row or the docked preview. Remove the **Pop Out Preview** toolbar button. Keep the actions beside the theme selector global. Preserve normal clicks on links and posting buttons.
 - [ ] **Polish** — Match the preview’s **A**, **B**, and **C** priority colors and selected states to the grid.
 - [ ] **Polish** — Label the preview toggle **Applied** and put the same colored checkmark or X used by the grid to the right of the label.
 - [ ] **Feature** — Confirm before clearing **Applied** from the grid or preview. Leave the state unchanged when the user cancels.

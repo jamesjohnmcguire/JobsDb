@@ -10,7 +10,11 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
 using DigitalZenWorks.JobsDb.Library.Models;
 using Microsoft.Win32;
 
@@ -54,6 +58,34 @@ internal sealed partial class MainWindow : Window
 		ThemeSelector.SelectedValue = theme;
 		ThemeSelector.SelectionChanged += ThemeSelector_SelectionChanged;
 		Loaded += MainWindow_Loaded;
+	}
+
+	private static DependencyObject? FindPostingDoubleClickTarget(
+		DependencyObject? element, Control surface)
+	{
+		while (element != null)
+		{
+			if (element is ButtonBase or Hyperlink or ScrollBar or Thumb)
+			{
+				return null;
+			}
+
+			if (element == surface || element is DataGridRow)
+			{
+				return element;
+			}
+
+			element = element switch
+			{
+				FrameworkContentElement content =>
+					content.Parent ?? ContentOperations.GetParent(content),
+				ContentElement content => ContentOperations.GetParent(content),
+				Visual visual => VisualTreeHelper.GetParent(visual),
+				_ => null
+			};
+		}
+
+		return null;
 	}
 
 	private void FitToWorkArea(Rect workArea)
@@ -191,7 +223,32 @@ internal sealed partial class MainWindow : Window
 		return window;
 	}
 
-	private void PopOutPreview_Click(object sender, RoutedEventArgs arguments)
+	private void Posting_MouseDoubleClick(
+		object sender, MouseButtonEventArgs arguments)
+	{
+		if (arguments.ChangedButton != MouseButton.Left ||
+			sender is not Control surface)
+		{
+			return;
+		}
+
+		DependencyObject? source = arguments.OriginalSource as DependencyObject;
+		DependencyObject? target = FindPostingDoubleClickTarget(
+			source, surface);
+		if (target is DataGridRow row && row.Item is Job job)
+		{
+			JobsGrid.SelectedItem = job;
+		}
+		else if (target != PostingPreviewPane || viewModel.SelectedJob == null)
+		{
+			return;
+		}
+
+		ShowPostingPreview();
+		arguments.Handled = true;
+	}
+
+	private void ShowPostingPreview()
 	{
 		if (previewWindow != null)
 		{
