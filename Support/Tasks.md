@@ -10,7 +10,6 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
-- [ ] **Polish** — Match the preview’s **A**, **B**, and **C** priority colors and selected states to the grid.
 - [ ] **Polish** — Label the preview toggle **Applied** and put the same colored checkmark or X used by the grid to the right of the label.
 - [ ] **Feature** — Confirm before clearing **Applied** from the grid or preview. Leave the state unchanged when the user cancels.
 - [ ] **Feature** - Add an X button on each posting to hide it from the dashboard. Make hidden postings accessible for restoration.

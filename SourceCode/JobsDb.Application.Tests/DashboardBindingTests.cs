@@ -163,7 +163,16 @@ internal sealed class DashboardBindingTests
 				grid.SelectedItem = grid.Items[1];
 				dashboard.UpdateLayout();
 				Button reviewedPriority = FindPriorityButton(grid, 1);
-				Assert.That(reviewedPriority.Tag, Is.EqualTo("Selected"));
+				Assert.That(
+					reviewedPriority.FontWeight, Is.EqualTo(FontWeights.Bold));
+				Button previewPriority = (Button)preview.FindName(
+					"PreviewMediumPriority");
+				Assert.That(
+					previewPriority.FontWeight, Is.EqualTo(FontWeights.Bold));
+				Assert.That(
+					((SolidColorBrush)previewPriority.Background).Color,
+					Is.EqualTo(
+						((SolidColorBrush)reviewedPriority.Background).Color));
 				CheckLongTitleCell(grid, (Job)grid.Items[1]);
 				CheckColumnAlignment(grid);
 				SavePreview(dashboard);
@@ -222,6 +231,8 @@ internal sealed class DashboardBindingTests
 		Mock<IJobPriorityService> priorities = new Mock<IJobPriorityService>();
 		priorities.Setup(service => service.SetPriorityAsync(
 			secondJob.Id, JobPriority.High)).ReturnsAsync(true);
+		priorities.Setup(service => service.SetPriorityAsync(
+			secondJob.Id, JobPriority.Medium)).ReturnsAsync(true);
 		Mock<IJobApplicationService> applications =
 			new Mock<IJobApplicationService>();
 		applications.Setup(service =>
@@ -283,6 +294,18 @@ internal sealed class DashboardBindingTests
 				Times.Once);
 			Assert.That(priority.IsEnabled, Is.False);
 			Assert.That(applied.IsEnabled, Is.False);
+
+			viewModel.SelectedReviewTab = 1;
+			grid.SelectedItem = secondJob;
+			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Bold));
+			Button mediumPriority = (Button)detached.FindName(
+				"PreviewMediumPriority");
+			Assert.That(mediumPriority.FontWeight, Is.EqualTo(FontWeights.Normal));
+			mediumPriority.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Assert.That(viewModel.SelectedJob, Is.SameAs(secondJob));
+			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Normal));
+			Assert.That(
+				mediumPriority.FontWeight, Is.EqualTo(FontWeights.Bold));
 
 			detachedWindow.Close();
 			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Visible));
@@ -510,7 +533,7 @@ internal sealed class DashboardBindingTests
 	{
 		Button priority = FindPriorityButton(grid, 1);
 		Assert.That(priority.IsEnabled, Is.True);
-		Assert.That(priority.Tag, Is.Null);
+		Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Normal));
 		priority.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		Dispatcher.CurrentDispatcher.Invoke(
 			() => { }, DispatcherPriority.ApplicationIdle);

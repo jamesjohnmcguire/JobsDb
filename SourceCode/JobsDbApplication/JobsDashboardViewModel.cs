@@ -122,8 +122,20 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		{
 			selectedJob = value;
 			OnPropertyChanged();
+			OnPropertyChanged(nameof(SelectedPriority));
 			OnPropertyChanged(nameof(CanOpenPosting));
 			OnPropertyChanged(nameof(SelectedDescription));
+		}
+	}
+
+	/// <summary>
+	/// Gets the priority rating of the selected posting.
+	/// </summary>
+	public int? SelectedPriority
+	{
+		get
+		{
+			return SelectedJob?.Priority;
 		}
 	}
 
