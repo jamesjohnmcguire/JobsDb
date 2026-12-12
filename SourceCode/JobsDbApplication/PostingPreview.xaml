@@ -1,7 +1,8 @@
 <UserControl x:Class="DigitalZenWorks.JobsDb.Application.PostingPreview"
 	x:ClassModifier="internal"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:models="clr-namespace:DigitalZenWorks.JobsDb.Library.Models;assembly=DigitalZenWorks.JobsDb.Library">
 	<GroupBox Padding="8">
 		<GroupBox.Header>
 			<TextBlock x:Name="PostingTitle" FontWeight="SemiBold"
@@ -21,6 +22,71 @@
 						Mode=OneWay}" />
 				</Hyperlink>
 			</TextBlock>
+			<WrapPanel x:Name="PostingActions" DockPanel.Dock="Top"
+				Margin="0,0,0,8">
+				<WrapPanel.Style>
+					<Style TargetType="WrapPanel">
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding SelectedJob}"
+								Value="{x:Null}">
+								<Setter Property="IsEnabled" Value="False" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</WrapPanel.Style>
+				<TextBlock Text="Priority" VerticalAlignment="Center"
+					Margin="0,0,6,0" />
+				<Button x:Name="PreviewHighPriority" Content="A"
+					Margin="0,0,4,0" ToolTip="High priority"
+					IsEnabled="{Binding CanEditPriority}"
+					CommandParameter="{x:Static models:JobPriority.High}"
+					Click="Priority_Click" />
+				<Button x:Name="PreviewMediumPriority" Content="B"
+					Margin="0,0,4,0" ToolTip="Medium priority"
+					IsEnabled="{Binding CanEditPriority}"
+					CommandParameter="{x:Static models:JobPriority.Medium}"
+					Click="Priority_Click" />
+				<Button x:Name="PreviewLowPriority" Content="C"
+					Margin="0,0,12,0" ToolTip="Low priority"
+					IsEnabled="{Binding CanEditPriority}"
+					CommandParameter="{x:Static models:JobPriority.Low}"
+					Click="Priority_Click" />
+				<Button x:Name="PreviewApplied" Click="Applied_Click">
+					<Button.Style>
+						<Style TargetType="Button">
+							<Setter Property="Content" Value="Mark Applied" />
+							<Setter Property="IsEnabled" Value="False" />
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding SelectedJob.Status}"
+									Value="{x:Static models:ApplicationStatus.Applied}">
+									<Setter Property="Content"
+										Value="Mark Not Applied" />
+								</DataTrigger>
+								<MultiDataTrigger>
+									<MultiDataTrigger.Conditions>
+										<Condition Binding="{Binding CanEditApplied}"
+											Value="True" />
+										<Condition
+											Binding="{Binding SelectedJob.Status}"
+											Value="{x:Static models:ApplicationStatus.NotApplied}" />
+									</MultiDataTrigger.Conditions>
+									<Setter Property="IsEnabled" Value="True" />
+								</MultiDataTrigger>
+								<MultiDataTrigger>
+									<MultiDataTrigger.Conditions>
+										<Condition Binding="{Binding CanEditApplied}"
+											Value="True" />
+										<Condition
+											Binding="{Binding SelectedJob.Status}"
+											Value="{x:Static models:ApplicationStatus.Applied}" />
+									</MultiDataTrigger.Conditions>
+									<Setter Property="IsEnabled" Value="True" />
+								</MultiDataTrigger>
+							</Style.Triggers>
+						</Style>
+					</Button.Style>
+				</Button>
+			</WrapPanel>
 			<RichTextBox x:Name="JobDescription" IsReadOnly="True"
 				IsDocumentEnabled="True"
 				VerticalScrollBarVisibility="Auto">

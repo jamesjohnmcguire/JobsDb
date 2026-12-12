@@ -10,6 +10,7 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using DigitalZenWorks.JobsDb.Library.Models;
 using Microsoft.Win32;
 
@@ -20,6 +21,9 @@ internal sealed partial class MainWindow : Window
 {
 	private readonly JobsDashboardViewModel viewModel;
 	private readonly string? themePreferencePath;
+	private Window? previewWindow;
+	private GridLength dockedPreviewHeight;
+	private double dockedPreviewMinimumHeight;
 
 	/// <summary>
 	/// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -57,6 +61,10 @@ internal sealed partial class MainWindow : Window
 		};
 
 		ThemeMode = mode;
+		if (previewWindow != null)
+		{
+			previewWindow.ThemeMode = mode;
+		}
 	}
 
 #pragma warning restore WPF0001
@@ -137,6 +145,61 @@ internal sealed partial class MainWindow : Window
 		}
 
 		return JobsGrid.Items[nextIndex] as Job;
+	}
+
+	private Window CreatePreviewWindow()
+	{
+		PostingPreview preview = new PostingPreview();
+		Binding descriptionBinding = new Binding(
+			nameof(JobsDashboardViewModel.SelectedDescription));
+		preview.SetBinding(
+			PostingPreview.DescriptionProperty, descriptionBinding);
+		preview.Margin = new Thickness(12);
+
+		Window window = new Window();
+		window.Title = "Posting Preview";
+		window.Owner = this;
+		window.DataContext = viewModel;
+		window.Content = preview;
+		window.Width = 680;
+		window.Height = 520;
+		window.MinWidth = 420;
+		window.MinHeight = 280;
+		window.ShowInTaskbar = false;
+		window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+		window.Closed += PreviewWindow_Closed;
+		return window;
+	}
+
+	private void PopOutPreview_Click(object sender, RoutedEventArgs arguments)
+	{
+		if (previewWindow != null)
+		{
+			previewWindow.Activate();
+			return;
+		}
+
+		Window window = CreatePreviewWindow();
+		previewWindow = window;
+		string theme = ThemeSelector.SelectedValue as string ?? "Dark";
+		ApplyTheme(theme);
+		window.Show();
+
+		dockedPreviewHeight = PreviewRow.Height;
+		dockedPreviewMinimumHeight = PreviewRow.MinHeight;
+		PreviewRow.MinHeight = 0;
+		PreviewRow.Height = new GridLength(0);
+		PreviewSplitter.Visibility = Visibility.Collapsed;
+		PostingPreviewPane.Visibility = Visibility.Collapsed;
+	}
+
+	private void PreviewWindow_Closed(object? sender, EventArgs arguments)
+	{
+		previewWindow = null;
+		PreviewRow.Height = dockedPreviewHeight;
+		PreviewRow.MinHeight = dockedPreviewMinimumHeight;
+		PreviewSplitter.Visibility = Visibility.Visible;
+		PostingPreviewPane.Visibility = Visibility.Visible;
 	}
 
 	private async void ImportEmails_Click(object sender, RoutedEventArgs e)

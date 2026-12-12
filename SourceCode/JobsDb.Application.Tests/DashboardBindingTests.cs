@@ -181,6 +181,79 @@ internal sealed class DashboardBindingTests
 	}
 
 	/// <summary>
+	/// Checks that the detached preview shares selection and posting actions.
+	/// </summary>
+	[Test]
+	public void PopOutPreview_FollowsSelectionAndRestoresDockedPane()
+	{
+		Job firstJob = new Job { Id = 1, Title = "First posting" };
+		Job secondJob = new Job { Id = 2, Title = "Second posting" };
+		List<Job> jobs = new List<Job> { firstJob, secondJob };
+		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
+		queries.Setup(service => service.GetJobsAsync(false))
+			.ReturnsAsync(jobs);
+		Mock<IJobPriorityService> priorities = new Mock<IJobPriorityService>();
+		priorities.Setup(service => service.SetPriorityAsync(
+			secondJob.Id, JobPriority.High)).ReturnsAsync(true);
+		Mock<IJobApplicationService> applications =
+			new Mock<IJobApplicationService>();
+		applications.Setup(service =>
+			service.SetAppliedAsync(firstJob.Id, true))
+			.ReturnsAsync(true);
+		JobsDashboardViewModel viewModel = new JobsDashboardViewModel(
+			queries.Object,
+			jobPriorities: priorities.Object,
+			jobApplications: applications.Object);
+		MainWindow window = new MainWindow(viewModel);
+		window.ShowActivated = false;
+		window.ShowInTaskbar = false;
+		try
+		{
+			window.Show();
+			Dispatcher.CurrentDispatcher.Invoke(
+				() => { }, DispatcherPriority.ApplicationIdle);
+
+			PostingPreview docked = (PostingPreview)window.FindName(
+				"PostingPreviewPane");
+			Button popOut = (Button)window.FindName("PopOutPreviewButton");
+			popOut.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Assert.That(window.OwnedWindows.Count, Is.EqualTo(1));
+			Window detachedWindow = window.OwnedWindows[0];
+			PostingPreview detached = (PostingPreview)detachedWindow.Content;
+			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Collapsed));
+
+			viewModel.SelectedJob = secondJob;
+			TextBlock heading = (TextBlock)detached.FindName("PostingTitle");
+			Assert.That(heading.Text, Is.EqualTo(secondJob.Title));
+			Assert.That(detached.FindName("ImportEmailsButton"), Is.Null);
+
+			Button priority = (Button)detached.FindName("PreviewHighPriority");
+			priority.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			priorities.Verify(
+				service => service.SetPriorityAsync(
+					secondJob.Id, JobPriority.High),
+				Times.Once);
+			Assert.That(heading.Text, Is.EqualTo(firstJob.Title));
+
+			Button applied = (Button)detached.FindName("PreviewApplied");
+			applied.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			applications.Verify(
+				service => service.SetAppliedAsync(firstJob.Id, true),
+				Times.Once);
+			Assert.That(priority.IsEnabled, Is.False);
+			Assert.That(applied.IsEnabled, Is.False);
+
+			detachedWindow.Close();
+			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Visible));
+			Assert.That(window.OwnedWindows.Count, Is.Zero);
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	/// <summary>
 	/// Checks the default theme, live switching, and saved selection.
 	/// </summary>
 	[Test]

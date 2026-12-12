@@ -9,6 +9,7 @@ namespace DigitalZenWorks.JobsDb.Application;
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using DigitalZenWorks.JobsDb.Library.Models;
 
 /// <summary>
 /// Shows the selected posting's title, address, and description.
@@ -70,6 +71,28 @@ internal sealed partial class PostingPreview : UserControl
 		if (DataContext is JobsDashboardViewModel viewModel)
 		{
 			viewModel.OpenSelectedPosting();
+		}
+	}
+
+	private async void Applied_Click(object sender, RoutedEventArgs arguments)
+	{
+		if (DataContext is JobsDashboardViewModel viewModel &&
+			viewModel.SelectedJob is Job job)
+		{
+			await viewModel.ToggleAppliedAsync(job, nextJobId: null)
+				.ConfigureAwait(true);
+		}
+	}
+
+	private async void Priority_Click(object sender, RoutedEventArgs arguments)
+	{
+		if (DataContext is JobsDashboardViewModel viewModel &&
+			viewModel.SelectedJob is Job job &&
+			sender is Button button &&
+			button.CommandParameter is JobPriority priority)
+		{
+			await viewModel.SetPriorityAsync(job, priority, nextJobId: null)
+				.ConfigureAwait(true);
 		}
 	}
 
