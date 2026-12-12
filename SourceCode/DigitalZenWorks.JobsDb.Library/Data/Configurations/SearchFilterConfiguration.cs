@@ -4,7 +4,7 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library.Data;
+namespace DigitalZenWorks.JobsDb.Library.Data.Configurations;
 
 using System;
 using DigitalZenWorks.JobsDb.Library.Scrapers;
@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 /// <summary>
-/// EF Core configuration for the SearchFilter builder.
+/// Maps the SearchFilter entity in EF Core.
 /// Auto-discovered and applied via ModelBuilder.ApplyConfigurationsFromAssembly.
 /// </summary>
 public class SearchFilterConfiguration : IEntityTypeConfiguration<SearchFilter>
