@@ -8,7 +8,7 @@ resultCode=$?
 
 if [ "$resultCode" -eq 0 ]; then
 	printf 'Rebuilding solution...\n'
-	dotnet build --configuration Debug --target:Rebuild
+	dotnet build --configuration Release -restore --target:Rebuild
 	resultCode=$?
 fi
 
@@ -16,7 +16,7 @@ if [[ ${1:-} == "release" ]] ; then
 
 	if [ "$resultCode" -eq 0 ]; then
 		printf 'Building Release JobsDb.CommandLine	...\n'
-		dotnet publish JobsDb.CommandLine/JobsDb.CommandLine.csproj --configuration Release --runtime win-x64 --self-contained -p:PublishReadyToRun=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded --output JobsDb.CommandLine/Release/win-x64
+		dotnet publish --configuration Release --output JobsDb.CommandLine/Release/win-x64 -p:DebugType=embedded;IncludeNativeLibrariesForSelfExtract=true;PublishReadyToRun=true;PublishSingleFile=true --runtime win-x64 --self-contained JobsDb.CommandLine/JobsDb.CommandLine.csproj
 		resultCode=$?
 	fi
 

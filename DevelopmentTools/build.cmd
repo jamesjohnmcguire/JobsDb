@@ -29,7 +29,7 @@ GOTO :EOF
 :release
 ECHO.
 ECHO Building Release JobsDb.CommandLine...
-dotnet publish --configuration Release --output JobsDb.CommandLine/Release/win-x64 -p:DebugType=embedded;IncludeNativeLibrariesForSelfExtract=true;PublishReadyToRun=true;PublishSingleFile=true --runtime win-x64 --self-contained -target:rebuild JobsDb.CommandLine/JobsDb.CommandLine.csproj
+dotnet publish --configuration Release --output JobsDb.CommandLine/Release/win-x64 -p:DebugType=embedded;IncludeNativeLibrariesForSelfExtract=true;PublishReadyToRun=true;PublishSingleFile=true -restore --runtime win-x64 --self-contained -target:Rebuild JobsDb.CommandLine/JobsDb.CommandLine.csproj
 IF NOT "%ERRORLEVEL%"=="0" GOTO error
 
 MOVE /Y "JobsDb.CommandLine\Release\win-x64\jobsdb.exe" "%~dp0jobsdb.exe"
