@@ -4,12 +4,12 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library.Scrapers;
+namespace DigitalZenWorks.JobsDb.Library.Repositories;
 
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using DigitalZenWorks.JobsDb.Library.Repositories;
+using DigitalZenWorks.JobsDb.Library.Scrapers;
 using Microsoft.EntityFrameworkCore;
 
 /// <summary>
