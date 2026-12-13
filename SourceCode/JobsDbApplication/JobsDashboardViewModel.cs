@@ -399,8 +399,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// </summary>
 	/// <param name="job">The posting to update.</param>
 	/// <param name="nextJobId">The adjacent row, when available.</param>
+	/// <param name="confirmClearApplied">
+	/// The confirmation action before clearing an applied mark.
+	/// </param>
 	/// <returns>A task that completes after the outcome is reported.</returns>
-	public async Task ToggleAppliedAsync(Job job, int? nextJobId)
+	public async Task ToggleAppliedAsync(
+		Job job, int? nextJobId, Func<bool> confirmClearApplied)
 	{
 		if (jobApplications == null || !CanLoad || !jobs.Contains(job) ||
 			job.Status is not (ApplicationStatus.NotApplied or
@@ -410,6 +414,11 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		}
 
 		bool applied = job.Status == ApplicationStatus.NotApplied;
+		if (!applied && !confirmClearApplied())
+		{
+			return;
+		}
+
 		isSavingReview = true;
 		NotifyOperationAvailability();
 		try

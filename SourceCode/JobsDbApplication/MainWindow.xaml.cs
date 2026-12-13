@@ -25,6 +25,7 @@ internal sealed partial class MainWindow : Window
 {
 	private readonly JobsDashboardViewModel viewModel;
 	private readonly string? themePreferencePath;
+	private readonly Func<Window, bool> confirmClearApplied;
 	private Window? previewWindow;
 	private GridLength dockedPreviewHeight;
 	private double dockedPreviewMinimumHeight;
@@ -41,16 +42,23 @@ internal sealed partial class MainWindow : Window
 	/// <param name="startupWorkArea">
 	/// The usable desktop area, or null to use the primary display.
 	/// </param>
+	/// <param name="confirmClearApplied">
+	/// The confirmation prompt, or null to show the standard dialog.
+	/// </param>
 	internal MainWindow(
 		JobsDashboardViewModel viewModel,
 		string? themePreferencePath = null,
-		Rect? startupWorkArea = null)
+		Rect? startupWorkArea = null,
+		Func<Window, bool>? confirmClearApplied = null)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 		InitializeComponent();
 		Rect workArea = startupWorkArea ?? SystemParameters.WorkArea;
 		FitToWorkArea(workArea);
 		this.viewModel = viewModel;
+		this.confirmClearApplied =
+			confirmClearApplied ?? ShowClearAppliedConfirmation;
+		PostingPreviewPane.ConfirmClearApplied = this.confirmClearApplied;
 		DataContext = viewModel;
 		this.themePreferencePath = themePreferencePath;
 		string theme = DashboardThemePreference.Load(themePreferencePath);
@@ -58,6 +66,18 @@ internal sealed partial class MainWindow : Window
 		ThemeSelector.SelectedValue = theme;
 		ThemeSelector.SelectionChanged += ThemeSelector_SelectionChanged;
 		Loaded += MainWindow_Loaded;
+	}
+
+	private static bool ShowClearAppliedConfirmation(Window owner)
+	{
+		MessageBoxResult result = MessageBox.Show(
+			owner,
+			"Clear the Applied mark for this posting?",
+			"Clear Applied Mark",
+			MessageBoxButton.YesNo,
+			MessageBoxImage.Question,
+			MessageBoxResult.No);
+		return result == MessageBoxResult.Yes;
 	}
 
 	private static DependencyObject? FindPostingDoubleClickTarget(
@@ -177,7 +197,8 @@ internal sealed partial class MainWindow : Window
 		if (sender is Button button && button.DataContext is Job job)
 		{
 			Job? nextJob = FindAdjacentPosting(job);
-			await viewModel.ToggleAppliedAsync(job, nextJob?.Id)
+			await viewModel.ToggleAppliedAsync(
+				job, nextJob?.Id, () => confirmClearApplied(this))
 				.ConfigureAwait(true);
 		}
 	}
@@ -202,6 +223,7 @@ internal sealed partial class MainWindow : Window
 	private Window CreatePreviewWindow()
 	{
 		PostingPreview preview = new PostingPreview();
+		preview.ConfirmClearApplied = confirmClearApplied;
 		Binding descriptionBinding = new Binding(
 			nameof(JobsDashboardViewModel.SelectedDescription));
 		preview.SetBinding(

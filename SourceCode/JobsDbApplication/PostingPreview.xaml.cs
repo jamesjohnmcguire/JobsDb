@@ -50,6 +50,11 @@ internal sealed partial class PostingPreview : UserControl
 		}
 	}
 
+	/// <summary>
+	/// Gets or sets the confirmation prompt for clearing an applied mark.
+	/// </summary>
+	internal Func<Window, bool>? ConfirmClearApplied { get; set; }
+
 	private static void OnDescriptionChanged(
 		DependencyObject sender, DependencyPropertyChangedEventArgs arguments)
 	{
@@ -79,7 +84,8 @@ internal sealed partial class PostingPreview : UserControl
 		if (DataContext is JobsDashboardViewModel viewModel &&
 			viewModel.SelectedJob is Job job)
 		{
-			await viewModel.ToggleAppliedAsync(job, nextJobId: null)
+			await viewModel.ToggleAppliedAsync(
+				job, nextJobId: null, RequestClearAppliedConfirmation)
 				.ConfigureAwait(true);
 		}
 	}
@@ -94,6 +100,12 @@ internal sealed partial class PostingPreview : UserControl
 			await viewModel.SetPriorityAsync(job, priority, nextJobId: null)
 				.ConfigureAwait(true);
 		}
+	}
+
+	private bool RequestClearAppliedConfirmation()
+	{
+		Window? owner = Window.GetWindow(this);
+		return owner != null && ConfirmClearApplied?.Invoke(owner) == true;
 	}
 
 	private void RenderDescription(string description)

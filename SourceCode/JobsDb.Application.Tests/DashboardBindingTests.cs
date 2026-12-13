@@ -95,7 +95,11 @@ internal sealed class DashboardBindingTests
 				manager.JobPriorities,
 				manager.JobApplications);
 			viewModel.LoadJobsAsync().GetAwaiter().GetResult();
-			MainWindow window = new MainWindow(viewModel);
+			Queue<bool> clearResponses = new Queue<bool>();
+			clearResponses.Enqueue(false);
+			clearResponses.Enqueue(true);
+			MainWindow window = new MainWindow(
+				viewModel, confirmClearApplied: _ => clearResponses.Dequeue());
 			try
 			{
 				FrameworkElement dashboard = (FrameworkElement)window.Content;
@@ -177,6 +181,7 @@ internal sealed class DashboardBindingTests
 				CheckColumnAlignment(grid);
 				SavePreview(dashboard);
 				CheckAppliedToggle(grid, tabs, manager, firstJob.Id);
+				Assert.That(clearResponses, Is.Empty);
 			}
 			finally
 			{
@@ -242,7 +247,14 @@ internal sealed class DashboardBindingTests
 			queries.Object,
 			jobPriorities: priorities.Object,
 			jobApplications: applications.Object);
-		MainWindow window = new MainWindow(viewModel);
+		List<Window> confirmationOwners = new List<Window>();
+		MainWindow window = new MainWindow(
+			viewModel,
+			confirmClearApplied: owner =>
+			{
+				confirmationOwners.Add(owner);
+				return false;
+			});
 		window.ShowActivated = false;
 		window.ShowInTaskbar = false;
 		try
@@ -299,12 +311,17 @@ internal sealed class DashboardBindingTests
 				Times.Once);
 			Assert.That(priority.IsEnabled, Is.False);
 			Assert.That(applied.IsEnabled, Is.False);
+			Assert.That(confirmationOwners, Is.Empty);
 
 			viewModel.SelectedReviewTab = 1;
 			grid.SelectedItem = firstJob;
 			grid.UpdateLayout();
 			CheckPreviewAppliedMark(detached, FindAppliedButton(grid, 0));
 			Assert.That(appliedLabel.Text, Is.EqualTo("Applied"));
+			ClickAppliedButton(applied);
+			Assert.That(confirmationOwners.Count, Is.EqualTo(1));
+			Assert.That(confirmationOwners[0], Is.SameAs(detachedWindow));
+			Assert.That(firstJob.Status, Is.EqualTo(ApplicationStatus.Applied));
 			grid.SelectedItem = secondJob;
 			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Bold));
 			Button mediumPriority = (Button)detached.FindName(
@@ -319,6 +336,16 @@ internal sealed class DashboardBindingTests
 			detachedWindow.Close();
 			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Visible));
 			Assert.That(window.OwnedWindows.Count, Is.Zero);
+
+			grid.SelectedItem = firstJob;
+			Button dockedApplied = (Button)docked.FindName("PreviewApplied");
+			ClickAppliedButton(dockedApplied);
+			Assert.That(confirmationOwners.Count, Is.EqualTo(2));
+			Assert.That(confirmationOwners[1], Is.SameAs(window));
+			Assert.That(firstJob.Status, Is.EqualTo(ApplicationStatus.Applied));
+			applications.Verify(
+				service => service.SetAppliedAsync(firstJob.Id, false),
+				Times.Never);
 		}
 		finally
 		{
@@ -500,6 +527,10 @@ internal sealed class DashboardBindingTests
 		applied = FindAppliedButton(grid, 1);
 		Assert.That(applied.Content, Is.EqualTo("\u2713"));
 		Assert.That(applied.IsEnabled, Is.True);
+		ClickAppliedButton(applied);
+		Assert.That(applied.Content, Is.EqualTo("\u2713"));
+		CheckStoredStatus(manager, jobId, ApplicationStatus.Applied);
+
 		ClickAppliedButton(applied);
 		Assert.That(grid.Items.Count, Is.EqualTo(2));
 		CheckStoredStatus(manager, jobId, ApplicationStatus.NotApplied);
