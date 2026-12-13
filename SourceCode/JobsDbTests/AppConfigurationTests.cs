@@ -8,7 +8,7 @@ namespace JobsDbTests;
 
 using System.Collections.ObjectModel;
 using System.Text.Json;
-using DigitalZenWorks.JobsDb.Library;
+using DigitalZenWorks.JobsDb.Library.Configuration;
 using NUnit.Framework;
 
 /// <summary>

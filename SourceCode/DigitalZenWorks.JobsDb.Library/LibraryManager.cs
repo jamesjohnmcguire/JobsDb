@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using DigitalZenWorks.JobsDb.Library.Configuration;
 using DigitalZenWorks.JobsDb.Library.EmailImport;
 using DigitalZenWorks.JobsDb.Library.Repositories;
 using DigitalZenWorks.JobsDb.Library.Scrapers;

@@ -10,7 +10,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
-using DigitalZenWorks.JobsDb.Library;
+using DigitalZenWorks.JobsDb.Library.Configuration;
 using NUnit.Framework;
 using Serilog.Core;
 

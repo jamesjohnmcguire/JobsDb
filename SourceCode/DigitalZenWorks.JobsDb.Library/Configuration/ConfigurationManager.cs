@@ -4,7 +4,7 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library;
+namespace DigitalZenWorks.JobsDb.Library.Configuration;
 
 using System;
 using System.IO;

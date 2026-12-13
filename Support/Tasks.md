@@ -51,7 +51,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 ## Diagnostics and tests
 
 - [ ] **Refactor** — Put each class in its own source file, including nested helper classes such as `CookieData`. Preserve their intended visibility.
-- [ ] **Refactor** - Review JobsDb namespaces and align them with project and feature boundaries in small batches. Review moving application settings and their loader into `Configuration`, move `ScraperLogRepository` alongside the other repositories, and choose an owner for `SearchFilter`. Align the EF context namespaces during the data-access extraction.
+- [ ] **Refactor** - Review JobsDb namespaces and align them with project and feature boundaries in small batches. Move `ScraperLogRepository` alongside the other repositories and choose an owner for `SearchFilter`. Align the EF context namespaces during the data-access extraction.
 - [ ] **Refactor** — Address remaining build warnings in small batches, starting with nullability and resource lifetime. Review submodule warnings separately.
 - [ ] **Test** — Verify database tests use fresh mutable fixtures.
 

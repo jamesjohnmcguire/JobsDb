@@ -16,6 +16,7 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
+using DigitalZenWorks.JobsDb.Library.Configuration;
 using DigitalZenWorks.JobsDb.Library.Models;
 using DigitalZenWorks.JobsDb.Library.Repositories;
 using DigitalZenWorks.JobsDb.Library.Services;

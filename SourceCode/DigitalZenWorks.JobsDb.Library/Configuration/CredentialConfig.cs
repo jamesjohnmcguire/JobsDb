@@ -4,7 +4,7 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library;
+namespace DigitalZenWorks.JobsDb.Library.Configuration;
 
 /// <summary>
 /// Holds the JSON credential settings for one source.
