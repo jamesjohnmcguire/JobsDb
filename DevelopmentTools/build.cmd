@@ -4,32 +4,36 @@ SETLOCAL
 PUSHD "%~dp0..\SourceCode"
 IF ERRORLEVEL 1 EXIT /B 1
 
+ECHO.
 ECHO Updating database...
 CALL "%~dp0updateDatabase.cmd" %*
 IF NOT "%ERRORLEVEL%"=="0" GOTO error
 
+ECHO.
 ECHO Rebuilding solution...
-dotnet build --configuration Debug --target:Rebuild
-IF NOT "%ERRORLEVEL%"=="0" GOTO error
-
-IF /I "%~1"=="release" GOTO release
-GOTO :test
-
-:release
-ECHO Building Release JobsDb.CommandLine...
-dotnet publish JobsDb.CommandLine/JobsDb.CommandLine.csproj --configuration Release --runtime win-x64 --self-contained -p:PublishReadyToRun=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=embedded --output JobsDb.CommandLine/Release/win-x64
-IF NOT "%ERRORLEVEL%"=="0" GOTO error
-
-MOVE /Y "JobsDb.CommandLine\Release\win-x64\jobsdb.exe" "%~dp0jobsdb.exe"
+dotnet build --configuration Release -restore --target:Rebuild
 IF NOT "%ERRORLEVEL%"=="0" GOTO error
 
 :test
-ECHO Running all tests...
+ECHO.
+ECHO Running Automated Tests...
 CALL "%~dp0test.cmd"
 IF NOT "%ERRORLEVEL%"=="0" GOTO error
 
 POPD
 EXIT /B 0
+
+IF /I "%~1"=="release" GOTO release
+GOTO :EOF
+
+:release
+ECHO.
+ECHO Building Release JobsDb.CommandLine...
+dotnet publish --configuration Release --output JobsDb.CommandLine/Release/win-x64 -p:DebugType=embedded;IncludeNativeLibrariesForSelfExtract=true;PublishReadyToRun=true;PublishSingleFile=true --runtime win-x64 --self-contained -target:rebuild JobsDb.CommandLine/JobsDb.CommandLine.csproj
+IF NOT "%ERRORLEVEL%"=="0" GOTO error
+
+MOVE /Y "JobsDb.CommandLine\Release\win-x64\jobsdb.exe" "%~dp0jobsdb.exe"
+IF NOT "%ERRORLEVEL%"=="0" GOTO error
 
 :error
 SET "resultCode=%ERRORLEVEL%"

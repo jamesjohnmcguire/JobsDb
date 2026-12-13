@@ -8,7 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library.Repositories;
 
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using DigitalZenWorks.JobsDb.Library.Scrapers;
+using DigitalZenWorks.JobsDb.Library.Models;
 
 /// <summary>
 /// Defines storage operations for saved search filters.

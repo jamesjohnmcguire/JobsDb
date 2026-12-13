@@ -6,7 +6,7 @@
 
 namespace JobsDbTests;
 
-using DigitalZenWorks.JobsDb.Library.Scrapers;
+using DigitalZenWorks.JobsDb.Library.Models;
 using NUnit.Framework;
 
 /// <summary>

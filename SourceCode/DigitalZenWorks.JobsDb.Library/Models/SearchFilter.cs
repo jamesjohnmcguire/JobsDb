@@ -4,7 +4,7 @@
 // </copyright>
 /////////////////////////////////////////////////////////////////////////////
 
-namespace DigitalZenWorks.JobsDb.Library.Scrapers;
+namespace DigitalZenWorks.JobsDb.Library.Models;
 
 using System;
 using System.ComponentModel.DataAnnotations;

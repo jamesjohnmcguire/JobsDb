@@ -250,7 +250,7 @@ partial class JobsDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ScraperLogs");
             });
 
-        modelBuilder.Entity("DigitalZenWorks.JobsDb.Library.Scrapers.SearchFilter", b =>
+        modelBuilder.Entity("DigitalZenWorks.JobsDb.Library.Models.SearchFilter", b =>
             {
                 b.Property<int>("Id")
                     .ValueGeneratedOnAdd()

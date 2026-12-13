@@ -7,7 +7,7 @@
 namespace DigitalZenWorks.JobsDb.Library.Data.Configurations;
 
 using System;
-using DigitalZenWorks.JobsDb.Library.Scrapers;
+using DigitalZenWorks.JobsDb.Library.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
