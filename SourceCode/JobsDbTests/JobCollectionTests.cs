@@ -156,6 +156,46 @@ internal sealed class JobCollectionTests : BaseTestsSupport
 		Assert.That(reloaded[0].Title, Is.EqualTo("Updated independently"));
 	}
 
+	/// <summary>
+	/// Verifies that archive and restore preserve the job's review state.
+	/// </summary>
+	/// <returns>A task that completes after checking both writes.</returns>
+	[Test]
+	public async Task SetArchivedAsync_ArchiveAndRestore_PreserveReviewState()
+	{
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
+		JobRepository repository = new JobRepository(context);
+		Job job = CreateJob("Reviewed");
+		job.Priority = (int)JobPriority.High;
+		job.Status = ApplicationStatus.Applied;
+		await repository.AddAsync(job).ConfigureAwait(false);
+		using LibraryManager manager = LibraryManager.Initialize(TestDbPath);
+
+		bool archived = await manager.JobArchive.SetArchivedAsync(
+			job.Id, archived: true).ConfigureAwait(false);
+		Assert.That(archived, Is.True);
+		List<Job> activeJobs = await manager.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Assert.That(activeJobs, Is.Empty);
+
+		List<Job> allJobs = await manager.JobQueries.GetJobsAsync(
+			includeArchived: true).ConfigureAwait(false);
+		Assert.That(allJobs, Has.Count.EqualTo(1));
+		Assert.That(allJobs[0].IsArchived, Is.True);
+
+		bool restored = await manager.JobArchive.SetArchivedAsync(
+			job.Id, archived: false).ConfigureAwait(false);
+		Assert.That(restored, Is.True);
+		activeJobs = await manager.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Assert.That(activeJobs, Has.Count.EqualTo(1));
+		Job restoredJob = activeJobs[0];
+		Assert.That(restoredJob.Id, Is.EqualTo(job.Id));
+		Assert.That(restoredJob.IsArchived, Is.False);
+		Assert.That(restoredJob.Priority, Is.EqualTo(job.Priority));
+		Assert.That(restoredJob.Status, Is.EqualTo(job.Status));
+	}
+
 	private static Job CreateJob(string title)
 	{
 		return new Job

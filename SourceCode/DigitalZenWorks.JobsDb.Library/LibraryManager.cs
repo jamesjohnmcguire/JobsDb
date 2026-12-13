@@ -25,6 +25,7 @@ public sealed class LibraryManager : IDisposable
 	private readonly IJobQueryService jobQueries;
 	private readonly IJobPriorityService jobPriorities;
 	private readonly IJobApplicationService jobApplications;
+	private readonly IJobArchiveService jobArchive;
 	private readonly IEmailImportService emailImports;
 	private readonly Lazy<IJobRefreshService> refreshService;
 	private bool disposed;
@@ -38,6 +39,7 @@ public sealed class LibraryManager : IDisposable
 		jobPriorities = new DatabaseJobPriorityService(CreateOperationContext);
 		jobApplications = new DatabaseJobApplicationService(
 			CreateOperationContext);
+		jobArchive = new DatabaseJobArchiveService(CreateOperationContext);
 		emailImports = new EmailImportService(
 			CreateOperationContext, CreateEmailJobParser());
 		refreshService = new Lazy<IJobRefreshService>(CreateRefreshService);
@@ -72,6 +74,16 @@ public sealed class LibraryManager : IDisposable
 		{
 			ObjectDisposedException.ThrowIf(disposed, this);
 			return jobApplications;
+		}
+	}
+
+	/// <summary>Gets the service for archiving and restoring jobs.</summary>
+	public IJobArchiveService JobArchive
+	{
+		get
+		{
+			ObjectDisposedException.ThrowIf(disposed, this);
+			return jobArchive;
 		}
 	}
 

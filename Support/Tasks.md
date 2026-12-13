@@ -17,7 +17,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Feature** — Filter the job collection using explicit lead criteria and show why listings match. Add pagination when list size warrants it.
 - [ ] **Feature** - Hide the Location column when the dashboard grid is narrow. Keep the location accessible in the selected posting details.
 - [ ] **Bug** - Align dashboard column headers with their cell text. Add horizontal padding to Source, Posted, and Applied.
-- [ ] **Feature** — Save later application stages, notes, and archive state through library operations. Provide a way to view archived jobs.
+- [ ] **Feature** — Save later application stages and notes through library operations.
 - [ ] **Feature** - Place a **Pull Information** button immediately above the description. Fetch and save available posting details from its URL through the library, then refresh the pane.
 - [ ] **Feature** — Add **Quick Apply** for the selected posting. Initially map it to LinkedIn's own quick-apply option. Enable it only when that option is confirmed, and show why it is disabled otherwise.
 - [ ] **Feature** — Add **Refresh Db** once the acquisition bugs below are addressed. Await the library refresh, reload the list, and report partial failures in the status line.
