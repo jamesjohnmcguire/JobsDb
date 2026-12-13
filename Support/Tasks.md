@@ -10,7 +10,6 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
-- [ ] **Polish** — Label the preview toggle **Applied** and put the same colored checkmark or X used by the grid to the right of the label.
 - [ ] **Feature** — Confirm before clearing **Applied** from the grid or preview. Leave the state unchanged when the user cancels.
 - [ ] **Feature** - Add an X button on each posting to hide it from the dashboard. Make hidden postings accessible for restoration.
 - [ ] **Feature** - Add a top-level **Purge** command with a confirmation dialog and an optional **From date** filter. Show what will be removed before confirming.

@@ -4,7 +4,12 @@
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 	xmlns:models="clr-namespace:DigitalZenWorks.JobsDb.Library.Models;assembly=DigitalZenWorks.JobsDb.Library">
 	<UserControl.Resources>
-		<ResourceDictionary Source="PriorityButtonStyles.xaml" />
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceDictionary Source="PriorityButtonStyles.xaml" />
+				<ResourceDictionary Source="AppliedMarkResources.xaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
 	</UserControl.Resources>
 	<GroupBox Padding="8">
 		<GroupBox.Header>
@@ -66,37 +71,45 @@
 				<Button x:Name="PreviewApplied" Click="Applied_Click">
 					<Button.Style>
 						<Style TargetType="Button">
-							<Setter Property="Content" Value="Mark Applied" />
+							<Setter Property="AutomationProperties.Name"
+								Value="Applied" />
 							<Setter Property="IsEnabled" Value="False" />
 							<Style.Triggers>
-								<DataTrigger Binding="{Binding SelectedJob.Status}"
-									Value="{x:Static models:ApplicationStatus.Applied}">
-									<Setter Property="Content"
-										Value="Mark Not Applied" />
-								</DataTrigger>
 								<MultiDataTrigger>
 									<MultiDataTrigger.Conditions>
 										<Condition Binding="{Binding CanEditApplied}"
 											Value="True" />
 										<Condition
-											Binding="{Binding SelectedJob.Status}"
+											Binding="{Binding SelectedApplicationStatus}"
 											Value="{x:Static models:ApplicationStatus.NotApplied}" />
 									</MultiDataTrigger.Conditions>
 									<Setter Property="IsEnabled" Value="True" />
+									<Setter Property="ToolTip" Value="Mark as applied" />
+									<Setter Property="AutomationProperties.Name"
+										Value="Mark as applied" />
 								</MultiDataTrigger>
 								<MultiDataTrigger>
 									<MultiDataTrigger.Conditions>
 										<Condition Binding="{Binding CanEditApplied}"
 											Value="True" />
 										<Condition
-											Binding="{Binding SelectedJob.Status}"
+											Binding="{Binding SelectedApplicationStatus}"
 											Value="{x:Static models:ApplicationStatus.Applied}" />
 									</MultiDataTrigger.Conditions>
 									<Setter Property="IsEnabled" Value="True" />
+									<Setter Property="ToolTip" Value="Clear applied mark" />
+									<Setter Property="AutomationProperties.Name"
+										Value="Clear applied mark" />
 								</MultiDataTrigger>
 							</Style.Triggers>
 						</Style>
 					</Button.Style>
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="Applied" />
+						<TextBlock x:Name="PreviewAppliedMark" Margin="6,0,0,0"
+							DataContext="{Binding SelectedApplicationStatus}"
+							Style="{StaticResource AppliedMarkText}" />
+					</StackPanel>
 				</Button>
 			</WrapPanel>
 			<RichTextBox x:Name="JobDescription" IsReadOnly="True"

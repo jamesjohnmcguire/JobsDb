@@ -10,6 +10,9 @@
 		Background="{DynamicResource WindowBackground}">
 		<DockPanel.Resources>
 			<DataTemplate x:Key="AppliedCell">
+				<DataTemplate.Resources>
+					<ResourceDictionary Source="AppliedMarkResources.xaml" />
+				</DataTemplate.Resources>
 				<Button x:Name="AppliedToggle" Click="Applied_Click"
 					Padding="6,0"
 					HorizontalAlignment="Center" FontWeight="Bold">
@@ -42,8 +45,9 @@
 
 					<Button.Style>
 						<Style TargetType="Button">
-							<Setter Property="Content" Value="&#x2713;" />
-							<Setter Property="Foreground" Value="#299357" />
+							<Setter Property="Content" Value="{StaticResource AppliedMark}" />
+							<Setter Property="Foreground"
+								Value="{StaticResource AppliedMarkBrush}" />
 							<Setter Property="ToolTip" Value="Applied" />
 							<Setter Property="AutomationProperties.Name"
 								Value="Applied" />
@@ -65,9 +69,9 @@
 									Value="{x:Static
 										models:ApplicationStatus.NotApplied}">
 									<Setter Property="Content"
-										Value="&#x2717;" />
+										Value="{StaticResource NotAppliedMark}" />
 									<Setter Property="Foreground"
-										Value="#CD434A" />
+										Value="{StaticResource NotAppliedMarkBrush}" />
 									<Setter Property="ToolTip"
 										Value="Mark as applied" />
 									<Setter Property="AutomationProperties.Name"

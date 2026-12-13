@@ -1,0 +1,28 @@
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:system="clr-namespace:System;assembly=mscorlib"
+	xmlns:models="clr-namespace:DigitalZenWorks.JobsDb.Library.Models;assembly=DigitalZenWorks.JobsDb.Library">
+	<system:String x:Key="AppliedMark">&#x2713;</system:String>
+	<system:String x:Key="NotAppliedMark">&#x2717;</system:String>
+	<SolidColorBrush x:Key="AppliedMarkBrush" Color="#299357" />
+	<SolidColorBrush x:Key="NotAppliedMarkBrush" Color="#CD434A" />
+	<Style x:Key="AppliedMarkText" TargetType="TextBlock">
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Text" Value="{StaticResource AppliedMark}" />
+		<Setter Property="Foreground"
+			Value="{StaticResource AppliedMarkBrush}" />
+		<Style.Triggers>
+			<DataTrigger Binding="{Binding}"
+				Value="{x:Static models:ApplicationStatus.NotApplied}">
+				<Setter Property="Text"
+					Value="{StaticResource NotAppliedMark}" />
+				<Setter Property="Foreground"
+					Value="{StaticResource NotAppliedMarkBrush}" />
+			</DataTrigger>
+			<DataTrigger Binding="{Binding}" Value="{x:Null}">
+				<Setter Property="Visibility" Value="Collapsed" />
+			</DataTrigger>
+		</Style.Triggers>
+	</Style>
+</ResourceDictionary>

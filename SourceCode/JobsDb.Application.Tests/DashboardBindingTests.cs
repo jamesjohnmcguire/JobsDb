@@ -288,6 +288,11 @@ internal sealed class DashboardBindingTests
 			Assert.That(heading.Text, Is.EqualTo(firstJob.Title));
 
 			Button applied = (Button)detached.FindName("PreviewApplied");
+			StackPanel appliedContent = (StackPanel)applied.Content;
+			TextBlock appliedLabel = (TextBlock)appliedContent.Children[0];
+			Assert.That(appliedLabel.Text, Is.EqualTo("Applied"));
+			grid.UpdateLayout();
+			CheckPreviewAppliedMark(detached, FindAppliedButton(grid, 0));
 			applied.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 			applications.Verify(
 				service => service.SetAppliedAsync(firstJob.Id, true),
@@ -296,6 +301,10 @@ internal sealed class DashboardBindingTests
 			Assert.That(applied.IsEnabled, Is.False);
 
 			viewModel.SelectedReviewTab = 1;
+			grid.SelectedItem = firstJob;
+			grid.UpdateLayout();
+			CheckPreviewAppliedMark(detached, FindAppliedButton(grid, 0));
+			Assert.That(appliedLabel.Text, Is.EqualTo("Applied"));
 			grid.SelectedItem = secondJob;
 			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Bold));
 			Button mediumPriority = (Button)detached.FindName(
@@ -497,6 +506,17 @@ internal sealed class DashboardBindingTests
 
 		tabs.SelectedIndex = 0;
 		Assert.That(((Job)grid.Items[0]).Id, Is.EqualTo(jobId));
+	}
+
+	private static void CheckPreviewAppliedMark(
+		PostingPreview preview, Button gridButton)
+	{
+		TextBlock mark = (TextBlock)preview.FindName("PreviewAppliedMark");
+		SolidColorBrush previewBrush = (SolidColorBrush)mark.Foreground;
+		SolidColorBrush gridBrush = (SolidColorBrush)gridButton.Foreground;
+
+		Assert.That(mark.Text, Is.EqualTo(gridButton.Content));
+		Assert.That(previewBrush.Color, Is.EqualTo(gridBrush.Color));
 	}
 
 	private static void ClickAppliedButton(Button button)

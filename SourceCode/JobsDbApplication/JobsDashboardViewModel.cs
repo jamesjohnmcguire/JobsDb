@@ -123,8 +123,20 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			selectedJob = value;
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(SelectedPriority));
+			OnPropertyChanged(nameof(SelectedApplicationStatus));
 			OnPropertyChanged(nameof(CanOpenPosting));
 			OnPropertyChanged(nameof(SelectedDescription));
+		}
+	}
+
+	/// <summary>
+	/// Gets the application status of the selected posting.
+	/// </summary>
+	public ApplicationStatus? SelectedApplicationStatus
+	{
+		get
+		{
+			return SelectedJob?.Status;
 		}
 	}
 
