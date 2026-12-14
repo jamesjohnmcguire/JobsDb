@@ -135,6 +135,7 @@ internal sealed class DashboardBindingTests
 				Assert.That(title.Text, Is.EqualTo(firstJob.Title));
 
 				CheckLongTitleCell(grid, (Job)grid.Items[1]);
+				CheckColumnAlignment(grid);
 				CheckPostingLinks(preview, description, opened, firstJob);
 
 				grid.SelectedItem = grid.Items[1];
@@ -159,16 +160,18 @@ internal sealed class DashboardBindingTests
 				Assert.That(grid.Items.Count, Is.EqualTo(1));
 				Assert.That(viewModel.SelectedJob!.Id, Is.EqualTo(firstJob.Id));
 
-				tabs.SelectedIndex = 1;
+				tabs.SelectedIndex = 4;
 				dashboard.UpdateLayout();
-				Assert.That(grid.Items.Count, Is.EqualTo(2));
-				Assert.That(((Job)grid.Items[0]).Id, Is.EqualTo(appliedJob.Id));
-				Assert.That(((Job)grid.Items[1]).Id, Is.EqualTo(secondJob.Id));
+				Assert.That(grid.Items, Has.Count.EqualTo(1));
 				Assert.That(
 					viewModel.SelectedJob!.Id, Is.EqualTo(appliedJob.Id));
-				grid.SelectedItem = grid.Items[1];
+
+				tabs.SelectedIndex = 2;
 				dashboard.UpdateLayout();
-				Button reviewedPriority = FindPriorityButton(grid, 1);
+				Assert.That(grid.Items, Has.Count.EqualTo(1));
+				Assert.That(
+					viewModel.SelectedJob!.Id, Is.EqualTo(secondJob.Id));
+				Button reviewedPriority = FindPriorityButton(grid, 0);
 				Assert.That(
 					reviewedPriority.FontWeight, Is.EqualTo(FontWeights.Bold));
 				Button previewPriority = (Button)preview.FindName(
@@ -179,8 +182,7 @@ internal sealed class DashboardBindingTests
 					((SolidColorBrush)previewPriority.Background).Color,
 					Is.EqualTo(
 						((SolidColorBrush)reviewedPriority.Background).Color));
-				CheckLongTitleCell(grid, (Job)grid.Items[1]);
-				CheckColumnAlignment(grid);
+				CheckLongTitleCell(grid, (Job)grid.Items[0]);
 				SavePreview(dashboard);
 				CheckAppliedToggle(grid, tabs, manager, firstJob.Id);
 				Assert.That(clearResponses, Is.Empty);
@@ -316,7 +318,7 @@ internal sealed class DashboardBindingTests
 			Assert.That(applied.IsEnabled, Is.False);
 			Assert.That(confirmationOwners, Is.Empty);
 
-			viewModel.SelectedReviewTab = 1;
+			viewModel.SelectedReviewTab = 4;
 			grid.SelectedItem = firstJob;
 			grid.UpdateLayout();
 			CheckPreviewAppliedMark(detached, FindAppliedButton(grid, 0));
@@ -325,12 +327,18 @@ internal sealed class DashboardBindingTests
 			Assert.That(confirmationOwners.Count, Is.EqualTo(1));
 			Assert.That(confirmationOwners[0], Is.SameAs(detachedWindow));
 			Assert.That(firstJob.Status, Is.EqualTo(ApplicationStatus.Applied));
+
+			viewModel.SelectedReviewTab = 1;
 			grid.SelectedItem = secondJob;
 			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Bold));
 			Button mediumPriority = (Button)detached.FindName(
 				"PreviewMediumPriority");
 			Assert.That(mediumPriority.FontWeight, Is.EqualTo(FontWeights.Normal));
 			mediumPriority.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			Assert.That(grid.Items, Is.Empty);
+			Assert.That(viewModel.SelectedJob, Is.Null);
+
+			viewModel.SelectedReviewTab = 2;
 			Assert.That(viewModel.SelectedJob, Is.SameAs(secondJob));
 			Assert.That(priority.FontWeight, Is.EqualTo(FontWeights.Normal));
 			Assert.That(
@@ -340,6 +348,7 @@ internal sealed class DashboardBindingTests
 			Assert.That(docked.Visibility, Is.EqualTo(Visibility.Visible));
 			Assert.That(window.OwnedWindows.Count, Is.Zero);
 
+			viewModel.SelectedReviewTab = 4;
 			grid.SelectedItem = firstJob;
 			Button dockedApplied = (Button)docked.FindName("PreviewApplied");
 			ClickPostingButton(dockedApplied);
@@ -546,7 +555,7 @@ internal sealed class DashboardBindingTests
 		Assert.That(grid.Items.Count, Is.Zero);
 		CheckStoredStatus(manager, jobId, ApplicationStatus.Applied);
 
-		tabs.SelectedIndex = 1;
+		tabs.SelectedIndex = 4;
 		grid.UpdateLayout();
 		Button interviewing = FindAppliedButton(grid, 0);
 		Assert.That(interviewing.IsEnabled, Is.False);
@@ -558,7 +567,7 @@ internal sealed class DashboardBindingTests
 		CheckStoredStatus(manager, jobId, ApplicationStatus.Applied);
 
 		ClickPostingButton(applied);
-		Assert.That(grid.Items.Count, Is.EqualTo(2));
+		Assert.That(grid.Items, Has.Count.EqualTo(1));
 		CheckStoredStatus(manager, jobId, ApplicationStatus.NotApplied);
 
 		tabs.SelectedIndex = 0;
@@ -581,7 +590,7 @@ internal sealed class DashboardBindingTests
 		ClickPostingButton(hide);
 		Assert.That(grid.Items, Is.Empty);
 
-		tabs.SelectedIndex = 2;
+		tabs.SelectedIndex = 5;
 		grid.UpdateLayout();
 		Assert.That(grid.Items, Has.Count.EqualTo(1));
 		Job hiddenJob = (Job)grid.Items[0];

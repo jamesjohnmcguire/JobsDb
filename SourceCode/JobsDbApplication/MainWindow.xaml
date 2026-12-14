@@ -265,7 +265,11 @@
 					</Style>
 				</TabControl.ItemContainerStyle>
 				<TabItem Header="Inbox" />
-				<TabItem Header="Reviewed" />
+				<TabItem Header="Reviewed - A" />
+				<TabItem Header="Reviewed - B" />
+				<TabItem Header="Reviewed - C" />
+				<TabItem Header="Unranked"
+					ToolTip="Reviewed postings without an A, B, or C priority" />
 				<TabItem Header="Hidden" />
 			</TabControl>
 			<DataGrid x:Name="JobsGrid" Grid.Row="2"

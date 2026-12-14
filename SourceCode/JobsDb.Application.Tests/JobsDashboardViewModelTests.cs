@@ -52,7 +52,7 @@ internal sealed class JobsDashboardViewModelTests
 	}
 
 	/// <summary>
-	/// Checks oldest-first Inbox and application-first Reviewed ordering.
+	/// Checks grouping and ordering across the dashboard tabs.
 	/// </summary>
 	/// <returns>A task that completes after checking the tab orders.</returns>
 	[Test]
@@ -66,12 +66,16 @@ internal sealed class JobsDashboardViewModelTests
 		Job olderHigh = CreatePosting(5, 1, priority: 5);
 		Job newerHigh = CreatePosting(6, 4, priority: 4);
 		Job medium = CreatePosting(7, 9, priority: 3);
+		Job appliedHigh = CreatePosting(
+			8, 1, ApplicationStatus.Applied, priority: 5);
+		Job hidden = CreatePosting(9, 3, priority: 5);
+		hidden.IsArchived = true;
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
 		queries.Setup(service => service.GetJobsAsync(true))
 			.ReturnsAsync(new List<Job>
 			{
 				medium, newest, newerHigh, interviewing, unrated,
-				olderHigh, oldest
+				olderHigh, oldest, appliedHigh, hidden
 			});
 		JobsDashboardViewModel viewModel =
 			new JobsDashboardViewModel(queries.Object);
@@ -81,11 +85,20 @@ internal sealed class JobsDashboardViewModelTests
 		Job[] expectedInbox = { oldest, newest };
 		Assert.That(viewModel.VisibleJobs, Is.EqualTo(expectedInbox));
 		viewModel.SelectedReviewTab = 1;
-		Job[] expectedReviewed =
-		{
-			interviewing, unrated, newerHigh, olderHigh, medium
-		};
-		Assert.That(viewModel.VisibleJobs, Is.EqualTo(expectedReviewed));
+		Job[] expectedHigh = { appliedHigh, newerHigh, olderHigh };
+		Assert.That(viewModel.VisibleJobs, Is.EqualTo(expectedHigh));
+
+		viewModel.SelectedReviewTab = 2;
+		Assert.That(viewModel.VisibleJobs, Is.EqualTo(new[] { medium }));
+
+		viewModel.SelectedReviewTab = 3;
+		Assert.That(viewModel.VisibleJobs, Is.EqualTo(new[] { interviewing }));
+
+		viewModel.SelectedReviewTab = 4;
+		Assert.That(viewModel.VisibleJobs, Is.EqualTo(new[] { unrated }));
+
+		viewModel.SelectedReviewTab = 5;
+		Assert.That(viewModel.VisibleJobs, Is.EqualTo(new[] { hidden }));
 	}
 
 	/// <summary>

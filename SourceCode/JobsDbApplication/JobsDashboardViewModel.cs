@@ -24,8 +24,12 @@ using DigitalZenWorks.JobsDb.Library.Services;
 /// </summary>
 internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 {
-	private const int ReviewedTab = 1;
-	private const int HiddenTab = 2;
+	private const int InboxTab = 0;
+	private const int ReviewedHighTab = 1;
+	private const int ReviewedMediumTab = 2;
+	private const int ReviewedLowTab = 3;
+	private const int UnrankedTab = 4;
+	private const int HiddenTab = 5;
 
 	private readonly IJobQueryService jobQueries;
 	private readonly Action<Uri> openPosting;
@@ -104,7 +108,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		set
 		{
 			if (selectedReviewTab == value ||
-				value is not (0 or ReviewedTab or HiddenTab))
+				value is < InboxTab or > HiddenTab)
 			{
 				return;
 			}
@@ -521,19 +525,34 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		return job.Status != ApplicationStatus.NotApplied;
 	}
 
-	private static bool IsReviewed(Job job)
+	private static int GetPostingTab(Job job)
 	{
-		return job.Priority.HasValue || HasApplicationStatus(job);
-	}
+		if (job.IsArchived)
+		{
+			return HiddenTab;
+		}
 
-	private static int GetReviewPriority(Job job)
-	{
 		return job.Priority switch
 		{
-			4 or 5 => 3,
-			3 => 2,
-			1 or 2 => 1,
-			_ => 0
+			4 or 5 => ReviewedHighTab,
+			3 => ReviewedMediumTab,
+			1 or 2 => ReviewedLowTab,
+			_ when job.Priority.HasValue || HasApplicationStatus(job) =>
+				UnrankedTab,
+			_ => InboxTab
+		};
+	}
+
+	private static string GetTabTitle(int tab)
+	{
+		return tab switch
+		{
+			ReviewedHighTab => "Reviewed - A",
+			ReviewedMediumTab => "Reviewed - B",
+			ReviewedLowTab => "Reviewed - C",
+			UnrankedTab => "Unranked",
+			HiddenTab => "Hidden",
+			_ => "Inbox"
 		};
 	}
 
@@ -548,26 +567,20 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	private void ApplySavedPriority(
 		Job job, JobPriority priority, int? nextJobId)
 	{
-		int rowIndex = visibleJobs.IndexOf(job);
-		bool movesToReviewed = rowIndex >= 0 && !IsReviewed(job);
-		int? selectedJobIdentifier = SelectedJob?.Id;
+		int previousTab = GetPostingTab(job);
 		job.Priority = (int)priority;
-		if (movesToReviewed)
+		int currentTab = GetPostingTab(job);
+		RefreshPostingSelection(job, currentTab, nextJobId);
+		StatusMessage = "Priority saved.";
+		if (previousTab != currentTab)
 		{
-			ApplyReviewFilter(nextJobId, rowIndex);
-			StatusMessage = "Priority saved. Posting moved to Reviewed.";
-		}
-		else
-		{
-			ApplyReviewFilter(selectedJobIdentifier);
-			StatusMessage = "Priority saved.";
+			string destination = GetTabTitle(currentTab);
+			StatusMessage = $"Priority saved. Posting moved to {destination}.";
 		}
 	}
 
 	private void ApplySavedApplication(Job job, bool applied, int? nextJobId)
 	{
-		int rowIndex = visibleJobs.IndexOf(job);
-		bool wasReviewed = IsReviewed(job);
 		job.Status = ApplicationStatus.NotApplied;
 		StatusMessage = "Applied mark removed.";
 		if (applied)
@@ -576,28 +589,29 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			StatusMessage = "Marked as applied.";
 		}
 
-		if (wasReviewed == IsReviewed(job))
-		{
-			ApplyReviewFilter(SelectedJob?.Id);
-		}
-		else
-		{
-			ApplyReviewFilter(nextJobId, Math.Max(rowIndex, 0));
-		}
+		int currentTab = GetPostingTab(job);
+		RefreshPostingSelection(job, currentTab, nextJobId);
 	}
 
 	private void ApplySavedArchive(Job job, bool archived, int? nextJobId)
 	{
+		job.IsArchived = archived;
+		int currentTab = GetPostingTab(job);
+		RefreshPostingSelection(job, currentTab, nextJobId);
+		StatusMessage = archived ? "Posting hidden." : "Posting restored.";
+	}
+
+	private void RefreshPostingSelection(Job job, int tab, int? nextJobId)
+	{
 		int rowIndex = visibleJobs.IndexOf(job);
 		int? preferredJobId = SelectedJob?.Id;
-		if (preferredJobId == job.Id)
+		if (selectedReviewTab != tab && preferredJobId == job.Id)
 		{
 			preferredJobId = nextJobId;
 		}
 
-		job.IsArchived = archived;
-		ApplyReviewFilter(preferredJobId, Math.Max(rowIndex, 0));
-		StatusMessage = archived ? "Posting hidden." : "Posting restored.";
+		int fallbackIndex = Math.Max(rowIndex, 0);
+		ApplyReviewFilter(preferredJobId, fallbackIndex);
 	}
 
 	private void ApplyReviewFilter(int? preferredJobId, int fallbackIndex = 0)
@@ -624,27 +638,25 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 	private List<Job> GetOrderedReviewJobs()
 	{
+		IEnumerable<Job> matchingJobs =
+			jobs.Where(job => GetPostingTab(job) == selectedReviewTab);
+		if (selectedReviewTab == InboxTab)
+		{
+			return matchingJobs.OrderBy(job => job.DatePosted)
+				.ThenBy(job => job.Id)
+				.ToList();
+		}
+
 		if (selectedReviewTab == HiddenTab)
 		{
-			return jobs.Where(job => job.IsArchived)
-				.OrderByDescending(job => job.DatePosted)
+			return matchingJobs.OrderByDescending(job => job.DatePosted)
 				.ThenByDescending(job => job.Id)
 				.ToList();
 		}
 
-		if (selectedReviewTab == ReviewedTab)
-		{
-			return jobs.Where(job => !job.IsArchived && IsReviewed(job))
-				.OrderByDescending(HasApplicationStatus)
-				.ThenByDescending(GetReviewPriority)
-				.ThenByDescending(job => job.DatePosted)
-				.ThenByDescending(job => job.Id)
-				.ToList();
-		}
-
-		return jobs.Where(job => !job.IsArchived && !IsReviewed(job))
-			.OrderBy(job => job.DatePosted)
-			.ThenBy(job => job.Id)
+		return matchingJobs.OrderByDescending(HasApplicationStatus)
+			.ThenByDescending(job => job.DatePosted)
+			.ThenByDescending(job => job.Id)
 			.ToList();
 	}
 
@@ -680,12 +692,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 	private void UpdateLoadedStatus()
 	{
-		string tab = selectedReviewTab switch
-		{
-			ReviewedTab => "Reviewed",
-			HiddenTab => "Hidden",
-			_ => "Inbox"
-		};
+		string tab = GetTabTitle(selectedReviewTab);
 		string label = visibleJobs.Count == 1 ? "posting" : "postings";
 		StatusMessage = $"{tab}: {visibleJobs.Count} {label}.";
 	}
