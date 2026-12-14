@@ -120,19 +120,21 @@
 			</DataTemplate>
 			<DataTemplate x:Key="ArchiveCell">
 				<Button x:Name="ArchiveButton" Click="Archive_Click"
-					Padding="6,0" HorizontalAlignment="Center"
+					Width="22" Height="22" Padding="0"
+					Background="Transparent" BorderThickness="0"
+					HorizontalAlignment="Center"
 					IsEnabled="{Binding DataContext.CanEditArchive,
 						RelativeSource={RelativeSource AncestorType=DataGrid}}">
 					<Button.Style>
 						<Style TargetType="Button">
-							<Setter Property="Content" Value="&#x00D7;" />
+
 							<Setter Property="ToolTip" Value="Hide posting" />
 							<Setter Property="AutomationProperties.Name"
 								Value="Hide posting" />
 							<Style.Triggers>
 								<DataTrigger Binding="{Binding IsArchived}"
 									Value="True">
-									<Setter Property="Content" Value="Restore" />
+
 									<Setter Property="ToolTip"
 										Value="Restore posting" />
 									<Setter Property="AutomationProperties.Name"
@@ -141,6 +143,26 @@
 							</Style.Triggers>
 						</Style>
 					</Button.Style>
+					<Path Width="12" Height="12" Stretch="Uniform"
+						StrokeThickness="1.5" StrokeStartLineCap="Round"
+						StrokeEndLineCap="Round"
+						Stroke="{Binding Foreground,
+							RelativeSource={RelativeSource AncestorType=Button}}">
+						<Path.Style>
+							<Style TargetType="Path">
+								<Setter Property="Data"
+									Value="M 1,1 L 9,9 M 9,1 L 1,9" />
+								<Style.Triggers>
+									<DataTrigger Binding="{Binding IsArchived}"
+										Value="True">
+										<Setter Property="Data"
+											Value="M 4,1 L 1,4 L 4,7 M 1,4 H 7
+												C 11,4 11,10 7,10 H 5" />
+									</DataTrigger>
+								</Style.Triggers>
+							</Style>
+						</Path.Style>
+					</Path>
 				</Button>
 			</DataTemplate>
 		</DockPanel.Resources>
@@ -181,16 +203,62 @@
 			</DockPanel>
 			<TabControl x:Name="ReviewTabs" Grid.Row="1" Margin="0,0,0,4"
 				SelectedIndex="{Binding SelectedReviewTab, Mode=TwoWay}">
-				<TabControl.Resources>
-					<SolidColorBrush x:Key="TabViewSelectedItemBorderBrush"
-						Color="{DynamicResource ControlStrongStrokeColorDefault}" />
-				</TabControl.Resources>
-				<TabItem Header="Inbox" Margin="0,0,3,0"
-					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
-				<TabItem Header="Reviewed" Margin="0,0,3,0"
-					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
-				<TabItem Header="Hidden"
-					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+				<TabControl.ItemContainerStyle>
+					<Style TargetType="TabItem">
+						<Setter Property="Padding" Value="12,5,12,8" />
+						<Setter Property="Margin" Value="0,0,3,0" />
+						<Setter Property="Template">
+							<Setter.Value>
+								<ControlTemplate TargetType="TabItem">
+									<Border x:Name="TabFace"
+										CornerRadius="4,4,0,0"
+										BorderThickness="1"
+										Background="Transparent"
+										BorderBrush="{DynamicResource
+											ControlStrongStrokeColorDefaultBrush}">
+										<Grid>
+											<ContentPresenter ContentSource="Header"
+												RecognizesAccessKey="True"
+												HorizontalAlignment="Center"
+												Margin="{TemplateBinding Padding}" />
+											<Border x:Name="SelectedTabIndicator"
+												Height="3" VerticalAlignment="Bottom"
+												Background="{DynamicResource
+													{x:Static SystemColors.HighlightBrushKey}}"
+												Visibility="Collapsed" />
+										</Grid>
+									</Border>
+									<ControlTemplate.Triggers>
+										<Trigger Property="IsMouseOver" Value="True">
+											<Setter TargetName="TabFace"
+												Property="Background"
+												Value="{DynamicResource
+													ControlFillColorSecondaryBrush}" />
+										</Trigger>
+										<Trigger Property="IsSelected" Value="True">
+											<Setter TargetName="SelectedTabIndicator"
+												Property="Visibility" Value="Visible" />
+										</Trigger>
+										<Trigger Property="IsKeyboardFocused" Value="True">
+											<Setter TargetName="TabFace"
+												Property="BorderBrush"
+												Value="{DynamicResource
+													{x:Static SystemColors.HighlightBrushKey}}" />
+										</Trigger>
+									</ControlTemplate.Triggers>
+								</ControlTemplate>
+							</Setter.Value>
+						</Setter>
+						<Style.Triggers>
+							<Trigger Property="IsSelected" Value="True">
+								<Setter Property="FontWeight" Value="SemiBold" />
+							</Trigger>
+						</Style.Triggers>
+					</Style>
+				</TabControl.ItemContainerStyle>
+				<TabItem Header="Inbox" />
+				<TabItem Header="Reviewed" />
+				<TabItem Header="Hidden" />
 			</TabControl>
 			<DataGrid x:Name="JobsGrid" Grid.Row="2"
 				MouseDoubleClick="Posting_MouseDoubleClick"
@@ -227,7 +295,8 @@
 						CellTemplate="{StaticResource AppliedCell}" />
 					<DataGridTemplateColumn Header="Priority" Width="108"
 						CellTemplate="{StaticResource PriorityCell}" />
-					<DataGridTemplateColumn Width="72" CanUserSort="False"
+					<DataGridTemplateColumn x:Name="ArchiveColumn"
+						Width="SizeToHeader" CanUserSort="False"
 						CellTemplate="{StaticResource ArchiveCell}" />
 				</DataGrid.Columns>
 			</DataGrid>

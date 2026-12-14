@@ -10,6 +10,10 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
+- [ ] **Feature (High priority)** - Split Reviewed into **Reviewed - A**, **Reviewed - B**, and **Reviewed - C**. Keep applied postings with no priority accessible, for example through an Unranked filter.
+- [ ] **Design (High priority)** - Define persistent rank within each reviewed priority. Specify initial ordering and how priority changes, hide, and restore affect rank. Add the rank field to the canonical SQL schema and an upgrade for existing databases.
+- [ ] **Feature** - Add compact **Up** and **Down** buttons within each reviewed priority tab. Save the order through the library and disable moves at the list boundaries.
+
 - [ ] **Feature** - Add a top-level **Purge** command with a confirmation dialog and an optional **From date** filter. Show what will be removed before confirming.
 - [ ] **Feature** - Size the listing viewport to show whole rows at the bottom when resizing the window or dragging the splitter.
 

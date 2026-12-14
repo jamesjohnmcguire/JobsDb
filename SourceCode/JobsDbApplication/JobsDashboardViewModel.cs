@@ -112,6 +112,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			selectedReviewTab = value;
 			OnPropertyChanged();
 			NotifyOperationAvailability();
+			OnPropertyChanged(nameof(ArchiveColumnHeader));
 			ApplyReviewFilter(null);
 			UpdateLoadedStatus();
 		}
@@ -251,6 +252,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// Gets a value indicating whether postings can be hidden or restored.
 	/// </summary>
 	public bool CanEditArchive => jobArchive != null && CanLoad;
+
+	/// <summary>
+	/// Gets the row action for the selected tab.
+	/// </summary>
+	public string ArchiveColumnHeader =>
+		selectedReviewTab == HiddenTab ? "Restore" : "Hide";
 
 	/// <summary>
 	/// Reloads listings and updates the selection and status.

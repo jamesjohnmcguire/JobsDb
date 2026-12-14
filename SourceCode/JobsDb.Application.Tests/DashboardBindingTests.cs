@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -545,8 +546,14 @@ internal sealed class DashboardBindingTests
 		DataGrid grid, TabControl tabs, LibraryManager manager, int jobId)
 	{
 		grid.UpdateLayout();
+		CheckActiveTabIndicator(tabs);
+		DataGridColumn archiveColumn = grid.Columns[^1];
+		Assert.That(archiveColumn.Header, Is.EqualTo("Hide"));
 		Button hide = FindArchiveButton(grid, 0);
-		Assert.That(hide.Content, Is.EqualTo("\u00d7"));
+		Assert.That(hide.Content, Is.TypeOf<System.Windows.Shapes.Path>());
+		Assert.That(
+			AutomationProperties.GetName(hide),
+			Is.EqualTo("Hide posting"));
 		Assert.That(hide.IsEnabled, Is.True);
 		ClickPostingButton(hide);
 		Assert.That(grid.Items, Is.Empty);
@@ -557,8 +564,13 @@ internal sealed class DashboardBindingTests
 		Job hiddenJob = (Job)grid.Items[0];
 		Assert.That(hiddenJob.Id, Is.EqualTo(jobId));
 		Assert.That(hiddenJob.IsArchived, Is.True);
+		CheckActiveTabIndicator(tabs);
+		Assert.That(archiveColumn.Header, Is.EqualTo("Restore"));
 		Button restore = FindArchiveButton(grid, 0);
-		Assert.That(restore.Content, Is.EqualTo("Restore"));
+		Assert.That(restore.Content, Is.TypeOf<System.Windows.Shapes.Path>());
+		Assert.That(
+			AutomationProperties.GetName(restore),
+			Is.EqualTo("Restore posting"));
 		Assert.That(restore.IsEnabled, Is.True);
 		ClickPostingButton(restore);
 		Assert.That(grid.Items, Is.Empty);
@@ -570,6 +582,20 @@ internal sealed class DashboardBindingTests
 		List<Job> storedJobs = manager.JobQueries.GetJobsAsync()
 			.GetAwaiter().GetResult();
 		Assert.That(storedJobs.Exists(job => job.Id == jobId), Is.True);
+	}
+
+	private static void CheckActiveTabIndicator(TabControl tabs)
+	{
+		foreach (TabItem tab in tabs.Items)
+		{
+			tab.ApplyTemplate();
+			Border indicator = (Border)tab.Template.FindName(
+				"SelectedTabIndicator", tab);
+			Visibility expected = tab.IsSelected
+				? Visibility.Visible
+				: Visibility.Collapsed;
+			Assert.That(indicator.Visibility, Is.EqualTo(expected));
+		}
 	}
 
 	private static Button FindArchiveButton(DataGrid grid, int row)

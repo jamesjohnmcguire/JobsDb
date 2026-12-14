@@ -60,6 +60,11 @@ internal sealed partial class MainWindow : Window
 			confirmClearApplied ?? ShowClearAppliedConfirmation;
 		PostingPreviewPane.ConfirmClearApplied = this.confirmClearApplied;
 		DataContext = viewModel;
+		Binding archiveHeader = new Binding(
+			nameof(JobsDashboardViewModel.ArchiveColumnHeader));
+		archiveHeader.Source = viewModel;
+		BindingOperations.SetBinding(
+			ArchiveColumn, DataGridColumn.HeaderProperty, archiveHeader);
 		this.themePreferencePath = themePreferencePath;
 		string theme = DashboardThemePreference.Load(themePreferencePath);
 		ApplyTheme(theme);
