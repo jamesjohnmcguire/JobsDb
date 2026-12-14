@@ -63,6 +63,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		IJobArchiveService? jobArchive = null)
 	{
 		ArgumentNullException.ThrowIfNull(jobQueries);
+
 		this.jobQueries = jobQueries;
 		this.openPosting = openPosting ?? PostingLauncher.Open;
 		this.jobPriorities = jobPriorities;
@@ -114,6 +115,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 			}
 
 			selectedReviewTab = value;
+
 			OnPropertyChanged();
 			NotifyOperationAvailability();
 			OnPropertyChanged(nameof(ArchiveColumnHeader));
@@ -135,6 +137,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		set
 		{
 			selectedJob = value;
+
 			OnPropertyChanged();
 			OnPropertyChanged(nameof(SelectedPriority));
 			OnPropertyChanged(nameof(SelectedApplicationStatus));
@@ -172,7 +175,8 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		get
 		{
-			Uri? address = PostingLauncher.GetWebAddress(SelectedJob?.SourceUrl);
+			string? soureUrl = SelectedJob?.SourceUrl;
+			Uri? address = PostingLauncher.GetWebAddress(soureUrl);
 			return address != null;
 		}
 	}
@@ -230,7 +234,8 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		get
 		{
-			return !isLoading && !isSavingReview;
+			bool result = !isLoading && !isSavingReview;
+			return result;
 		}
 	}
 
@@ -241,16 +246,25 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		get
 		{
-			return jobPriorities != null && CanLoad &&
+			bool result = jobPriorities != null && CanLoad &&
 				selectedReviewTab != HiddenTab;
+			return result;
 		}
 	}
 
 	/// <summary>
 	/// Gets a value indicating whether the dashboard can edit applied marks.
 	/// </summary>
-	public bool CanEditApplied =>
-		jobApplications != null && CanLoad && selectedReviewTab != HiddenTab;
+	public bool CanEditApplied
+	{
+		get
+		{
+			bool result = jobApplications != null && CanLoad == true &&
+				selectedReviewTab != HiddenTab;
+
+			return result;
+		}
+	}
 
 	/// <summary>
 	/// Gets a value indicating whether postings can be hidden or restored.
@@ -260,8 +274,14 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// <summary>
 	/// Gets the row action for the selected tab.
 	/// </summary>
-	public string ArchiveColumnHeader =>
-		selectedReviewTab == HiddenTab ? "Restore" : "Hide";
+	public string ArchiveColumnHeader
+	{
+		get
+		{
+			string result = selectedReviewTab == HiddenTab ? "Restore" : "Hide";
+			return result;
+		}
+	}
 
 	/// <summary>
 	/// Reloads listings and updates the selection and status.
@@ -351,6 +371,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	public void OpenSelectedPosting()
 	{
 		Uri? address = PostingLauncher.GetWebAddress(SelectedJob?.SourceUrl);
+
 		if (address == null)
 		{
 			StatusMessage = "Select a job with a valid HTTP or HTTPS posting.";
@@ -396,10 +417,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 		isSavingReview = true;
 		NotifyOperationAvailability();
+
 		try
 		{
 			bool saved = await jobPriorities.SetPriorityAsync(job.Id, priority)
 				.ConfigureAwait(true);
+
 			if (!saved)
 			{
 				StatusMessage =
@@ -450,6 +473,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 		isSavingReview = true;
 		NotifyOperationAvailability();
+
 		try
 		{
 			bool saved = await jobApplications.SetAppliedAsync(job.Id, applied)
@@ -493,10 +517,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		bool archived = !job.IsArchived;
 		isSavingReview = true;
 		NotifyOperationAvailability();
+
 		try
 		{
 			bool saved = await jobArchive.SetArchivedAsync(job.Id, archived)
 				.ConfigureAwait(true);
+
 			if (saved)
 			{
 				ApplySavedArchive(job, archived, nextJobId);
@@ -572,6 +598,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		int currentTab = GetPostingTab(job);
 		RefreshPostingSelection(job, currentTab, nextJobId);
 		StatusMessage = "Priority saved.";
+
 		if (previousTab != currentTab)
 		{
 			string destination = GetTabTitle(currentTab);
@@ -583,6 +610,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		job.Status = ApplicationStatus.NotApplied;
 		StatusMessage = "Applied mark removed.";
+
 		if (applied)
 		{
 			job.Status = ApplicationStatus.Applied;
@@ -597,6 +625,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		job.IsArchived = archived;
 		int currentTab = GetPostingTab(job);
+
 		RefreshPostingSelection(job, currentTab, nextJobId);
 		StatusMessage = archived ? "Posting hidden." : "Posting restored.";
 	}
@@ -605,6 +634,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		int rowIndex = visibleJobs.IndexOf(job);
 		int? preferredJobId = SelectedJob?.Id;
+
 		if (selectedReviewTab != tab && preferredJobId == job.Id)
 		{
 			preferredJobId = nextJobId;
@@ -618,6 +648,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		visibleJobs = GetOrderedReviewJobs();
 		Job? preferredJob = visibleJobs.Find(job => job.Id == preferredJobId);
+
 		if (preferredJob == null && visibleJobs.Count > 0)
 		{
 			int index = Math.Min(fallbackIndex, visibleJobs.Count - 1);
@@ -640,6 +671,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		IEnumerable<Job> matchingJobs =
 			jobs.Where(job => GetPostingTab(job) == selectedReviewTab);
+
 		if (selectedReviewTab == InboxTab)
 		{
 			return matchingJobs.OrderBy(job => job.DatePosted)
@@ -694,6 +726,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		string tab = GetTabTitle(selectedReviewTab);
 		string label = visibleJobs.Count == 1 ? "posting" : "postings";
+
 		StatusMessage = $"{tab}: {visibleJobs.Count} {label}.";
 	}
 }
