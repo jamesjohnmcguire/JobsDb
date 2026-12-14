@@ -24,10 +24,14 @@ using DigitalZenWorks.JobsDb.Library.Services;
 /// </summary>
 internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 {
+	private const int ReviewedTab = 1;
+	private const int HiddenTab = 2;
+
 	private readonly IJobQueryService jobQueries;
 	private readonly Action<Uri> openPosting;
 	private readonly IJobPriorityService? jobPriorities;
 	private readonly IJobApplicationService? jobApplications;
+	private readonly IJobArchiveService? jobArchive;
 	private IReadOnlyList<Job> jobs = Array.Empty<Job>();
 	private List<Job> visibleJobs = new List<Job>();
 	private int selectedReviewTab;
@@ -46,24 +50,27 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	/// </param>
 	/// <param name="jobPriorities">The optional priority write service.</param>
 	/// <param name="jobApplications">The applied-mark service.</param>
+	/// <param name="jobArchive">The hide and restore service.</param>
 	public JobsDashboardViewModel(
 		IJobQueryService jobQueries,
 		Action<Uri>? openPosting = null,
 		IJobPriorityService? jobPriorities = null,
-		IJobApplicationService? jobApplications = null)
+		IJobApplicationService? jobApplications = null,
+		IJobArchiveService? jobArchive = null)
 	{
 		ArgumentNullException.ThrowIfNull(jobQueries);
 		this.jobQueries = jobQueries;
 		this.openPosting = openPosting ?? PostingLauncher.Open;
 		this.jobPriorities = jobPriorities;
 		this.jobApplications = jobApplications;
+		this.jobArchive = jobArchive;
 	}
 
 	/// <inheritdoc/>
 	public event PropertyChangedEventHandler? PropertyChanged;
 
 	/// <summary>
-	/// Gets the active listings displayed by the dashboard.
+	/// Gets the listings available across the dashboard tabs.
 	/// </summary>
 	public IReadOnlyList<Job> Jobs
 	{
@@ -96,13 +103,15 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 		set
 		{
-			if (selectedReviewTab == value || value is not (0 or 1))
+			if (selectedReviewTab == value ||
+				value is not (0 or ReviewedTab or HiddenTab))
 			{
 				return;
 			}
 
 			selectedReviewTab = value;
 			OnPropertyChanged();
+			NotifyOperationAvailability();
 			ApplyReviewFilter(null);
 			UpdateLoadedStatus();
 		}
@@ -227,17 +236,24 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	{
 		get
 		{
-			return jobPriorities != null && CanLoad;
+			return jobPriorities != null && CanLoad &&
+				selectedReviewTab != HiddenTab;
 		}
 	}
 
 	/// <summary>
 	/// Gets a value indicating whether the dashboard can edit applied marks.
 	/// </summary>
-	public bool CanEditApplied => jobApplications != null && CanLoad;
+	public bool CanEditApplied =>
+		jobApplications != null && CanLoad && selectedReviewTab != HiddenTab;
 
 	/// <summary>
-	/// Reloads active listings and updates the selection and status.
+	/// Gets a value indicating whether postings can be hidden or restored.
+	/// </summary>
+	public bool CanEditArchive => jobArchive != null && CanLoad;
+
+	/// <summary>
+	/// Reloads listings and updates the selection and status.
 	/// </summary>
 	/// <returns>
 	/// A task that completes when the load succeeds or the failure is reported.
@@ -361,7 +377,8 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 	public async Task SetPriorityAsync(
 		Job job, JobPriority priority, int? nextJobId)
 	{
-		if (jobPriorities == null || !CanLoad || !jobs.Contains(job))
+		if (jobPriorities == null || !CanLoad || !jobs.Contains(job) ||
+			job.IsArchived)
 		{
 			return;
 		}
@@ -407,6 +424,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		Job job, int? nextJobId, Func<bool> confirmClearApplied)
 	{
 		if (jobApplications == null || !CanLoad || !jobs.Contains(job) ||
+			job.IsArchived ||
 			job.Status is not (ApplicationStatus.NotApplied or
 				ApplicationStatus.Applied))
 		{
@@ -439,6 +457,49 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 				InvalidOperationException)
 		{
 			StatusMessage = "Unable to save applied status: " +
+				exception.Message;
+		}
+		finally
+		{
+			isSavingReview = false;
+			NotifyOperationAvailability();
+		}
+	}
+
+	/// <summary>
+	/// Hides or restores the specified posting.
+	/// </summary>
+	/// <param name="job">The posting to update.</param>
+	/// <param name="nextJobId">The adjacent row, when available.</param>
+	/// <returns>A task that completes after the outcome is reported.</returns>
+	public async Task ToggleArchivedAsync(Job job, int? nextJobId)
+	{
+		if (jobArchive == null || !CanLoad || !jobs.Contains(job))
+		{
+			return;
+		}
+
+		bool archived = !job.IsArchived;
+		isSavingReview = true;
+		NotifyOperationAvailability();
+		try
+		{
+			bool saved = await jobArchive.SetArchivedAsync(job.Id, archived)
+				.ConfigureAwait(true);
+			if (saved)
+			{
+				ApplySavedArchive(job, archived, nextJobId);
+			}
+			else
+			{
+				StatusMessage = "Posting no longer exists. Reload jobs.";
+			}
+		}
+		catch (Exception exception) when
+			(exception is DbException or
+				InvalidOperationException)
+		{
+			StatusMessage = "Unable to change posting visibility: " +
 				exception.Message;
 		}
 		finally
@@ -518,6 +579,20 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		}
 	}
 
+	private void ApplySavedArchive(Job job, bool archived, int? nextJobId)
+	{
+		int rowIndex = visibleJobs.IndexOf(job);
+		int? preferredJobId = SelectedJob?.Id;
+		if (preferredJobId == job.Id)
+		{
+			preferredJobId = nextJobId;
+		}
+
+		job.IsArchived = archived;
+		ApplyReviewFilter(preferredJobId, Math.Max(rowIndex, 0));
+		StatusMessage = archived ? "Posting hidden." : "Posting restored.";
+	}
+
 	private void ApplyReviewFilter(int? preferredJobId, int fallbackIndex = 0)
 	{
 		visibleJobs = GetOrderedReviewJobs();
@@ -537,13 +612,22 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 		OnPropertyChanged(nameof(CanLoad));
 		OnPropertyChanged(nameof(CanEditPriority));
 		OnPropertyChanged(nameof(CanEditApplied));
+		OnPropertyChanged(nameof(CanEditArchive));
 	}
 
 	private List<Job> GetOrderedReviewJobs()
 	{
-		if (selectedReviewTab == 1)
+		if (selectedReviewTab == HiddenTab)
 		{
-			return jobs.Where(IsReviewed)
+			return jobs.Where(job => job.IsArchived)
+				.OrderByDescending(job => job.DatePosted)
+				.ThenByDescending(job => job.Id)
+				.ToList();
+		}
+
+		if (selectedReviewTab == ReviewedTab)
+		{
+			return jobs.Where(job => !job.IsArchived && IsReviewed(job))
 				.OrderByDescending(HasApplicationStatus)
 				.ThenByDescending(GetReviewPriority)
 				.ThenByDescending(job => job.DatePosted)
@@ -551,7 +635,7 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 				.ToList();
 		}
 
-		return jobs.Where(job => !IsReviewed(job))
+		return jobs.Where(job => !job.IsArchived && !IsReviewed(job))
 			.OrderBy(job => job.DatePosted)
 			.ThenBy(job => job.Id)
 			.ToList();
@@ -566,7 +650,8 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 	private async Task RefreshJobsAsync()
 	{
-		List<Job> loadedJobs = await jobQueries.GetJobsAsync()
+		List<Job> loadedJobs = await jobQueries.GetJobsAsync(
+			includeArchived: true)
 			.ConfigureAwait(true);
 		ApplyLoadedJobs(loadedJobs);
 	}
@@ -588,7 +673,12 @@ internal sealed class JobsDashboardViewModel : INotifyPropertyChanged
 
 	private void UpdateLoadedStatus()
 	{
-		string tab = selectedReviewTab == 1 ? "Reviewed" : "Inbox";
+		string tab = selectedReviewTab switch
+		{
+			ReviewedTab => "Reviewed",
+			HiddenTab => "Hidden",
+			_ => "Inbox"
+		};
 		string label = visibleJobs.Count == 1 ? "posting" : "postings";
 		StatusMessage = $"{tab}: {visibleJobs.Count} {label}.";
 	}

@@ -10,7 +10,6 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
-- [ ] **Feature** - Add an X button on each posting to hide it from the dashboard. Make hidden postings accessible for restoration.
 - [ ] **Feature** - Add a top-level **Purge** command with a confirmation dialog and an optional **From date** filter. Show what will be removed before confirming.
 - [ ] **Feature** - Size the listing viewport to show whole rows at the bottom when resizing the window or dragging the splitter.
 
@@ -18,6 +17,7 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Feature** - Hide the Location column when the dashboard grid is narrow. Keep the location accessible in the selected posting details.
 - [ ] **Bug** - Align dashboard column headers with their cell text. Add horizontal padding to Source, Posted, and Applied.
 - [ ] **Feature** — Save later application stages and notes through library operations.
+- [ ] **Feature (Low priority)** - Record **Interviewed** after at least one interview has taken place. Define how it relates to the existing **Interviewing** application status.
 - [ ] **Feature** - Place a **Pull Information** button immediately above the description. Fetch and save available posting details from its URL through the library, then refresh the pane.
 - [ ] **Feature** — Add **Quick Apply** for the selected posting. Initially map it to LinkedIn's own quick-apply option. Enable it only when that option is confirmed, and show why it is disabled otherwise.
 - [ ] **Feature** — Add **Refresh Db** once the acquisition bugs below are addressed. Await the library refresh, reload the list, and report partial failures in the status line.

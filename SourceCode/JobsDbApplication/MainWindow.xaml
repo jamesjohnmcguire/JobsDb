@@ -118,6 +118,31 @@
 						Click="Priority_Click" />
 				</StackPanel>
 			</DataTemplate>
+			<DataTemplate x:Key="ArchiveCell">
+				<Button x:Name="ArchiveButton" Click="Archive_Click"
+					Padding="6,0" HorizontalAlignment="Center"
+					IsEnabled="{Binding DataContext.CanEditArchive,
+						RelativeSource={RelativeSource AncestorType=DataGrid}}">
+					<Button.Style>
+						<Style TargetType="Button">
+							<Setter Property="Content" Value="&#x00D7;" />
+							<Setter Property="ToolTip" Value="Hide posting" />
+							<Setter Property="AutomationProperties.Name"
+								Value="Hide posting" />
+							<Style.Triggers>
+								<DataTrigger Binding="{Binding IsArchived}"
+									Value="True">
+									<Setter Property="Content" Value="Restore" />
+									<Setter Property="ToolTip"
+										Value="Restore posting" />
+									<Setter Property="AutomationProperties.Name"
+										Value="Restore posting" />
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</Button.Style>
+				</Button>
+			</DataTemplate>
 		</DockPanel.Resources>
 		<StatusBar DockPanel.Dock="Bottom">
 			<StatusBarItem>
@@ -162,7 +187,9 @@
 				</TabControl.Resources>
 				<TabItem Header="Inbox" Margin="0,0,3,0"
 					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
-				<TabItem Header="Reviewed"
+				<TabItem Header="Reviewed" Margin="0,0,3,0"
+					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+				<TabItem Header="Hidden"
 					BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
 			</TabControl>
 			<DataGrid x:Name="JobsGrid" Grid.Row="2"
@@ -200,6 +227,8 @@
 						CellTemplate="{StaticResource AppliedCell}" />
 					<DataGridTemplateColumn Header="Priority" Width="108"
 						CellTemplate="{StaticResource PriorityCell}" />
+					<DataGridTemplateColumn Width="72" CanUserSort="False"
+						CellTemplate="{StaticResource ArchiveCell}" />
 				</DataGrid.Columns>
 			</DataGrid>
 			<GridSplitter x:Name="PreviewSplitter" Grid.Row="3" Height="4"

@@ -93,7 +93,8 @@ internal sealed class DashboardBindingTests
 				manager.JobQueries,
 				opened.Add,
 				manager.JobPriorities,
-				manager.JobApplications);
+				manager.JobApplications,
+				manager.JobArchive);
 			viewModel.LoadJobsAsync().GetAwaiter().GetResult();
 			Queue<bool> clearResponses = new Queue<bool>();
 			clearResponses.Enqueue(false);
@@ -182,6 +183,7 @@ internal sealed class DashboardBindingTests
 				SavePreview(dashboard);
 				CheckAppliedToggle(grid, tabs, manager, firstJob.Id);
 				Assert.That(clearResponses, Is.Empty);
+				CheckHideAndRestore(grid, tabs, manager, firstJob.Id);
 			}
 			finally
 			{
@@ -231,7 +233,7 @@ internal sealed class DashboardBindingTests
 		Job secondJob = new Job { Id = 2, Title = "Second posting" };
 		List<Job> jobs = new List<Job> { firstJob, secondJob };
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
-		queries.Setup(service => service.GetJobsAsync(false))
+		queries.Setup(service => service.GetJobsAsync(true))
 			.ReturnsAsync(jobs);
 		Mock<IJobPriorityService> priorities = new Mock<IJobPriorityService>();
 		priorities.Setup(service => service.SetPriorityAsync(
@@ -318,7 +320,7 @@ internal sealed class DashboardBindingTests
 			grid.UpdateLayout();
 			CheckPreviewAppliedMark(detached, FindAppliedButton(grid, 0));
 			Assert.That(appliedLabel.Text, Is.EqualTo("Applied"));
-			ClickAppliedButton(applied);
+			ClickPostingButton(applied);
 			Assert.That(confirmationOwners.Count, Is.EqualTo(1));
 			Assert.That(confirmationOwners[0], Is.SameAs(detachedWindow));
 			Assert.That(firstJob.Status, Is.EqualTo(ApplicationStatus.Applied));
@@ -339,7 +341,7 @@ internal sealed class DashboardBindingTests
 
 			grid.SelectedItem = firstJob;
 			Button dockedApplied = (Button)docked.FindName("PreviewApplied");
-			ClickAppliedButton(dockedApplied);
+			ClickPostingButton(dockedApplied);
 			Assert.That(confirmationOwners.Count, Is.EqualTo(2));
 			Assert.That(confirmationOwners[1], Is.SameAs(window));
 			Assert.That(firstJob.Status, Is.EqualTo(ApplicationStatus.Applied));
@@ -516,7 +518,7 @@ internal sealed class DashboardBindingTests
 		Button applied = FindAppliedButton(grid, 0);
 		Assert.That(applied.Content, Is.EqualTo("\u2717"));
 		Assert.That(applied.IsEnabled, Is.True);
-		ClickAppliedButton(applied);
+		ClickPostingButton(applied);
 		Assert.That(grid.Items.Count, Is.Zero);
 		CheckStoredStatus(manager, jobId, ApplicationStatus.Applied);
 
@@ -527,16 +529,57 @@ internal sealed class DashboardBindingTests
 		applied = FindAppliedButton(grid, 1);
 		Assert.That(applied.Content, Is.EqualTo("\u2713"));
 		Assert.That(applied.IsEnabled, Is.True);
-		ClickAppliedButton(applied);
+		ClickPostingButton(applied);
 		Assert.That(applied.Content, Is.EqualTo("\u2713"));
 		CheckStoredStatus(manager, jobId, ApplicationStatus.Applied);
 
-		ClickAppliedButton(applied);
+		ClickPostingButton(applied);
 		Assert.That(grid.Items.Count, Is.EqualTo(2));
 		CheckStoredStatus(manager, jobId, ApplicationStatus.NotApplied);
 
 		tabs.SelectedIndex = 0;
 		Assert.That(((Job)grid.Items[0]).Id, Is.EqualTo(jobId));
+	}
+
+	private static void CheckHideAndRestore(
+		DataGrid grid, TabControl tabs, LibraryManager manager, int jobId)
+	{
+		grid.UpdateLayout();
+		Button hide = FindArchiveButton(grid, 0);
+		Assert.That(hide.Content, Is.EqualTo("\u00d7"));
+		Assert.That(hide.IsEnabled, Is.True);
+		ClickPostingButton(hide);
+		Assert.That(grid.Items, Is.Empty);
+
+		tabs.SelectedIndex = 2;
+		grid.UpdateLayout();
+		Assert.That(grid.Items, Has.Count.EqualTo(1));
+		Job hiddenJob = (Job)grid.Items[0];
+		Assert.That(hiddenJob.Id, Is.EqualTo(jobId));
+		Assert.That(hiddenJob.IsArchived, Is.True);
+		Button restore = FindArchiveButton(grid, 0);
+		Assert.That(restore.Content, Is.EqualTo("Restore"));
+		Assert.That(restore.IsEnabled, Is.True);
+		ClickPostingButton(restore);
+		Assert.That(grid.Items, Is.Empty);
+
+		tabs.SelectedIndex = 0;
+		Assert.That(grid.Items, Has.Count.EqualTo(1));
+		Job restoredJob = (Job)grid.Items[0];
+		Assert.That(restoredJob.Id, Is.EqualTo(jobId));
+		List<Job> storedJobs = manager.JobQueries.GetJobsAsync()
+			.GetAwaiter().GetResult();
+		Assert.That(storedJobs.Exists(job => job.Id == jobId), Is.True);
+	}
+
+	private static Button FindArchiveButton(DataGrid grid, int row)
+	{
+		DataGridTemplateColumn column =
+			(DataGridTemplateColumn)grid.Columns[^1];
+		ContentPresenter cell =
+			(ContentPresenter)column.GetCellContent(grid.Items[row]);
+		cell.ApplyTemplate();
+		return (Button)column.CellTemplate.FindName("ArchiveButton", cell);
 	}
 
 	private static void CheckPreviewAppliedMark(
@@ -550,7 +593,7 @@ internal sealed class DashboardBindingTests
 		Assert.That(previewBrush.Color, Is.EqualTo(gridBrush.Color));
 	}
 
-	private static void ClickAppliedButton(Button button)
+	private static void ClickPostingButton(Button button)
 	{
 		button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		Dispatcher.CurrentDispatcher.Invoke(
@@ -569,7 +612,7 @@ internal sealed class DashboardBindingTests
 	private static Button FindAppliedButton(DataGrid grid, int row)
 	{
 		DataGridTemplateColumn column =
-			(DataGridTemplateColumn)grid.Columns[^2];
+			(DataGridTemplateColumn)grid.Columns[^3];
 		ContentPresenter cell =
 			(ContentPresenter)column.GetCellContent(grid.Items[row]);
 		cell.ApplyTemplate();
@@ -600,7 +643,7 @@ internal sealed class DashboardBindingTests
 	private static Button FindPriorityButton(DataGrid grid, int row)
 	{
 		DataGridTemplateColumn column =
-			(DataGridTemplateColumn)grid.Columns[^1];
+			(DataGridTemplateColumn)grid.Columns[^2];
 		ContentPresenter cell = (ContentPresenter)column.GetCellContent(
 			grid.Items[row]);
 		cell.ApplyTemplate();

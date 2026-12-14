@@ -203,6 +203,16 @@ internal sealed partial class MainWindow : Window
 		}
 	}
 
+	private async void Archive_Click(object sender, RoutedEventArgs arguments)
+	{
+		if (sender is Button button && button.DataContext is Job job)
+		{
+			Job? nextJob = FindAdjacentPosting(job);
+			await viewModel.ToggleArchivedAsync(job, nextJob?.Id)
+				.ConfigureAwait(true);
+		}
+	}
+
 	private Job? FindAdjacentPosting(Job job)
 	{
 		int rowIndex = JobsGrid.Items.IndexOf(job);

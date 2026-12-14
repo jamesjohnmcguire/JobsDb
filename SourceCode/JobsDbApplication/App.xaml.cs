@@ -42,7 +42,8 @@ internal partial class App : Application
 			new JobsDashboardViewModel(
 				libraryManager.JobQueries,
 				jobPriorities: libraryManager.JobPriorities,
-				jobApplications: libraryManager.JobApplications);
+				jobApplications: libraryManager.JobApplications,
+				jobArchive: libraryManager.JobArchive);
 		MainWindow mainWindow = new MainWindow(
 			viewModel, DashboardThemePreference.GetPath());
 		mainWindow.Show();

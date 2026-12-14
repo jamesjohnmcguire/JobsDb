@@ -30,7 +30,7 @@ internal sealed class JobsDashboardViewModelTests
 	{
 		Job job = new Job { Id = 1, Title = "Developer" };
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
-		queries.Setup(service => service.GetJobsAsync(false))
+		queries.Setup(service => service.GetJobsAsync(true))
 			.ReturnsAsync(new List<Job> { job });
 		JobsDashboardViewModel viewModel =
 			new JobsDashboardViewModel(queries.Object);
@@ -67,7 +67,7 @@ internal sealed class JobsDashboardViewModelTests
 		Job newerHigh = CreatePosting(6, 4, priority: 4);
 		Job medium = CreatePosting(7, 9, priority: 3);
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
-		queries.Setup(service => service.GetJobsAsync(false))
+		queries.Setup(service => service.GetJobsAsync(true))
 			.ReturnsAsync(new List<Job>
 			{
 				medium, newest, newerHigh, interviewing, unrated,
@@ -98,7 +98,7 @@ internal sealed class JobsDashboardViewModelTests
 		TaskCompletionSource<List<Job>> pending =
 			new TaskCompletionSource<List<Job>>();
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
-		queries.Setup(service => service.GetJobsAsync(false))
+		queries.Setup(service => service.GetJobsAsync(true))
 			.Returns(pending.Task);
 		JobsDashboardViewModel viewModel =
 			new JobsDashboardViewModel(queries.Object);
@@ -108,7 +108,7 @@ internal sealed class JobsDashboardViewModelTests
 		Assert.That(viewModel.CanLoad, Is.False);
 		Assert.That(viewModel.StatusMessage, Is.EqualTo("Loading jobs..."));
 		await viewModel.LoadJobsAsync().ConfigureAwait(false);
-		queries.Verify(service => service.GetJobsAsync(false), Times.Once);
+		queries.Verify(service => service.GetJobsAsync(true), Times.Once);
 		pending.SetResult(new List<Job>());
 		await loading.ConfigureAwait(false);
 
@@ -130,7 +130,7 @@ internal sealed class JobsDashboardViewModelTests
 		Job originalJob = new Job { Id = 1, Title = "Original" };
 		Job updatedJob = new Job { Id = 1, Title = "Updated" };
 		Mock<IJobQueryService> queries = new Mock<IJobQueryService>();
-		queries.SetupSequence(service => service.GetJobsAsync(false))
+		queries.SetupSequence(service => service.GetJobsAsync(true))
 			.ReturnsAsync(new List<Job> { originalJob })
 			.ThrowsAsync(new InvalidOperationException("Read failed"))
 			.ReturnsAsync(new List<Job> { updatedJob });
