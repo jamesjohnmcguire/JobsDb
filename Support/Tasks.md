@@ -10,8 +10,9 @@ Open work only. Each item names its type and the result to deliver. The [archite
 
 ## Dashboard
 
-- [ ] **Design (High priority)** - Define persistent rank within each reviewed priority. Specify initial ordering and how priority changes, hide, and restore affect rank. Add the rank field to the canonical SQL schema and an upgrade for existing databases.
-- [ ] **Feature** - Add compact **Up** and **Down** buttons within each reviewed priority tab. Save the order through the library and disable moves at the list boundaries.
+- [ ] **Feature (High priority)** - Add nullable `reviewRank` to the canonical SQL schema, the ordered upgrade, and EF mappings. Verify that existing postings remain unranked on upgrade.
+- [ ] **Feature (High priority)** - Implement atomic moves within a reviewed priority in the library. Preserve rank during acquisition and application updates. Clear it when hiding a posting or changing its priority tab.
+- [ ] **Feature** - Add compact **Up** and **Down** buttons within each reviewed priority tab. Use the stored rank and disable moves at the list boundaries.
 
 - [ ] **Feature** - Add a top-level **Purge** command with a confirmation dialog and an optional **From date** filter. Show what will be removed before confirming.
 - [ ] **Feature** - Size the listing viewport to show whole rows at the bottom when resizing the window or dragging the splitter.
@@ -50,6 +51,8 @@ Open work only. Each item names its type and the result to deliver. The [archite
 - [ ] **Security** — Review the API key formerly documented in `Support/JobsDbNotes.txt` and revoke or rotate it if it is still usable.
 
 ## Diagnostics and tests
+
+- [ ] **Refactor (Low priority)** - Convert single-line, single-operation getters in properties with setters to expression-bodied accessors in small batches. Preserve setter behavior.
 
 - [ ] **Refactor** — Put each class in its own source file, including nested helper classes such as `CookieData`. Preserve their intended visibility.
 - [ ] **Refactor** - Review JobsDb namespaces and align them with project and feature boundaries in small batches. Align the EF context namespaces during the data-access extraction.

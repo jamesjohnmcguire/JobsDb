@@ -4,6 +4,12 @@
 
 Use Outlook as a reference for the dashboard’s list-and-preview workflow. Keep posting actions with the selected item, and support the same preview and actions when the pane is docked or popped out.
 
+## Reviewed Ranking
+
+Rank active postings separately within each Reviewed priority tab. Use a nullable `reviewRank` on each job and leave existing postings unranked on upgrade. Until the first manual move, keep application status first, then newest posting date and highest ID. When a user moves a posting, the library reads the current order, swaps adjacent postings, and saves the ranks for that priority in one transaction. Once saved, manual order takes precedence. Changing application status preserves manual rank.
+
+New, restored, and reprioritized postings enter the unranked tail of their destination tab and follow the default order within that tail. Clear rank when hiding a posting or moving it to a different priority tab. Preserve rank during acquisition and detail refreshes. Up and Down move within the current priority tab. The Unranked tab for postings without an A, B, or C priority keeps its existing order.
+
 ## Boundaries
 
 The WPF dashboard and console are thin clients. The library owns initialization, validation, queries, imports, and acquisition sessions. Clients receive ordinary job collections and operation results. WPF owns selection, filtering for display, and pagination.
