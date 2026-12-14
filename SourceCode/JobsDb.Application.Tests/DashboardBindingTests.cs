@@ -389,6 +389,7 @@ internal sealed class DashboardBindingTests
 			Assert.That(selector.SelectedValue, Is.EqualTo("Dark"));
 			Assert.That(File.Exists(preferencePath), Is.False);
 			Color dark = ReadDashboardBackground(window);
+			CheckTabTextContrast(window, dark, darkTheme: true);
 
 			selector.SelectedValue = "System";
 			Assert.That(File.ReadAllText(preferencePath), Is.EqualTo("System"));
@@ -398,10 +399,32 @@ internal sealed class DashboardBindingTests
 			Color light = ReadDashboardBackground(window);
 
 			Assert.That(light.R, Is.GreaterThan(dark.R));
+			CheckTabTextContrast(window, light, darkTheme: false);
 		}
 		finally
 		{
 			window.Close();
+		}
+	}
+
+	private static void CheckTabTextContrast(
+		MainWindow window, Color background, bool darkTheme)
+	{
+		TabControl tabs = (TabControl)window.FindName("ReviewTabs");
+		Size size = new Size(600, 60);
+		tabs.Measure(size);
+		tabs.Arrange(new Rect(size));
+		foreach (TabItem tab in tabs.Items)
+		{
+			tab.ApplyTemplate();
+			ContentPresenter header = (ContentPresenter)tab.Template.FindName(
+				"TabHeader", tab);
+			SolidColorBrush foreground =
+				(SolidColorBrush)TextElement.GetForeground(header);
+			int difference = darkTheme
+				? foreground.Color.R - background.R
+				: background.R - foreground.Color.R;
+			Assert.That(difference, Is.GreaterThan(100));
 		}
 	}
 

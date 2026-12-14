@@ -127,14 +127,13 @@
 						RelativeSource={RelativeSource AncestorType=DataGrid}}">
 					<Button.Style>
 						<Style TargetType="Button">
-
 							<Setter Property="ToolTip" Value="Hide posting" />
 							<Setter Property="AutomationProperties.Name"
 								Value="Hide posting" />
 							<Style.Triggers>
 								<DataTrigger Binding="{Binding IsArchived}"
 									Value="True">
-
+									<Setter Property="Foreground" Value="#46A66D" />
 									<Setter Property="ToolTip"
 										Value="Restore posting" />
 									<Setter Property="AutomationProperties.Name"
@@ -151,7 +150,12 @@
 						<Path.Style>
 							<Style TargetType="Path">
 								<Setter Property="Data"
-									Value="M 1,1 L 9,9 M 9,1 L 1,9" />
+									Value="M 3,3 L 21,21
+										M 10,6 C 15,5 19,8 22,12
+										C 21,14 20,15 18,16
+										M 6,7 C 4,8 3,10 2,12
+										C 5,17 10,20 16,17
+										M 9,10 C 8,13 11,16 14,15" />
 								<Style.Triggers>
 									<DataTrigger Binding="{Binding IsArchived}"
 										Value="True">
@@ -205,6 +209,8 @@
 				SelectedIndex="{Binding SelectedReviewTab, Mode=TwoWay}">
 				<TabControl.ItemContainerStyle>
 					<Style TargetType="TabItem">
+						<Setter Property="Foreground"
+							Value="{DynamicResource TextFillColorPrimaryBrush}" />
 						<Setter Property="Padding" Value="12,5,12,8" />
 						<Setter Property="Margin" Value="0,0,3,0" />
 						<Setter Property="Template">
@@ -217,7 +223,9 @@
 										BorderBrush="{DynamicResource
 											ControlStrongStrokeColorDefaultBrush}">
 										<Grid>
-											<ContentPresenter ContentSource="Header"
+											<ContentPresenter x:Name="TabHeader"
+												ContentSource="Header"
+												TextElement.Foreground="{TemplateBinding Foreground}"
 												RecognizesAccessKey="True"
 												HorizontalAlignment="Center"
 												Margin="{TemplateBinding Padding}" />
