@@ -54,18 +54,22 @@ public static class ExportedEmailReader
 	{
 		string entryId = exports.Key;
 		int exportCount = exports.Count();
+		EmailReadResult result;
 
 		if (exportCount > 1)
 		{
-			return new EmailReadResult(
+			result = new EmailReadResult(
 				entryId,
 				EmailReadStatus.Failed,
 				null,
 				"Duplicate EML exports.");
 		}
+		else
+		{
+			string path = exports.First();
+			result = EmlEmailReader.Read(entryId, path);
+		}
 
-		string path = exports.First();
-		EmailReadResult result = EmlEmailReader.Read(entryId, path);
 		return result;
 	}
 

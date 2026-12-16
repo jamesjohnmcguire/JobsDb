@@ -7,6 +7,7 @@ These preferences are intended to be shared across projects. Extend this documen
 - Write one operation per line. Put separate assignments, calls, and control-flow actions on separate lines. Keep argument guards separate from assignments.
 - Prefer straightforward statements and control flow. Avoid clever tricks, dense expressions, nested conditional expressions, and code compressed to save space.
 - Use braces for control-flow blocks. Make the execution order easy to follow.
+- Prefer one return at the end of a method. Assign call results to a named variable before returning them. Use early returns where they make the flow clearer.
 - In properties with a setter, use an expression-bodied getter only when the body is a single operation that fits on one source line, such as `get => statusMessage;`. Use a block for longer or multi-step getters.
 - Use blank lines to separate guards from assignments and state changes from the notifications or branches that follow.
 - Use intermediate variables when they clarify intent or separate meaningful steps. Do not introduce temporary variables that merely add noise.
