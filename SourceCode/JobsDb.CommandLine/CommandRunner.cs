@@ -62,7 +62,8 @@ internal sealed class CommandRunner
 		{
 			case "IMPORT" when args.Length == 2:
 				string importPath = args[1];
-				returnCode = await ImportAsync(importPath).ConfigureAwait(false);
+				returnCode =
+					await ImportAsync(importPath).ConfigureAwait(false);
 				break;
 			case "HELP" when args.Length == 1:
 				WriteHelp(output);

@@ -25,15 +25,19 @@ public static class ExportedEmailReader
 		string directoryPath)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+
 		string[] paths = Directory.GetFiles(directoryPath);
 		Array.Sort(paths, StringComparer.Ordinal);
-		return paths.Where(IsEml)
+
+		IReadOnlyList<EmailReadResult> files = paths.Where(IsEml)
 			.GroupBy(
 				path => Path.GetFileNameWithoutExtension(path),
 				StringComparer.OrdinalIgnoreCase)
 			.OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
 			.Select(ReadExport)
 			.ToList();
+
+		return files;
 	}
 
 	private static bool IsEml(string path)

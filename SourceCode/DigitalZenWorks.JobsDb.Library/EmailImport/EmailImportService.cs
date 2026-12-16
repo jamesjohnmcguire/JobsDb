@@ -55,7 +55,8 @@ internal sealed class EmailImportService : IEmailImportService
 	{
 		IReadOnlyList<EmailReadResult> emails =
 			ExportedEmailReader.ReadDirectory(directoryPath);
-		List<EmailImportResult> results = new List<EmailImportResult>();
+		List<EmailImportResult> results = [];
+
 		foreach (EmailReadResult email in emails)
 		{
 			EmailImportResult result =
@@ -64,7 +65,9 @@ internal sealed class EmailImportService : IEmailImportService
 		}
 
 		EmailImportReports.Write(directoryPath, results);
-		return new EmailImportBatchResult(results);
+		EmailImportBatchResult resultsBatch =
+			new EmailImportBatchResult(results);
+		return resultsBatch;
 	}
 
 	private static EmailImportResult NoWrites(
@@ -222,6 +225,7 @@ internal sealed class EmailImportService : IEmailImportService
 		try
 		{
 			EmailParseResult parsed = parser.Parse(source.Email);
+
 			if (parsed.Status == EmailParseStatus.Ignored)
 			{
 				return NoWrites(

@@ -37,6 +37,7 @@ internal sealed class EmailJobParserRouter : IEmailJobParser
 	public EmailParseResult Parse(Email email)
 	{
 		ArgumentNullException.ThrowIfNull(email);
+
 		if (parsersBySender.TryGetValue(
 			email.SenderAddress, out IEmailJobParser? parser))
 		{

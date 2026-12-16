@@ -33,6 +33,7 @@ public sealed class LibraryManager : IDisposable
 	private LibraryManager(JobsDbContext context)
 	{
 		databasePath = Path.GetFullPath(context.GetDatabasePath());
+
 		DatabaseJobReader jobReader =
 			new DatabaseJobReader(CreateOperationContext);
 		jobQueries = new JobQueryService(jobReader);
@@ -130,6 +131,7 @@ public sealed class LibraryManager : IDisposable
 	public static LibraryManager Initialize(string? databasePath = null)
 	{
 		JobsDbContext context;
+
 		if (databasePath == null)
 		{
 			context = new JobsDbContext();
@@ -168,7 +170,9 @@ public sealed class LibraryManager : IDisposable
 		string directoryPath, string? databasePath)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
+
 		using LibraryManager library = Initialize(databasePath);
+
 		return await library.EmailImports.ImportDirectoryAsync(directoryPath)
 			.ConfigureAwait(false);
 	}

@@ -266,6 +266,7 @@ public class JobsDbContext : DbContext
 			applicationDataFolder, "JobsDb");
 
 		string databasePath = Path.Combine(applicationFolder, "jobsdb.db");
+
 		return databasePath;
 	}
 }
