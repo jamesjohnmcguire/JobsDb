@@ -99,6 +99,28 @@ internal sealed class ExportedEmailReaderTests
 	}
 
 	/// <summary>
+	/// Checks case-insensitive entry order and recovery after a failed read.
+	/// </summary>
+	[Test]
+	public void ReadDirectory_OrdersEntriesAndContinuesAfterFailure()
+	{
+		const string Message =
+			"From: Jobs <jobs@example.com>\r\n" +
+			"Date: Tue, 17 Nov 2026 18:00:00 +0900\r\n\r\nJob listing";
+		WriteFile("Zebra.EML", Message);
+		WriteFile("alpha.eml", "Malformed message");
+
+		IReadOnlyList<EmailReadResult> results =
+			ExportedEmailReader.ReadDirectory(directoryPath);
+
+		Assert.That(results, Has.Count.EqualTo(2));
+		Assert.That(results[0].SourceName, Is.EqualTo("alpha"));
+		Assert.That(results[0].Status, Is.EqualTo(EmailReadStatus.Failed));
+		Assert.That(results[1].SourceName, Is.EqualTo("Zebra"));
+		Assert.That(results[1].Status, Is.EqualTo(EmailReadStatus.Read));
+	}
+
+	/// <summary>
 	/// Checks that reports and legacy exports are skipped.
 	/// </summary>
 	[Test]

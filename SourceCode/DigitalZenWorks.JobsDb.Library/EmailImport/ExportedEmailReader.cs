@@ -29,15 +29,30 @@ public static class ExportedEmailReader
 		string[] paths = Directory.GetFiles(directoryPath);
 		Array.Sort(paths, StringComparer.Ordinal);
 
-		IReadOnlyList<EmailReadResult> files = paths.Where(IsEml)
-			.GroupBy(
-				path => Path.GetFileNameWithoutExtension(path),
-				StringComparer.OrdinalIgnoreCase)
-			.OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
-			.Select(ReadExport)
-			.ToList();
+		IEnumerable<string> emailPaths = paths.Where(IsEml);
+		IEnumerable<IGrouping<string, string>> exports =
+			GroupExportsByEntryId(emailPaths);
 
-		return files;
+		List<EmailReadResult> results = new List<EmailReadResult>();
+
+		foreach (IGrouping<string, string> export in exports)
+		{
+			EmailReadResult result = ReadExport(export);
+			results.Add(result);
+		}
+
+		return results;
+	}
+
+	private static IEnumerable<IGrouping<string, string>> GroupExportsByEntryId(
+		IEnumerable<string> emailPaths)
+	{
+		IEnumerable<IGrouping<string, string>> groups = emailPaths.GroupBy(
+			path => Path.GetFileNameWithoutExtension(path),
+			StringComparer.OrdinalIgnoreCase);
+
+		return groups.OrderBy(
+			group => group.Key, StringComparer.OrdinalIgnoreCase);
 	}
 
 	private static bool IsEml(string path)
