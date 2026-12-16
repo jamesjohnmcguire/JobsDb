@@ -44,6 +44,31 @@ public static class ExportedEmailReader
 		return results;
 	}
 
+	/// <summary>
+	/// Reads a single export or reports a duplicate entry ID.
+	/// </summary>
+	/// <param name="exports">The paths grouped by export entry ID.</param>
+	/// <returns>The outcome for the entry ID.</returns>
+	internal static EmailReadResult ReadExport(
+		IGrouping<string, string> exports)
+	{
+		string entryId = exports.Key;
+		int exportCount = exports.Count();
+
+		if (exportCount > 1)
+		{
+			return new EmailReadResult(
+				entryId,
+				EmailReadStatus.Failed,
+				null,
+				"Duplicate EML exports.");
+		}
+
+		string path = exports.First();
+		EmailReadResult result = EmlEmailReader.Read(entryId, path);
+		return result;
+	}
+
 	private static IEnumerable<IGrouping<string, string>> GroupExportsByEntryId(
 		IEnumerable<string> emailPaths)
 	{
@@ -59,22 +84,5 @@ public static class ExportedEmailReader
 	{
 		string extension = Path.GetExtension(path);
 		return extension.Equals(".eml", StringComparison.OrdinalIgnoreCase);
-	}
-
-	private static EmailReadResult ReadExport(IGrouping<string, string> group)
-	{
-		using IEnumerator<string> paths = group.GetEnumerator();
-		paths.MoveNext();
-		string path = paths.Current;
-		if (paths.MoveNext())
-		{
-			return new EmailReadResult(
-				group.Key,
-				EmailReadStatus.Failed,
-				null,
-				"Duplicate EML exports.");
-		}
-
-		return EmlEmailReader.Read(group.Key, path);
 	}
 }

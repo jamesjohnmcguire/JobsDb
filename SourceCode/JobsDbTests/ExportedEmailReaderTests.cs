@@ -121,6 +121,27 @@ internal sealed class ExportedEmailReaderTests
 	}
 
 	/// <summary>
+	/// Checks that duplicate IDs are rejected before opening either file.
+	/// </summary>
+	[Test]
+	public void ReadExport_DuplicateEntryId_ReturnsDuplicateFailure()
+	{
+		string firstPath = Path.Combine(directoryPath, "Entry.eml");
+		string secondPath = Path.Combine(directoryPath, "entry.EML");
+		string[] paths = { firstPath, secondPath };
+		IGrouping<string, string> exports = paths.GroupBy(
+			path => Path.GetFileNameWithoutExtension(path),
+			StringComparer.OrdinalIgnoreCase).Single();
+
+		EmailReadResult result = ExportedEmailReader.ReadExport(exports);
+
+		Assert.That(result.SourceName, Is.EqualTo("Entry"));
+		Assert.That(result.Status, Is.EqualTo(EmailReadStatus.Failed));
+		Assert.That(result.Email, Is.Null);
+		Assert.That(result.Message, Is.EqualTo("Duplicate EML exports."));
+	}
+
+	/// <summary>
 	/// Checks that reports and legacy exports are skipped.
 	/// </summary>
 	[Test]
