@@ -49,4 +49,4 @@ Sample exports confirmed that LinkedIn HTML contains structured listing cards an
 
 Configure LoggingFoundation at application entry points. The import CLI writes daily batch logs under `%LOCALAPPDATA%\JobsDb\Logs` and prints per-message explanations in the terminal. Keep email contents, access tokens, and credentials out of logs.
 
-See [open tasks](Tasks.md) for implementation work.
+See [open tasks](Tasks.tsv) for implementation work.

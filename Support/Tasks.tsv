@@ -1,0 +1,41 @@
+Type	Category	Task
+Feature	Data layer	Add nullable reviewRank to schema.sql, the ordered SQL upgrade, and EF mappings. Verify existing postings stay unranked.
+Feature	Data layer	Persist rank moves atomically within each reviewed priority. Preserve rank during acquisition and application updates. Clear it on hide or a change of priority tab.
+Feature	Dashboard	Add compact Up and Down buttons to the reviewed priority tabs. Use saved rank and disable moves at the boundaries.
+Feature	Email import	Add a Dice alert parser once representative EML files provide stable posting IDs.
+Refactor	Data layer	Extract the data-access DLL after assigning ownership of shared models and interfaces. Move EF contexts, mappings, and repository implementations behind those interfaces.
+Bug	Data layer	Make missing records explicit in nullable repository contracts and handle absence at call sites.
+Design	Data layer	Define constraints for salary, priority, status, timestamps, and saved searches. Start with explicit source lists and decide what an omitted source means.
+Refactor	Data layer	Review OnModelCreating and how it applies EF mappings.
+Feature	Dashboard	Add Purge with an optional From date. Preview the affected postings and confirm before deleting.
+Feature	Dashboard	Keep whole rows visible when resizing the window or moving the splitter.
+Feature	Dashboard	Filter by explicit lead criteria and explain matches. Add pagination when the collection warrants it.
+Feature	Dashboard	Hide Location in narrow grids and keep it visible in the posting details.
+Bug	Dashboard	Align headings with cell text and add horizontal padding to Source, Posted, and Applied.
+Feature	Dashboard	Save later application stages and notes through library operations.
+Feature	Dashboard	Add Pull Information above the description. Fetch and save details through the library, then refresh the preview.
+Feature	Dashboard	Map Quick Apply to LinkedIn's own option. Enable it only when confirmed and explain why it is disabled.
+Feature	Dashboard	Add Refresh Db after fixing the acquisition bugs. Await the library refresh, reload jobs, and show partial failures.
+Feature	Dashboard	Offer optional UTM removal while preserving query parameters needed to open the posting.
+Feature	Dashboard	Prototype the macOS client in Avalonia. Verify SQLite initialization, posting review, browser links, and packaging before deciding whether to share the Windows UI.
+Feature	Email import	Parse LinkedIn alerts as plain text when HTML is unavailable or unusable.
+Feature	Email import	Evaluate Remogu, DTCC, DirectlyApply, and other digest and recruiter templates. Use DirectlyApply samples with stable IDs. Add Indeed match and sponsored listings when stable IDs can be recovered.
+Feature	Email import	Track email provenance in SQLite. Store source, fingerprints, parser version, outcomes, job links, and email-derived posting dates.
+Feature	Email import	Set retention for email content and stale postings. Base expiration on successful source checks and preserve application history and notes.
+Feature	Email import	Enrich leads from full postings. Preserve known details during partial updates and replace estimated dates when reliable dates become available.
+Refactor	Acquisition	Consolidate scraper duplication without coupling providers.
+Refactor	Acquisition	If browser sessions remain necessary, move reusable cookie storage and expiration checks to WebTools. Keep Selenium in an adapter and verify compatibility with current cookie files.
+Feature	Acquisition	Track acquisition transport separately from posting provider. Preserve provider job identity across imports and scrapes.
+Design	Acquisition	Define opt-in scraper plugin contracts, discovery, versioning, and failure handling. Keep validation and persistence in JobsDb and provide a sample plugin.
+Bug	Acquisition	Replace random TokyoDev source IDs with stable posting IDs or canonical URLs. Report unidentified postings.
+Bug	Acquisition	Preserve known fields on partial refresh and report per-posting failures before exposing Refresh Db.
+Refactor	Acquisition	Verify the merged TokyoDev scraper against listing and detail samples. Prefer plain HTTP where supported.
+Security	Acquisition	Verify the former API key example is gone and revoke or rotate the key if still usable.
+Refactor	Infrastructure	Put each class in its own file, including CookieData. Preserve intended visibility.
+Refactor	Infrastructure	Align namespaces with project and feature boundaries. Align EF context namespaces during data-access extraction.
+Refactor	Infrastructure	Fix remaining warnings in batches, starting with nullability and resource lifetime. Review submodules separately.
+Test	Infrastructure	Verify database tests use fresh mutable fixtures.
+Feature	Dashboard	Record Interviewed after at least one interview and define how it relates to Interviewing.
+Refactor	Acquisition	Deferred. Default to public or guest access and verify LinkedIn coverage and stable IDs against guest-page fixtures.
+Security	Acquisition	Deferred. Allow provider-required authentication by opt-in environment variables. Report missing names without values, retire hard-coded and stored credentials, and plan cleanup of legacy settings and sessions.
+Refactor	Infrastructure	Convert single-operation getters that fit on one line to expression-bodied accessors. Preserve setters.

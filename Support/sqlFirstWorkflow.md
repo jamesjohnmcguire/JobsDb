@@ -8,4 +8,4 @@ EF Core is the current ORM. SQL upgrades run independently of EF and application
 
 SQLite scaffolding can recover structural mappings but infers strings for TEXT dates and salaries and integers for INTEGER booleans. It also loses enum conversions and application-only validation metadata. Keep handwritten typed contracts and conversions stable. Any generated storage types belong inside data access, and generation remains optional.
 
-See [open tasks](Tasks.md) for schema and data-access work and the [database README](../SourceCode/Database/README.md) for commands.
+See [open tasks](Tasks.tsv) for schema and data-access work and the [database README](../SourceCode/Database/README.md) for commands.
