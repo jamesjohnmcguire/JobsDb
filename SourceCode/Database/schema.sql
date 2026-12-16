@@ -36,6 +36,12 @@ CREATE TABLE "Jobs" (
 	"title" TEXT NOT NULL
 );
 
+CREATE TABLE "JobEmailFreshness" (
+	"jobId" INTEGER NOT NULL PRIMARY KEY,
+	"sentOnUtcTicks" INTEGER NOT NULL,
+	FOREIGN KEY ("jobId") REFERENCES "Jobs" ("id") ON DELETE CASCADE
+);
+
 CREATE TABLE "ScraperLogs" (
 	"id" INTEGER PRIMARY KEY AUTOINCREMENT,
 	"source" TEXT NOT NULL,
@@ -103,5 +109,8 @@ VALUES ('20261116222114_AllowOptionalJobDetails', '10.0.11');
 
 INSERT INTO "MigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261123220231_RenameMigrationsHistory', '11.0.0');
+
+INSERT INTO "MigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261215090000_AddJobEmailFreshness', '11.0.0');
 
 COMMIT;

@@ -103,13 +103,15 @@ internal abstract class EmailImportTestSupport : BaseTestsSupport
 	/// <param name="sender">
 	/// The sender address to put in the export metadata.
 	/// </param>
+	/// <param name="sentOn">The RFC 5322 date of the message.</param>
 	protected void WriteMessage(
 		string filename,
 		string html,
-		string sender = "jobalerts-noreply@linkedin.com")
+		string sender = "jobalerts-noreply@linkedin.com",
+		string sentOn = "Tue, 17 Nov 2026 09:00:00 +0000")
 	{
 		string metadata = "From: " + sender + "\r\n" +
-			"Date: Tue, 17 Nov 2026 09:00:00 +0000\r\n" +
+			"Date: " + sentOn + "\r\n" +
 			"MIME-Version: 1.0\r\n" +
 			"Content-Type: text/html; charset=utf-8\r\n\r\n";
 		string path = Path.Combine(ImportDirectory, filename);

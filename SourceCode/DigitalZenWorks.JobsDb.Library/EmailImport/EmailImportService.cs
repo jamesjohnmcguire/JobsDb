@@ -77,13 +77,17 @@ internal sealed class EmailImportService : IEmailImportService
 	}
 
 	private static async Task<List<CandidateStatus>> WriteCandidatesAsync(
-		IJobRepository repository, IReadOnlyList<EmailJobCandidate> candidates)
+		JobsDbContext context,
+		IJobRepository repository,
+		IReadOnlyList<EmailJobCandidate> candidates,
+		long sentOnUtcTicks)
 	{
 		List<CandidateStatus> outcomes = new List<CandidateStatus>();
 		foreach (EmailJobCandidate candidate in candidates)
 		{
 			CandidateStatus outcome =
-				await ImportCandidateAsync(repository, candidate)
+				await ImportCandidateAsync(
+					context, repository, candidate, sentOnUtcTicks)
 					.ConfigureAwait(false);
 			outcomes.Add(outcome);
 		}
@@ -92,7 +96,10 @@ internal sealed class EmailImportService : IEmailImportService
 	}
 
 	private static async Task<CandidateStatus> ImportCandidateAsync(
-		IJobRepository repository, EmailJobCandidate candidate)
+		JobsDbContext context,
+		IJobRepository repository,
+		EmailJobCandidate candidate,
+		long sentOnUtcTicks)
 	{
 		string? company = candidate.Company;
 		if (string.IsNullOrWhiteSpace(company))
@@ -102,16 +109,27 @@ internal sealed class EmailImportService : IEmailImportService
 
 		Job? existing = await repository.GetBySourceIdAsync(
 			candidate.Source, candidate.SourceJobId).ConfigureAwait(false);
-		if (existing != null)
+		CandidateStatus outcome;
+		if (existing == null)
 		{
-			return await UpdateExistingAsync(
-				repository, existing, candidate, company)
+			Job job = CreateJob(candidate, company);
+			await repository.AddAsync(job).ConfigureAwait(false);
+			await SaveEmailTimestampAsync(context, job.Id, sentOnUtcTicks)
 				.ConfigureAwait(false);
+			outcome = CandidateStatus.Added;
+		}
+		else
+		{
+			outcome = await UpdateExistingAsync(
+				context,
+				repository,
+				existing,
+				candidate,
+				company,
+				sentOnUtcTicks).ConfigureAwait(false);
 		}
 
-		Job job = CreateJob(candidate, company);
-		await repository.AddAsync(job).ConfigureAwait(false);
-		return CandidateStatus.Added;
+		return outcome;
 	}
 
 	private static Job CreateJob(EmailJobCandidate candidate, string company)
@@ -155,19 +173,46 @@ internal sealed class EmailImportService : IEmailImportService
 	}
 
 	private static async Task<CandidateStatus> UpdateExistingAsync(
+		JobsDbContext context,
 		IJobRepository repository,
 		Job existing,
 		EmailJobCandidate candidate,
-		string company)
+		string company,
+		long sentOnUtcTicks)
 	{
-		if (!HasSummaryChanges(existing, candidate))
+		long? savedTicks = await context.Database.SqlQuery<long?>(
+			$"""
+			SELECT "sentOnUtcTicks" AS "Value"
+			FROM "JobEmailFreshness" WHERE "jobId" = {existing.Id}
+			""").SingleOrDefaultAsync().ConfigureAwait(false);
+		CandidateStatus outcome = CandidateStatus.Unchanged;
+
+		if (savedTicks == null || sentOnUtcTicks > savedTicks.Value)
 		{
-			return CandidateStatus.Unchanged;
+			if (HasSummaryChanges(existing, candidate))
+			{
+				ApplySummary(existing, candidate, company);
+				await repository.UpdateAsync(existing).ConfigureAwait(false);
+				outcome = CandidateStatus.Updated;
+			}
+
+			await SaveEmailTimestampAsync(context, existing.Id, sentOnUtcTicks)
+				.ConfigureAwait(false);
 		}
 
-		ApplySummary(existing, candidate, company);
-		await repository.UpdateAsync(existing).ConfigureAwait(false);
-		return CandidateStatus.Updated;
+		return outcome;
+	}
+
+	private static async Task SaveEmailTimestampAsync(
+		JobsDbContext context, int jobId, long sentOnUtcTicks)
+	{
+		await context.Database.ExecuteSqlAsync(
+			$"""
+			INSERT INTO "JobEmailFreshness" ("jobId", "sentOnUtcTicks")
+			VALUES ({jobId}, {sentOnUtcTicks})
+			ON CONFLICT ("jobId") DO UPDATE
+			SET "sentOnUtcTicks" = excluded."sentOnUtcTicks"
+			""").ConfigureAwait(false);
 	}
 
 	private static EmailImportResult CreateResult(
@@ -234,7 +279,9 @@ internal sealed class EmailImportService : IEmailImportService
 					string.Join("; ", parsed.Messages));
 			}
 
-			return await SaveCandidatesAsync(source.SourceName, parsed)
+			long sentOnUtcTicks = source.Email.SentOn.Ticks;
+			return await SaveCandidatesAsync(
+				source.SourceName, parsed, sentOnUtcTicks)
 				.ConfigureAwait(false);
 		}
 		catch (Exception exception) when (
@@ -247,7 +294,7 @@ internal sealed class EmailImportService : IEmailImportService
 	}
 
 	private async Task<EmailImportResult> SaveCandidatesAsync(
-		string sourceName, EmailParseResult parsed)
+		string sourceName, EmailParseResult parsed, long sentOnUtcTicks)
 	{
 		using JobsDbContext context = createContext();
 		using IDbContextTransaction transaction =
@@ -255,7 +302,8 @@ internal sealed class EmailImportService : IEmailImportService
 				.ConfigureAwait(false);
 		JobRepository repository = new JobRepository(context);
 		List<CandidateStatus> outcomes =
-			await WriteCandidatesAsync(repository, parsed.Candidates)
+			await WriteCandidatesAsync(
+				context, repository, parsed.Candidates, sentOnUtcTicks)
 				.ConfigureAwait(false);
 		await transaction.CommitAsync().ConfigureAwait(false);
 		return CreateResult(sourceName, parsed, outcomes);

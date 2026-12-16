@@ -141,6 +141,41 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	}
 
 	/// <summary>
+	/// Checks that the latest email controls the posting summary across runs.
+	/// </summary>
+	/// <returns>A task that completes after checking the stored posting.</returns>
+	[Test]
+	public async Task ImportDirectory_PrefersLatestEmailAcrossRuns()
+	{
+		const string Filename = "message.eml";
+		string first = CreateCard("123", "Original", "Company");
+		WriteMessage(Filename, first, sentOn: "Tue, 17 Nov 2026 09:00:00 +0000");
+		await CreateImportService().ImportDirectoryAsync(ImportDirectory)
+			.ConfigureAwait(false);
+
+		string latest = CreateCard("123", "Updated", "Company");
+		WriteMessage(Filename, latest, sentOn: "Wed, 18 Nov 2026 09:00:00 +0000");
+		EmailImportBatchResult updated = await CreateImportService()
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+
+		WriteMessage(Filename, latest, sentOn: "Fri, 20 Nov 2026 09:00:00 +0000");
+		EmailImportBatchResult sameSummary = await CreateImportService()
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+
+		WriteMessage(Filename, first, sentOn: "Thu, 19 Nov 2026 09:00:00 +0000");
+		EmailImportBatchResult stale = await CreateImportService()
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
+		Job stored = await context.Jobs.SingleAsync().ConfigureAwait(false);
+
+		Assert.That(updated.Updated, Is.EqualTo(1));
+		Assert.That(sameSummary.Unchanged, Is.EqualTo(1));
+		Assert.That(stale.Unchanged, Is.EqualTo(1));
+		Assert.That(stored.Title, Is.EqualTo("Updated"));
+	}
+
+	/// <summary>
 	/// Checks that ignored, failed, and review items are reported separately.
 	/// </summary>
 	/// <returns>A task that completes when the assertions finish.</returns>
