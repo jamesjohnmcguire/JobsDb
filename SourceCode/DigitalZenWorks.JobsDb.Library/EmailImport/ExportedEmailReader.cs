@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Serilog;
 
 /// <summary>
 /// Reads exported EML messages without modifying the input files.
@@ -45,7 +46,7 @@ public static class ExportedEmailReader
 	}
 
 	/// <summary>
-	/// Reads a single export or reports a duplicate entry ID.
+	/// Reads the first readable export and warns about extra copies.
 	/// </summary>
 	/// <param name="exports">The paths grouped by export entry ID.</param>
 	/// <returns>The outcome for the entry ID.</returns>
@@ -53,21 +54,23 @@ public static class ExportedEmailReader
 		IGrouping<string, string> exports)
 	{
 		string entryId = exports.Key;
-		int exportCount = exports.Count();
-		EmailReadResult result;
+		string firstPath = exports.First();
 
-		if (exportCount > 1)
+		EmailReadResult result = EmlEmailReader.Read(entryId, firstPath);
+		int copyNumber = 1;
+
+		foreach (string duplicatePath in exports.Skip(1))
 		{
-			result = new EmailReadResult(
+			copyNumber++;
+			Log.Warning(
+				"Duplicate EML export for entry {EntryId} (copy {CopyNumber})",
 				entryId,
-				EmailReadStatus.Failed,
-				null,
-				"Duplicate EML exports.");
-		}
-		else
-		{
-			string path = exports.First();
-			result = EmlEmailReader.Read(entryId, path);
+				copyNumber);
+
+			if (result.Status != EmailReadStatus.Read)
+			{
+				result = EmlEmailReader.Read(entryId, duplicatePath);
+			}
 		}
 
 		return result;

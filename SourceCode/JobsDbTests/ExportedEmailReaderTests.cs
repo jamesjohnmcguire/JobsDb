@@ -121,24 +121,37 @@ internal sealed class ExportedEmailReaderTests
 	}
 
 	/// <summary>
-	/// Checks that duplicate IDs are rejected before opening either file.
+	/// Checks that a readable copy is used when an ID has duplicate exports.
 	/// </summary>
-	[Test]
-	public void ReadExport_DuplicateEntryId_ReturnsDuplicateFailure()
+	/// <param name="readableFirst">Whether the first copy is readable.</param>
+	[TestCase(true)]
+	[TestCase(false)]
+	public void ReadExport_DuplicateEntryId_UsesFirstReadableCopy(
+		bool readableFirst)
 	{
-		string firstPath = Path.Combine(directoryPath, "Entry.eml");
-		string secondPath = Path.Combine(directoryPath, "entry.EML");
+		const string Headers =
+			"From: Jobs <jobs@example.com>\r\n" +
+			"Date: Tue, 17 Nov 2026 18:00:00 +0900\r\n\r\n";
+		string firstContent = "Malformed message";
+		if (readableFirst)
+		{
+			firstContent = Headers + "First copy";
+		}
+
+		WriteFile("first.eml", firstContent);
+		WriteFile("second.eml", Headers + "Second copy");
+		string firstPath = Path.Combine(directoryPath, "first.eml");
+		string secondPath = Path.Combine(directoryPath, "second.eml");
 		string[] paths = { firstPath, secondPath };
-		IGrouping<string, string> exports = paths.GroupBy(
-			path => Path.GetFileNameWithoutExtension(path),
-			StringComparer.OrdinalIgnoreCase).Single();
+		IGrouping<string, string> exports =
+			paths.GroupBy(path => "Entry").Single();
 
 		EmailReadResult result = ExportedEmailReader.ReadExport(exports);
+		string expectedBody = readableFirst ? "First copy" : "Second copy";
 
 		Assert.That(result.SourceName, Is.EqualTo("Entry"));
-		Assert.That(result.Status, Is.EqualTo(EmailReadStatus.Failed));
-		Assert.That(result.Email, Is.Null);
-		Assert.That(result.Message, Is.EqualTo("Duplicate EML exports."));
+		Assert.That(result.Status, Is.EqualTo(EmailReadStatus.Read));
+		Assert.That(result.Email!.TextBody, Is.EqualTo(expectedBody));
 	}
 
 	/// <summary>
