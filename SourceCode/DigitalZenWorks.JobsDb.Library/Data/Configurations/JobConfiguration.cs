@@ -53,6 +53,8 @@ public class JobConfiguration : IEntityTypeConfiguration<Job>
 			.HasMaxLength(50);
 
 		builder.Property(e => e.SourceUrl)
+			.HasField("sourceUrl")
+			.UsePropertyAccessMode(PropertyAccessMode.Field)
 			.IsRequired()
 			.HasMaxLength(1000);
 

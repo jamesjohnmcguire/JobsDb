@@ -6,10 +6,11 @@
 
 namespace DigitalZenWorks.JobsDb.Library.EmailImport;
 
+using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library.Models;
 
 /// <summary>
-/// Extracts listing candidates without network access or database writes.
+/// Extracts listing candidates before database writes.
 /// </summary>
 public interface IEmailJobParser
 {
@@ -19,4 +20,15 @@ public interface IEmailJobParser
 	/// <param name="email">The source email, which is not modified.</param>
 	/// <returns>Candidates, classification, and diagnostic messages.</returns>
 	public EmailParseResult Parse(Email email);
+
+	/// <summary>
+	/// Extracts listings and resolves source identifiers when needed.
+	/// </summary>
+	/// <param name="email">The source email.</param>
+	/// <returns>The result of parsing the message.</returns>
+	public Task<EmailParseResult> ParseAsync(Email email)
+	{
+		EmailParseResult result = Parse(email);
+		return Task.FromResult(result);
+	}
 }

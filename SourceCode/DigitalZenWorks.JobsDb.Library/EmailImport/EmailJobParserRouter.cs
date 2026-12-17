@@ -8,6 +8,7 @@ namespace DigitalZenWorks.JobsDb.Library.EmailImport;
 
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library.Models;
 
 /// <summary>
@@ -49,5 +50,20 @@ internal sealed class EmailJobParserRouter : IEmailJobParser
 			false,
 			Array.Empty<EmailJobCandidate>(),
 			UnsupportedSenderMessages);
+	}
+
+	/// <inheritdoc/>
+	public Task<EmailParseResult> ParseAsync(Email email)
+	{
+		ArgumentNullException.ThrowIfNull(email);
+
+		if (parsersBySender.TryGetValue(
+			email.SenderAddress, out IEmailJobParser? parser))
+		{
+			return parser.ParseAsync(email);
+		}
+
+		EmailParseResult result = Parse(email);
+		return Task.FromResult(result);
 	}
 }

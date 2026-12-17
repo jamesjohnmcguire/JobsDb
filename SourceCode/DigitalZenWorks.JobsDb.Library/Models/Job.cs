@@ -15,6 +15,9 @@ using System.Diagnostics.CodeAnalysis;
 /// </summary>
 public class Job
 {
+	// The database represents an unresolved posting with an empty address.
+	private string sourceUrl = string.Empty;
+
 	/// <summary>
 	/// Gets or sets the database identifier.
 	/// </summary>
@@ -55,14 +58,30 @@ public class Job
 	public string? Source { get; set; } // "LinkedIn", "TokyoDev", etc.
 
 	/// <summary>
-	/// Gets or sets the stored address text of the original posting.
+	/// Gets or sets the address of the original posting, when known.
 	/// </summary>
-	[Required]
 	[SuppressMessage(
 		"Design",
 		"CA1056",
 		Justification = "Preserve stored address text. Parse it when used.")]
-	public string? SourceUrl { get; set; }
+	public string? SourceUrl
+	{
+		get
+		{
+			string? address = sourceUrl;
+			if (string.IsNullOrWhiteSpace(address))
+			{
+				address = null;
+			}
+
+			return address;
+		}
+
+		set
+		{
+			sourceUrl = value ?? string.Empty;
+		}
+	}
 
 	/// <summary>
 	/// Gets or sets the identifier of the posting within its source.

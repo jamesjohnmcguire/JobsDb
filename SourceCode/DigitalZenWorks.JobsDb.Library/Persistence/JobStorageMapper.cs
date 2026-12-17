@@ -95,12 +95,6 @@ public static class JobStorageMapper
 				"A source is required.", nameof(job));
 		}
 
-		if (string.IsNullOrWhiteSpace(job.SourceUrl))
-		{
-			throw new ArgumentException(
-				"A source URL is required.", nameof(job));
-		}
-
 		if (string.IsNullOrWhiteSpace(job.SourceJobId))
 		{
 			throw new ArgumentException(
@@ -110,7 +104,9 @@ public static class JobStorageMapper
 		string title = job.Title;
 		string company = job.Company;
 		string source = job.Source;
-		string sourceUrl = job.SourceUrl;
+
+		// An empty URL represents an unresolved lead in the current schema.
+		string sourceUrl = job.SourceUrl ?? string.Empty;
 		string sourceJobId = job.SourceJobId;
 
 		return new StorageJob

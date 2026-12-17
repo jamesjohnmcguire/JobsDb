@@ -37,7 +37,7 @@ internal sealed class IndeedEmailParserTests
 		Assert.That(candidate.Source, Is.EqualTo("Indeed"));
 		Assert.That(candidate.SourceJobId, Is.EqualTo("0123456789abcdef"));
 		Assert.That(
-			candidate.SourceUrl.AbsoluteUri,
+			candidate.SourceUrl?.AbsoluteUri,
 			Is.EqualTo("https://www.indeed.com/viewjob?jk=0123456789abcdef"));
 		Assert.That(candidate.Title, Is.EqualTo("Senior C# Engineer"));
 		Assert.That(candidate.Company, Is.EqualTo("Tools & Systems"));

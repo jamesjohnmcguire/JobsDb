@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
 /// <summary>
-/// Coordinates offline extraction and a separate write scope per message.
+/// Coordinates extraction and a separate write scope per message.
 /// </summary>
 internal sealed class EmailImportService : IEmailImportService
 {
@@ -164,7 +164,7 @@ internal sealed class EmailImportService : IEmailImportService
 			Location = candidate.Location,
 			Source = candidate.Source,
 			SourceJobId = candidate.SourceJobId,
-			SourceUrl = candidate.SourceUrl.AbsoluteUri,
+			SourceUrl = candidate.SourceUrl?.AbsoluteUri,
 			DatePosted = candidate.DatePosted,
 			Status = ApplicationStatus.NotApplied
 		};
@@ -176,9 +176,12 @@ internal sealed class EmailImportService : IEmailImportService
 		bool locationChanged = !string.IsNullOrWhiteSpace(candidate.Location) &&
 			existing.Location != candidate.Location;
 
+		string? address = candidate.SourceUrl?.AbsoluteUri;
+		bool addressChanged = address != null && existing.SourceUrl != address;
+
 		return existing.Title != candidate.Title ||
 			existing.Company != company ||
-			existing.SourceUrl != candidate.SourceUrl.AbsoluteUri ||
+			addressChanged ||
 			locationChanged;
 	}
 
@@ -187,7 +190,10 @@ internal sealed class EmailImportService : IEmailImportService
 	{
 		existing.Title = candidate.Title;
 		existing.Company = company;
-		existing.SourceUrl = candidate.SourceUrl.AbsoluteUri;
+		if (candidate.SourceUrl != null)
+		{
+			existing.SourceUrl = candidate.SourceUrl.AbsoluteUri;
+		}
 
 		if (!string.IsNullOrWhiteSpace(candidate.Location))
 		{
@@ -294,7 +300,8 @@ internal sealed class EmailImportService : IEmailImportService
 
 		try
 		{
-			EmailParseResult parsed = parser.Parse(source.Email);
+			EmailParseResult parsed = await parser.ParseAsync(source.Email)
+				.ConfigureAwait(false);
 
 			if (parsed.Status == EmailParseStatus.Ignored)
 			{

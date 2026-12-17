@@ -249,6 +249,115 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	}
 
 	/// <summary>
+	/// Checks that Microsoft Careers alerts decode the correct job card.
+	/// </summary>
+	/// <returns>A task that completes after checking the saved posting.</returns>
+	[Test]
+	public async Task ImportDirectory_RoutesMicrosoftCareersRecommendations()
+	{
+		const string PostingUrl = "https://apply.careers.microsoft.com" +
+			"/careerhub/explore/jobs/123456?domain=microsoft.com";
+		string destination = PostingUrl + "&utm_source=alert&profile_type=talent";
+		string escaped = Uri.EscapeDataString(destination);
+		string tracking = "https://microsoft.eightfold.ai/vsimp?d=example" +
+			"&amp;n=" + escaped;
+		string html = $"""
+			<table><tr><td>
+				<p>Senior Engineer</p>
+				<table><tr><td><p>Seattle | Redmond</p></td></tr></table>
+				<table><tr><td><p>Relevant Skills</p></td></tr></table>
+				<table><tr><td>
+					<a href="{tracking}"><span> Apply Now </span></a>
+				</td></tr></table>
+			</td></tr></table>
+			""";
+		WriteMessage(
+			"microsoft.eml", html, MicrosoftCareersEmailParser.JobAlertSender);
+
+		using LibraryManager library = CreateLibrary();
+		EmailImportBatchResult batch = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		List<Job> jobs = await library.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Job posting = jobs.Single();
+
+		Assert.That(batch.Added, Is.EqualTo(1));
+		Assert.That(batch.NeedsReview, Is.Zero);
+		Assert.That(posting.Source, Is.EqualTo("Microsoft Careers"));
+		Assert.That(posting.SourceJobId, Is.EqualTo("123456"));
+		Assert.That(posting.Title, Is.EqualTo("Senior Engineer"));
+		Assert.That(posting.Company, Is.EqualTo("Microsoft"));
+		Assert.That(posting.Location, Is.EqualTo("Seattle | Redmond"));
+		Assert.That(posting.SourceUrl, Is.EqualTo(PostingUrl));
+	}
+
+	/// <summary>
+	/// Checks that Lensa alerts merge by posting ID and keep URLs unresolved.
+	/// </summary>
+	/// <returns>A task that completes when the assertions finish.</returns>
+	[Test]
+	public async Task ImportDirectory_RoutesAndMergesLensaLeads()
+	{
+		string identifier = new string('a', 64);
+		string gateway = "https://lensa.com/cgw/placeholder?jpsdbid=" +
+			identifier;
+		string card = """
+			<a href="{0}"><table>
+				<tr><td><table>
+					<tr><td rowspan="2"><img alt="Logo"></td><td>Acme</td></tr>
+					<tr><td>Software Engineer</td></tr>
+				</table></td></tr>
+				<tr><td><div>Estimated salary</div></td></tr>
+				<tr><td><table><tr><td>Remote</td></tr></table></td></tr>
+			</table></a>
+			""";
+		string first = string.Format(
+			CultureInfo.InvariantCulture, card, gateway);
+		string second = first.Replace(
+			"placeholder", "different", StringComparison.Ordinal);
+		WriteMessage("lensa-first.eml", first, "jobalert@lensa.com");
+		WriteMessage(
+			"lensa-second.eml", second, "lensa24=lensa.com@mg3.lensa.com");
+
+		using LibraryManager library = CreateLibrary();
+		EmailImportBatchResult batch = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		List<Job> jobs = await library.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		string? message = batch.Results[0].Message;
+		Assert.That(batch.Added, Is.EqualTo(1), message);
+		Assert.That(batch.Unchanged, Is.EqualTo(1));
+		Job posting = jobs.Single();
+		Assert.That(posting.SourceJobId, Is.EqualTo(identifier));
+		Assert.That(posting.SourceUrl, Is.Null);
+		Assert.That(posting.Title, Is.EqualTo("Software Engineer"));
+		Assert.That(posting.Company, Is.EqualTo("Acme"));
+		Assert.That(posting.Location, Is.EqualTo("Remote"));
+
+		const string EmployerUrl = "https://acme.example/careers/engineer";
+		using JobsDbContext context = new JobsDbContext(TestDbPath);
+		JobRepository repository = new JobRepository(context);
+		posting.SourceUrl = EmployerUrl;
+		await repository.UpdateAsync(posting).ConfigureAwait(false);
+
+		string latest = first.Replace(
+			"Software Engineer", "Senior Engineer", StringComparison.Ordinal);
+		WriteMessage(
+			"lensa-latest.eml",
+			latest,
+			"jobalert@lensa.com",
+			"Wed, 18 Nov 2026 09:00:00 +0000");
+		EmailImportBatchResult refreshed = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		jobs = await library.JobQueries.GetJobsAsync().ConfigureAwait(false);
+		posting = jobs.Single();
+
+		Assert.That(refreshed.Updated, Is.EqualTo(1));
+		Assert.That(posting.Title, Is.EqualTo("Senior Engineer"));
+		Assert.That(posting.SourceUrl, Is.EqualTo(EmployerUrl));
+	}
+
+	/// <summary>
 	/// Checks that an import preserves richer details and application data.
 	/// </summary>
 	/// <returns>A task that completes when the assertions finish.</returns>

@@ -1,11 +1,10 @@
 Type	Category	Task
-Feature	Email import	Parse Microsoft Careers alerts using numeric job IDs recovered from links in the email.
-Design	Email import	Evaluate ZipRecruiter alert templates and check whether repeated link tokens map reliably to stable posting IDs or canonical URLs.
 Feature	Email import	Log per-message read and parser outcomes without recording email content or credentials.
 Feature	Data layer	Add nullable reviewRank to schema.sql, the ordered SQL upgrade, and EF mappings. Verify existing postings stay unranked.
 Feature	Data layer	Persist rank moves atomically within each reviewed priority. Preserve rank during acquisition and application updates. Clear it on hide or a change of priority tab.
 Feature	Dashboard	Add compact Up and Down buttons to the reviewed priority tabs. Use saved rank and disable moves at the boundaries.
 Feature	Email import	Add a Dice alert parser once representative EML files provide stable posting IDs.
+Feature	Email import	Add ZipRecruiter import once a sample exposes stable posting IDs or public job URLs. The reviewed tracking tokens vary between emails.
 Feature	Data layer	Move SQL database updates into a library data-layer service and expose jobsdb database update. Preserve ordered upgrades, history, and integrity checks.
 Infrastructure	Build	Run the CLI database updater after building and immediately before automated tests in build.cmd and build.sh.
 Refactor	Data layer	Extract the data-access DLL after assigning ownership of shared models and interfaces. Move EF contexts, mappings, and repository implementations behind those interfaces.

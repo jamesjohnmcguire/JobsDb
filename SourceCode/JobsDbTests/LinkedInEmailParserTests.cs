@@ -41,7 +41,7 @@ internal sealed class LinkedInEmailParserTests
 		Assert.That(candidate.Source, Is.EqualTo("LinkedIn"));
 		Assert.That(candidate.SourceJobId, Is.EqualTo("123"));
 		Assert.That(
-			candidate.SourceUrl.AbsoluteUri,
+			candidate.SourceUrl?.AbsoluteUri,
 			Is.EqualTo("https://www.linkedin.com/jobs/view/123/"));
 		Assert.That(candidate.Title, Is.EqualTo("Senior C# & 日本語"));
 		Assert.That(candidate.Company, Is.EqualTo("Example & Co"));

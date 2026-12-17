@@ -180,14 +180,25 @@ public sealed class LibraryManager : IDisposable
 	private static EmailJobParserRouter CreateEmailJobParser()
 	{
 		LinkedInEmailParser linkedInParser = new LinkedInEmailParser();
+		LensaEmailParser lensaParser = new LensaEmailParser();
 		Dictionary<string, IEmailJobParser> parsersBySender =
 			new Dictionary<string, IEmailJobParser>
 			{
 				{ LinkedInEmailParser.JobAlertSender, linkedInParser },
 				{ IndeedEmailParser.JobAlertSender, new IndeedEmailParser() },
+				{ "jobalert@lensa.com", lensaParser },
+				{ "lensa24@lensa.com", lensaParser },
+				{ "jobalert=lensa.com@mg1.lensa.com", lensaParser },
+				{ "jobalert=lensa.com@mg2.lensa.com", lensaParser },
+				{ "jobalert=lensa.com@mg3.lensa.com", lensaParser },
+				{ "lensa24=lensa.com@mg3.lensa.com", lensaParser },
 				{
 					DirectlyApplyEmailParser.JobAlertSender,
 					new DirectlyApplyEmailParser()
+				},
+				{
+					MicrosoftCareersEmailParser.JobAlertSender,
+					new MicrosoftCareersEmailParser()
 				},
 				{ RemoguEmailParser.JobAlertSender, new RemoguEmailParser() },
 				{

@@ -14,7 +14,7 @@ using System;
 /// </summary>
 /// <param name="Source">The posting provider.</param>
 /// <param name="SourceJobId">The provider's stable posting identifier.</param>
-/// <param name="SourceUrl">The canonical posting URL.</param>
+/// <param name="SourceUrl">The posting URL, when known.</param>
 /// <param name="Title">The extracted job title.</param>
 /// <param name="Company">The company, when provided by the card.</param>
 /// <param name="Location">The location, when provided by the card.</param>
@@ -23,7 +23,7 @@ using System;
 public sealed record EmailJobCandidate(
 	string Source,
 	string SourceJobId,
-	Uri SourceUrl,
+	Uri? SourceUrl,
 	string Title,
 	string? Company,
 	string? Location,
