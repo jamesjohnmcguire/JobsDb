@@ -44,7 +44,13 @@ internal static class EmailTrackingLinks
 		return destination;
 	}
 
-	private static bool IsHttpsLink(Uri address, string host)
+	/// <summary>
+	/// Checks whether a URL uses HTTPS on the expected host.
+	/// </summary>
+	/// <param name="address">The address to check.</param>
+	/// <param name="host">The expected DNS host.</param>
+	/// <returns>Whether the address uses the expected origin.</returns>
+	internal static bool IsHttpsLink(Uri address, string host)
 	{
 		bool matches = address.Scheme == Uri.UriSchemeHttps &&
 			address.IsDefaultPort && address.UserInfo.Length == 0 &&

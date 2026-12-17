@@ -7,10 +7,12 @@
 namespace JobsDbTests;
 
 using System;
+using System.Buffers.Text;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library;
 using DigitalZenWorks.JobsDb.Library.EmailImport;
@@ -189,6 +191,61 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 		Assert.That(second.Updated, Is.EqualTo(1));
 		Assert.That(saved.Company, Is.EqualTo("Known Client"));
 		Assert.That(saved.Title, Is.EqualTo("Senior Engineer"));
+	}
+
+	/// <summary>
+	/// Checks both DirectlyApply link forms and an unreadable card.
+	/// </summary>
+	/// <returns>A task that completes after checking the stored postings.</returns>
+	[Test]
+	public async Task ImportDirectory_RoutesDirectlyApplyAndReportsBadCards()
+	{
+		const string PostingId = "0123456789abcdef01234567";
+		const string ApplyId = "abcdef0123456789abcdef01";
+		string originalUrl = "https://directlyapply.com/job/" + PostingId +
+			"?utm_campaign=matches";
+		string applyUrl = "https://apply.directlyapply.com/" + ApplyId +
+			"?eId=example";
+		string directToken = Base64Url.EncodeToString(
+			Encoding.UTF8.GetBytes(originalUrl));
+		string applyToken = Base64Url.EncodeToString(
+			Encoding.UTF8.GetBytes(applyUrl));
+		const string Template = """
+			<td><p class="white-text job-title">
+				<a href="https://tr.directlyapply.com/t/c/example?u={0}">
+					{1}</a></p>
+			<p class="muted-text">Example Company &bull; Tokyo</p></td>
+			""";
+		string firstCard = string.Format(
+			CultureInfo.InvariantCulture, Template, directToken, "Engineer");
+		string secondCard = string.Format(
+			CultureInfo.InvariantCulture, Template, applyToken, "Analyst");
+		string invalidCard = string.Format(
+			CultureInfo.InvariantCulture, Template, "!", "Invalid");
+		string html = "<table><tr>" +
+			firstCard + firstCard + secondCard + invalidCard + "</tr></table>";
+		WriteMessage(
+			"directlyapply.eml", html, DirectlyApplyEmailParser.JobAlertSender);
+
+		using LibraryManager library = CreateLibrary();
+		EmailImportBatchResult batch = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		List<Job> jobs = await library.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Job posting = jobs.Single(job => job.SourceJobId == PostingId);
+		Job application = jobs.Single(job => job.SourceJobId == ApplyId);
+
+		Assert.That(batch.Added, Is.EqualTo(2));
+		Assert.That(batch.Failed, Is.Zero);
+		Assert.That(batch.NeedsReview, Is.EqualTo(1));
+		Assert.That(posting.Source, Is.EqualTo("DirectlyApply"));
+		Assert.That(posting.Title, Is.EqualTo("Engineer"));
+		Assert.That(posting.Company, Is.EqualTo("Example Company"));
+		Assert.That(posting.Location, Is.EqualTo("Tokyo"));
+		Assert.That(posting.SourceUrl, Is.EqualTo(
+			"https://directlyapply.com/job/" + PostingId));
+		Assert.That(application.SourceUrl, Is.EqualTo(
+			"https://directlyapply.com/job/" + ApplyId));
 	}
 
 	/// <summary>
