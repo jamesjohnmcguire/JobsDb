@@ -184,7 +184,11 @@ public sealed class LibraryManager : IDisposable
 			new Dictionary<string, IEmailJobParser>
 			{
 				{ LinkedInEmailParser.JobAlertSender, linkedInParser },
-				{ IndeedEmailParser.JobAlertSender, new IndeedEmailParser() }
+				{ IndeedEmailParser.JobAlertSender, new IndeedEmailParser() },
+				{
+					StartupJobsEmailParser.JobAlertSender,
+					new StartupJobsEmailParser()
+				}
 			};
 		return new EmailJobParserRouter(parsersBySender);
 	}

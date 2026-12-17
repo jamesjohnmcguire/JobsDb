@@ -102,6 +102,50 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	}
 
 	/// <summary>
+	/// Checks that Startup Jobs digests import canonical, distinct postings.
+	/// </summary>
+	/// <returns>A task that completes after checking the stored posting.</returns>
+	[Test]
+	public async Task ImportDirectory_RoutesStartupJobsAndDecodesPosting()
+	{
+		const string Destination =
+			"https://startup.jobs/software-engineer-example-company-12345" +
+			"?utm_source=mailer";
+		string escaped = Uri.EscapeDataString(Destination);
+		string tracked = $"https://link.startup.jobs/CL0/{escaped}/1/message/token";
+		string card = $"""
+			<table><tr>
+			<td><a href="{tracked}"><img alt="Example Company"></a></td>
+			<td><a href="{tracked}">Software Engineer</a>
+			<a href="{tracked}">
+				Example Company &bull; Full-Time &ndash; Tokyo &bull; Remote
+			</a>
+			<div><a href="{tracked}">Apply</a></div></td>
+			</tr></table>
+			""";
+		WriteMessage(
+			"startup.eml", card + card, StartupJobsEmailParser.JobAlertSender);
+
+		using LibraryManager library = CreateLibrary();
+		EmailImportBatchResult batch = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		List<Job> jobs = await library.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Job posting = jobs.Single();
+
+		Assert.That(batch.Added, Is.EqualTo(1));
+		Assert.That(batch.Failed, Is.Zero);
+		Assert.That(batch.NeedsReview, Is.Zero);
+		Assert.That(posting.Source, Is.EqualTo("Startup Jobs"));
+		Assert.That(posting.SourceJobId, Is.EqualTo("12345"));
+		Assert.That(posting.Title, Is.EqualTo("Software Engineer"));
+		Assert.That(posting.Company, Is.EqualTo("Example Company"));
+		Assert.That(posting.Location, Is.EqualTo("Tokyo"));
+		Assert.That(posting.SourceUrl, Is.EqualTo(
+			"https://startup.jobs/software-engineer-example-company-12345"));
+	}
+
+	/// <summary>
 	/// Checks that an import preserves richer details and application data.
 	/// </summary>
 	/// <returns>A task that completes when the assertions finish.</returns>
