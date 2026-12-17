@@ -23,6 +23,7 @@ public sealed class EmailImportBatchResult
 	public EmailImportBatchResult(IReadOnlyList<EmailImportResult> results)
 	{
 		Results = Array.AsReadOnly(results.ToArray());
+
 		Added = Results.Sum(result => result.Added);
 		Updated = Results.Sum(result => result.Updated);
 		Unchanged = Results.Sum(result => result.Unchanged);

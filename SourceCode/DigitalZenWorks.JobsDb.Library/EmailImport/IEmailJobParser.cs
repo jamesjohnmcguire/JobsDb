@@ -18,5 +18,5 @@ public interface IEmailJobParser
 	/// </summary>
 	/// <param name="email">The source email, which is not modified.</param>
 	/// <returns>Candidates, classification, and diagnostic messages.</returns>
-	EmailParseResult Parse(Email email);
+	public EmailParseResult Parse(Email email);
 }

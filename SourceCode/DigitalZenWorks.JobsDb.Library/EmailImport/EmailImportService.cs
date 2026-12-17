@@ -67,6 +67,7 @@ internal sealed class EmailImportService : IEmailImportService
 		EmailImportReports.Write(directoryPath, results);
 		EmailImportBatchResult resultsBatch =
 			new EmailImportBatchResult(results);
+
 		return resultsBatch;
 	}
 
@@ -83,12 +84,14 @@ internal sealed class EmailImportService : IEmailImportService
 		long sentOnUtcTicks)
 	{
 		List<CandidateStatus> outcomes = new List<CandidateStatus>();
+
 		foreach (EmailJobCandidate candidate in candidates)
 		{
 			CandidateStatus outcome =
 				await ImportCandidateAsync(
 					context, repository, candidate, sentOnUtcTicks)
 					.ConfigureAwait(false);
+
 			outcomes.Add(outcome);
 		}
 
@@ -102,6 +105,7 @@ internal sealed class EmailImportService : IEmailImportService
 		long sentOnUtcTicks)
 	{
 		string? company = candidate.Company;
+
 		if (string.IsNullOrWhiteSpace(company))
 		{
 			return CandidateStatus.NeedsReview;
@@ -110,10 +114,12 @@ internal sealed class EmailImportService : IEmailImportService
 		Job? existing = await repository.GetBySourceIdAsync(
 			candidate.Source, candidate.SourceJobId).ConfigureAwait(false);
 		CandidateStatus outcome;
+
 		if (existing == null)
 		{
 			Job job = CreateJob(candidate, company);
 			await repository.AddAsync(job).ConfigureAwait(false);
+
 			await SaveEmailTimestampAsync(context, job.Id, sentOnUtcTicks)
 				.ConfigureAwait(false);
 			outcome = CandidateStatus.Added;
@@ -152,6 +158,7 @@ internal sealed class EmailImportService : IEmailImportService
 	{
 		bool locationChanged = !string.IsNullOrWhiteSpace(candidate.Location) &&
 			existing.Location != candidate.Location;
+
 		return existing.Title != candidate.Title ||
 			existing.Company != candidate.Company ||
 			existing.SourceUrl != candidate.SourceUrl.AbsoluteUri ||
@@ -164,6 +171,7 @@ internal sealed class EmailImportService : IEmailImportService
 		existing.Title = candidate.Title;
 		existing.Company = company;
 		existing.SourceUrl = candidate.SourceUrl.AbsoluteUri;
+
 		if (!string.IsNullOrWhiteSpace(candidate.Location))
 		{
 			existing.Location = candidate.Location;

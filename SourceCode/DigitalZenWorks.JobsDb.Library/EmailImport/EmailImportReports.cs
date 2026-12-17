@@ -29,6 +29,7 @@ internal static class EmailImportReports
 		string unprocessedPath = Path.Combine(directoryPath, "unprocessed.txt");
 		string pendingProcessed = processedPath + suffix;
 		string pendingUnprocessed = unprocessedPath + suffix;
+
 		try
 		{
 			File.WriteAllLines(pendingProcessed, results
