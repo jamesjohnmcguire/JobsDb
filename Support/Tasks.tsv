@@ -1,9 +1,16 @@
 Type	Category	Task
+Feature	Email import	Parse Startup Jobs digests using canonical posting URLs recovered from links in the email.
+Feature	Email import	Parse Remogu digests using numeric job IDs recovered from links in the email.
+Feature	Email import	Parse DirectlyApply alerts using stable job IDs recovered from tracking destinations.
+Feature	Email import	Parse Microsoft Careers alerts using numeric job IDs recovered from links in the email.
+Design	Email import	Evaluate ZipRecruiter alert templates and check whether repeated link tokens map reliably to stable posting IDs or canonical URLs.
 Feature	Email import	Log per-message read and parser outcomes without recording email content or credentials.
 Feature	Data layer	Add nullable reviewRank to schema.sql, the ordered SQL upgrade, and EF mappings. Verify existing postings stay unranked.
 Feature	Data layer	Persist rank moves atomically within each reviewed priority. Preserve rank during acquisition and application updates. Clear it on hide or a change of priority tab.
 Feature	Dashboard	Add compact Up and Down buttons to the reviewed priority tabs. Use saved rank and disable moves at the boundaries.
 Feature	Email import	Add a Dice alert parser once representative EML files provide stable posting IDs.
+Feature	Data layer	Move SQL database updates into a library data-layer service and expose jobsdb database update. Preserve ordered upgrades, history, and integrity checks.
+Infrastructure	Build	Run the CLI database updater after building and immediately before automated tests in build.cmd and build.sh.
 Refactor	Data layer	Extract the data-access DLL after assigning ownership of shared models and interfaces. Move EF contexts, mappings, and repository implementations behind those interfaces.
 Bug	Data layer	Make missing records explicit in nullable repository contracts and handle absence at call sites.
 Design	Data layer	Define constraints for salary, priority, status, timestamps, and saved searches. Start with explicit source lists and decide what an omitted source means.
@@ -20,7 +27,7 @@ Feature	Dashboard	Add Refresh Db after fixing the acquisition bugs. Await the li
 Feature	Dashboard	Offer optional UTM removal while preserving query parameters needed to open the posting.
 Feature	Dashboard	Prototype the macOS client in Avalonia. Verify SQLite initialization, posting review, browser links, and packaging before deciding whether to share the Windows UI.
 Feature	Email import	Parse LinkedIn alerts as plain text when HTML is unavailable or unusable.
-Feature	Email import	Evaluate Remogu, DTCC, DirectlyApply, and other digest and recruiter templates. Use DirectlyApply samples with stable IDs. Add Indeed match and sponsored listings when stable IDs can be recovered.
+Feature	Email import	Evaluate DTCC and other digest and recruiter templates. Add Indeed match and sponsored listings when stable IDs can be recovered.
 Feature	Email import	Track email provenance in SQLite. Store source, fingerprints, parser version, outcomes, job links, and email-derived posting dates.
 Feature	Email import	Set retention for email content and stale postings. Base expiration on successful source checks and preserve application history and notes.
 Feature	Email import	Enrich leads from full postings. Preserve known details during partial updates and replace estimated dates when reliable dates become available.
