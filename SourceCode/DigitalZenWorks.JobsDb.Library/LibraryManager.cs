@@ -9,9 +9,11 @@ namespace DigitalZenWorks.JobsDb.Library;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using DigitalZenWorks.JobsDb.Library.Configuration;
 using DigitalZenWorks.JobsDb.Library.EmailImport;
+using DigitalZenWorks.JobsDb.Library.Models;
 using DigitalZenWorks.JobsDb.Library.Repositories;
 using DigitalZenWorks.JobsDb.Library.Scrapers;
 using DigitalZenWorks.JobsDb.Library.Services;
@@ -108,6 +110,23 @@ public sealed class LibraryManager : IDisposable
 			ObjectDisposedException.ThrowIf(disposed, this);
 			return refreshService.Value;
 		}
+	}
+
+	/// <summary>
+	/// Checks whether a saved address leads to the expected job and an
+	/// application link.
+	/// </summary>
+	/// <param name="job">The lead to check.</param>
+	/// <param name="cancellationToken">Cancels the request.</param>
+	/// <returns>The inspection outcome.</returns>
+	public static Task<PostingInspection> InspectPostingAsync(
+		Job job, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(job);
+
+		Task<PostingInspection> inspection = PostingInspector.InspectAsync(
+			job.SourceUrl, job.Title, job.Company, cancellationToken);
+		return inspection;
 	}
 
 	/// <summary>
