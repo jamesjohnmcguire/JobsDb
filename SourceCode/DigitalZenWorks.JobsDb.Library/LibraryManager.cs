@@ -185,6 +185,7 @@ public sealed class LibraryManager : IDisposable
 			{
 				{ LinkedInEmailParser.JobAlertSender, linkedInParser },
 				{ IndeedEmailParser.JobAlertSender, new IndeedEmailParser() },
+				{ RemoguEmailParser.JobAlertSender, new RemoguEmailParser() },
 				{
 					StartupJobsEmailParser.JobAlertSender,
 					new StartupJobsEmailParser()

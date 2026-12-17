@@ -146,6 +146,52 @@ internal sealed class EmailImportServiceTests : EmailImportTestSupport
 	}
 
 	/// <summary>
+	/// Checks that a Remogu alert imports and preserves a known client.
+	/// </summary>
+	/// <returns>A task that completes after verifying the fresh summary.</returns>
+	[Test]
+	public async Task ImportDirectory_RoutesRemoguAndPreservesKnownClient()
+	{
+		const string Destination =
+			"https://remogu.jp/job/12345/?utm_source=email";
+		string escaped = Uri.EscapeDataString(Destination);
+		string tracked = $"https://e.remogu.jp/CL0/{escaped}/1/message/token";
+		string card = $"<a href='{tracked}'>&#12304;Remote&#12305; Engineer</a>";
+		WriteMessage("remogu.eml", card + card, RemoguEmailParser.JobAlertSender);
+
+		using LibraryManager library = CreateLibrary();
+		EmailImportBatchResult first = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		using JobsDbContext preparation = new JobsDbContext(TestDbPath);
+		Job original = await preparation.Jobs.SingleAsync().ConfigureAwait(false);
+		Assert.That(first.Added, Is.EqualTo(1));
+		Assert.That(first.NeedsReview, Is.Zero);
+		Assert.That(original.Source, Is.EqualTo("Remogu"));
+		Assert.That(original.SourceJobId, Is.EqualTo("12345"));
+		Assert.That(original.Title, Is.EqualTo("\u3010Remote\u3011 Engineer"));
+		Assert.That(original.Company, Is.EqualTo("Remogu (agency)"));
+		Assert.That(original.SourceUrl, Is.EqualTo("https://remogu.jp/job/12345/"));
+
+		original.Company = "Known Client";
+		await preparation.SaveChangesAsync().ConfigureAwait(false);
+		string updated = $"<a href='{tracked}'>Senior Engineer</a>";
+		WriteMessage(
+			"remogu.eml",
+			updated,
+			RemoguEmailParser.JobAlertSender,
+			"Wed, 18 Nov 2026 09:00:00 +0000");
+		EmailImportBatchResult second = await library.EmailImports
+			.ImportDirectoryAsync(ImportDirectory).ConfigureAwait(false);
+		List<Job> jobs = await library.JobQueries.GetJobsAsync()
+			.ConfigureAwait(false);
+		Job saved = jobs.Single();
+
+		Assert.That(second.Updated, Is.EqualTo(1));
+		Assert.That(saved.Company, Is.EqualTo("Known Client"));
+		Assert.That(saved.Title, Is.EqualTo("Senior Engineer"));
+	}
+
+	/// <summary>
 	/// Checks that an import preserves richer details and application data.
 	/// </summary>
 	/// <returns>A task that completes when the assertions finish.</returns>

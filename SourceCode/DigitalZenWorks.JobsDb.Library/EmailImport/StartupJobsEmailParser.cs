@@ -116,33 +116,16 @@ internal sealed class StartupJobsEmailParser : IEmailJobParser
 
 	private static Uri? ReadPostingAddress(HtmlNode titleLink)
 	{
-		string href = titleLink.GetAttributeValue("href", string.Empty);
-		string target = HtmlEntity.DeEntitize(href);
+		Uri? destination = EmailTrackingLinks.ReadCl0Destination(
+			titleLink, "link.startup.jobs", "startup.jobs");
 		Uri? address = null;
-
-		if (Uri.TryCreate(target, UriKind.Absolute, out Uri? link) &&
-			IsHttpsLink(link, "link.startup.jobs") &&
-			link.AbsolutePath.StartsWith("/CL0/", StringComparison.Ordinal))
+		if (destination != null)
 		{
-			string[] segments = link.AbsolutePath.Split('/');
-			string destination = Uri.UnescapeDataString(segments[2]);
-			if (Uri.TryCreate(destination, UriKind.Absolute, out Uri? decoded) &&
-				IsHttpsLink(decoded, "startup.jobs"))
-			{
-				string canonical = decoded.GetLeftPart(UriPartial.Path);
-				address = new Uri(canonical.TrimEnd('/'));
-			}
+			string canonical = destination.GetLeftPart(UriPartial.Path);
+			address = new Uri(canonical.TrimEnd('/'));
 		}
 
 		return address;
-	}
-
-	private static bool IsHttpsLink(Uri address, string host)
-	{
-		bool matches = address.Scheme == Uri.UriSchemeHttps &&
-			address.IsDefaultPort && address.UserInfo.Length == 0 &&
-			address.Host.Equals(host, StringComparison.OrdinalIgnoreCase);
-		return matches;
 	}
 
 	private static string? ReadPostingIdentifier(Uri? address)

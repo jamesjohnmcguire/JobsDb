@@ -1,5 +1,4 @@
 Type	Category	Task
-Feature	Email import	Parse Remogu digests using numeric job IDs recovered from links in the email.
 Feature	Email import	Parse DirectlyApply alerts using stable job IDs recovered from tracking destinations.
 Feature	Email import	Parse Microsoft Careers alerts using numeric job IDs recovered from links in the email.
 Design	Email import	Evaluate ZipRecruiter alert templates and check whether repeated link tokens map reliably to stable posting IDs or canonical URLs.

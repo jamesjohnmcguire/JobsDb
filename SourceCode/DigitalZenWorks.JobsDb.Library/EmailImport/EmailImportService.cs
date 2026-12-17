@@ -105,14 +105,31 @@ internal sealed class EmailImportService : IEmailImportService
 		long sentOnUtcTicks)
 	{
 		string? company = candidate.Company;
+		string? agency = candidate.ListingAgency;
 
-		if (string.IsNullOrWhiteSpace(company))
+		if (string.IsNullOrWhiteSpace(company) &&
+			string.IsNullOrWhiteSpace(agency))
 		{
 			return CandidateStatus.NeedsReview;
 		}
 
 		Job? existing = await repository.GetBySourceIdAsync(
 			candidate.Source, candidate.SourceJobId).ConfigureAwait(false);
+
+		if (string.IsNullOrWhiteSpace(company))
+		{
+			company = existing?.Company;
+			if (string.IsNullOrWhiteSpace(company))
+			{
+				company = agency;
+			}
+		}
+
+		if (string.IsNullOrWhiteSpace(company))
+		{
+			return CandidateStatus.NeedsReview;
+		}
+
 		CandidateStatus outcome;
 
 		if (existing == null)
@@ -154,13 +171,13 @@ internal sealed class EmailImportService : IEmailImportService
 	}
 
 	private static bool HasSummaryChanges(
-		Job existing, EmailJobCandidate candidate)
+		Job existing, EmailJobCandidate candidate, string company)
 	{
 		bool locationChanged = !string.IsNullOrWhiteSpace(candidate.Location) &&
 			existing.Location != candidate.Location;
 
 		return existing.Title != candidate.Title ||
-			existing.Company != candidate.Company ||
+			existing.Company != company ||
 			existing.SourceUrl != candidate.SourceUrl.AbsoluteUri ||
 			locationChanged;
 	}
@@ -197,7 +214,7 @@ internal sealed class EmailImportService : IEmailImportService
 
 		if (savedTicks == null || sentOnUtcTicks > savedTicks.Value)
 		{
-			if (HasSummaryChanges(existing, candidate))
+			if (HasSummaryChanges(existing, candidate, company))
 			{
 				ApplySummary(existing, candidate, company);
 				await repository.UpdateAsync(existing).ConfigureAwait(false);

@@ -28,4 +28,10 @@ public sealed record EmailJobCandidate(
 	string? Company,
 	string? Location,
 	DateTime DatePosted,
-	bool IsPostingDateEstimated);
+	bool IsPostingDateEstimated)
+{
+	/// <summary>
+	/// Gets the listing agency label when the digest omits the client.
+	/// </summary>
+	public string? ListingAgency { get; init; }
+}
