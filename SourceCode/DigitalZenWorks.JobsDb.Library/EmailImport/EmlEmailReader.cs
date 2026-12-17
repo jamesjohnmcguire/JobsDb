@@ -31,6 +31,7 @@ internal static class EmlEmailReader
 			using FileStream stream = File.OpenRead(path);
 			MimeMessage message = MimeMessage.Load(stream);
 			Email email = DecodeMessage(message);
+
 			return new EmailReadResult(
 				sourceName, EmailReadStatus.Read, email, null);
 		}
@@ -53,6 +54,7 @@ internal static class EmlEmailReader
 	private static Email DecodeMessage(MimeMessage message)
 	{
 		string? date = message.Headers[HeaderId.Date];
+
 		if (date == null ||
 			!DateUtils.TryParse(date, out DateTimeOffset sentOn))
 		{
@@ -60,6 +62,7 @@ internal static class EmlEmailReader
 		}
 
 		MailboxAddress? sender = message.From.Mailboxes.FirstOrDefault();
+
 		if (sender == null)
 		{
 			sender = message.Sender;
@@ -76,6 +79,7 @@ internal static class EmlEmailReader
 		email.SenderAddress = sender.Address;
 		email.HtmlBody = message.HtmlBody;
 		email.TextBody = message.TextBody;
+
 		return email;
 	}
 }
